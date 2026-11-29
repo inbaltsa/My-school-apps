@@ -1,12 +1,5 @@
 const homeworkData = [
     {
-        "id": "2239",
-        "grade": 4,
-        "subject": "אנגלית",
-        "task": "p. 42-43",
-        "date": "29/10"
-    },
-    {
         "id": "2365",
         "grade": 4,
         "subject": "אנגלית",
@@ -217,13 +210,6 @@ const homeworkData = [
         "date": "08/11"
     },
     {
-        "id": "2218",
-        "grade": 4,
-        "subject": "תרבות ישראל",
-        "task": "עמוד 19",
-        "date": "29/10"
-    },
-    {
         "id": "2444",
         "grade": 6,
         "subject": "אנגלית",
@@ -264,20 +250,6 @@ const homeworkData = [
         "subject": "אנגלית",
         "task": ". in workbook p. 36-37",
         "date": "27/11"
-    },
-    {
-        "id": "2199",
-        "grade": 6,
-        "subject": "מתמטיקה",
-        "task": "בחוברת עמודים 112-113",
-        "date": "29/10"
-    },
-    {
-        "id": "2219",
-        "grade": 6,
-        "subject": "מתמטיקה",
-        "task": "בחוברת עמודים 114-119",
-        "date": "29/10"
     },
     {
         "id": "2393",
