@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>כינויי שייכות - לשון כיתה ד'</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #e8eaf6 0%, #fff8e1 50%, #fce4ec 100%);
+            min-height: 100vh; padding: 12px; color: #2d3436;
+        }
+        .app-container { max-width: 760px; margin: 0 auto; }
+        .back-link { display: inline-block; margin-bottom: 10px; color: #3949ab; text-decoration: none; font-weight: 600; }
+
+        .app-header {
+            text-align: center; padding: 20px 15px;
+            background: linear-gradient(135deg, #3949ab, #8e24aa);
+            border-radius: 20px; color: white; margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(57,73,171,0.3);
+        }
+        .app-header h1 { font-size: 1.6em; font-weight: 800; }
+        .app-header p { font-size: 0.95em; opacity: 0.92; margin-top: 5px; line-height: 1.5; }
+
+        .btn {
+            font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px;
+            padding: 12px 20px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.55; cursor: default; }
+        .btn-primary { background: #3949ab; color: white; box-shadow: 0 3px 10px rgba(57,73,171,0.3); }
+        .btn-blue { background: #1e88e5; color: white; box-shadow: 0 3px 10px rgba(30,136,229,0.3); }
+        .btn-orange { background: #fb8c00; color: white; }
+        .btn-light { background: white; color: #2d3436; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        .panel { background: white; border-radius: 18px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 15px; }
+        .exam-box { text-align: center; border-top: 5px solid #e53935; }
+        .exam-box h2 { font-size: 1.2em; margin-bottom: 6px; }
+        .exam-box p { color: #636e72; margin-bottom: 12px; font-size: 0.95em; line-height: 1.5; }
+
+        .learn summary { font-weight: 700; cursor: pointer; color: #3949ab; font-size: 1.05em; }
+        .learn ul { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .learn li { background: #f3f4fc; border-radius: 12px; padding: 10px 14px; line-height: 1.7; border-right: 4px solid #3949ab; }
+        .learn b { color: #283593; }
+        .suf-table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 1em; }
+        .suf-table th, .suf-table td { border: 1px solid #c5cae9; padding: 6px 8px; text-align: center; }
+        .suf-table th { background: #e8eaf6; }
+        .suf { color: #d81b60; font-weight: 800; }
+
+        .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .topic-card {
+            background: white; border-radius: 16px; padding: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+            border-right: 6px solid var(--c, #3949ab); display: flex; flex-direction: column; gap: 4px;
+        }
+        .topic-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+        .topic-card .t-icon { font-size: 1.8em; }
+        .topic-card .t-title { font-weight: 700; font-size: 1.05em; }
+        .topic-card .t-meta { font-size: 0.85em; color: #636e72; }
+        .topic-card .t-best { font-size: 0.85em; font-weight: 600; color: #43a047; }
+
+        .progress-container { background: #e0e0e0; border-radius: 20px; height: 12px; margin: 10px 0 15px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #5c6bc0, #ab47bc); border-radius: 20px; transition: width 0.4s ease; width: 0%; }
+        .q-meta { display: flex; justify-content: space-between; color: #636e72; font-size: 0.9em; flex-wrap: wrap; gap: 6px; }
+        .q-topic-tag { background: #e8eaf6; color: #3949ab; padding: 2px 10px; border-radius: 20px; font-weight: 600; }
+        .q-text { font-size: 1.2em; font-weight: 600; margin: 14px 0 8px; line-height: 1.7; }
+        .q-big { font-size: 1.6em; font-weight: 800; text-align: center; margin: 6px 0 14px; color: #283593; }
+        .q-sentence { font-size: 1.25em; line-height: 1.9; text-align: center; margin: 6px 0 14px; background: #fffdf5; border: 2px solid #ffe082; border-radius: 14px; padding: 12px; }
+        .q-sentence .hint { color: #8d6e63; font-size: 0.85em; }
+        .blank { display: inline-block; min-width: 90px; border-bottom: 3px solid #3949ab; color: #d81b60; font-weight: 800; }
+
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .options.row-opts { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+        .option {
+            font-family: inherit; font-size: 1.2em; text-align: center;
+            background: #f8f9fa; border: 2px solid #dfe6e9; border-radius: 14px;
+            padding: 12px 18px; cursor: pointer; color: #2d3436; min-width: 110px;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .option:hover:not(:disabled) { background: #e8eaf6; border-color: #9fa8da; }
+        .option.correct { background: #e8f5e9; border-color: #43a047; font-weight: 700; }
+        .option.wrong { background: #ffebee; border-color: #e53935; }
+        .option:disabled { cursor: default; }
+
+        .type-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .type-row input {
+            font-family: inherit; font-size: 1.4em; text-align: center; width: 220px;
+            padding: 10px 14px; border: 2px solid #c5cae9; border-radius: 14px;
+        }
+        .type-row input:focus { outline: none; border-color: #3949ab; }
+
+        .feedback { margin-top: 14px; padding: 12px 16px; border-radius: 14px; line-height: 1.8; display: none; }
+        .feedback.show { display: block; }
+        .feedback.good { background: #e8f5e9; border-right: 5px solid #43a047; }
+        .feedback.bad { background: #fff3e0; border-right: 5px solid #fb8c00; }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+
+        .result-big { font-size: 3em; text-align: center; margin: 10px 0; }
+        .result-score { text-align: center; font-size: 1.4em; font-weight: 700; }
+        .result-msg { text-align: center; color: #636e72; margin-top: 6px; }
+        .breakdown { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+        .breakdown-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #f8f9fa; border-radius: 10px; }
+        .breakdown-row.weak { background: #fff3e0; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 480px) {
+            .app-header h1 { font-size: 1.3em; }
+            .q-text { font-size: 1.08em; }
+            .topics-grid { grid-template-columns: 1fr 1fr; }
+            .topic-card .t-title { font-size: 0.95em; }
+            .option { min-width: 120px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <a class="back-link" href="../../grade-4.html">→ חזרה לכיתה ד'</a>
+
+    <div class="app-header">
+        <h1>👜 כינויי שייכות</h1>
+        <p>הכדור שלו ← כדורו · המשפחה שלי ← משפחתי<br>תרגול לקראת המבדק בלשון · השאלות מתחלפות בכל פעם</p>
+    </div>
+
+    <!-- ===== Menu ===== -->
+    <div id="menu-screen">
+        <div class="panel exam-box">
+            <h2>📝 מבדק מסכם</h2>
+            <p>2 שאלות מכל נושא (12 שאלות), בדיוק כמו בדף העבודה.</p>
+            <button class="btn btn-primary" onclick="startExam()">להתחיל מבדק</button>
+        </div>
+        <div class="panel">
+            <details class="learn" id="learn">
+                <summary>📘 תזכורת: מה זה כינוי שייכות? (לחצי לפתוח)</summary>
+                <ul id="learn-list"></ul>
+            </details>
+        </div>
+        <div class="topics-grid" id="topics-grid"></div>
+    </div>
+
+    <!-- ===== Quiz ===== -->
+    <div id="quiz-screen" class="hidden">
+        <div class="panel">
+            <div class="q-meta">
+                <span id="q-counter"></span>
+                <span class="q-topic-tag" id="q-topic"></span>
+                <span id="q-score"></span>
+            </div>
+            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+            <div class="q-text" id="q-text"></div>
+            <div id="q-body"></div>
+            <div class="options" id="options"></div>
+            <div class="type-row hidden" id="type-row">
+                <input id="type-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כתבי מילה אחת">
+                <button class="btn btn-primary" id="type-btn" onclick="checkTyped()">לבדיקה</button>
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <div class="row">
+                <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+                <button class="btn btn-blue hidden" id="next-btn" onclick="nextQuestion()">לשאלה הבאה ←</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Result ===== -->
+    <div id="result-screen" class="hidden">
+        <div class="panel" id="result-panel"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// דקדוק: כינויי שייכות (כתיב מלא, בלי ניקוד – כמו שכותבים במבדק)
+// ============================================================
+const PERSONS = [
+    { id: 'i',    owner: 'שלי',  suf: 'י' },
+    { id: 'you',  owner: 'שלך',  suf: 'ך' },
+    { id: 'he',   owner: 'שלו',  suf: 'ו' },
+    { id: 'she',  owner: 'שלה',  suf: 'ה' },
+    { id: 'we',   owner: 'שלנו', suf: 'נו' },
+    { id: 'youm', owner: 'שלכם', suf: 'כם' },
+    { id: 'youf', owner: 'שלכן', suf: 'כן' },
+    { id: 'they', owner: 'שלהם', suf: 'ם' },
+    { id: 'theyf',owner: 'שלהן', suf: 'ן' }
+];
+const P = Object.fromEntries(PERSONS.map(p => [p.id, p]));
+
+const FINAL_TO_REG = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+
+// שמות עצם. fem: נקבה שמסתיימת ב-ה (ה ← ת). special: צורות קבועות (אבא, אמא, אח)
+const NOUNS = [
+    { w: 'כדור' }, { w: 'ילקוט' }, { w: 'ארנק' }, { w: 'משחק' }, { w: 'ספר' }, { w: 'חדר' },
+    { w: 'בלון' }, { w: 'תיק' }, { w: 'מחשב' }, { w: 'ארון' }, { w: 'חלון' }, { w: 'בית' },
+    { w: 'תינוק' }, { w: 'חבר' }, { w: 'שולחן' },
+    { w: 'משפחה', fem: true }, { w: 'חולצה', fem: true }, { w: 'עבודה', fem: true }, { w: 'שמלה', fem: true },
+    { w: 'עוגה', fem: true }, { w: 'גינה', fem: true }, { w: 'מורה', fem: true }, { w: 'חברה', fem: true },
+    { w: 'מחברת' }, { w: 'מכונית' }, { w: 'אחות' }, { w: 'בת' },
+    { w: 'אבא', noH: true, special: { i: 'אבי', you: 'אביך', he: 'אביו', she: 'אביה', we: 'אבינו', youm: 'אביכם', youf: 'אביכן', they: 'אביהם', theyf: 'אביהן' } },
+    { w: 'אמא', noH: true, special: { i: 'אמי', you: 'אמך', he: 'אמו', she: 'אמה', we: 'אמנו', youm: 'אמכם', youf: 'אמכן', they: 'אמם', theyf: 'אמן' } },
+    { w: 'אח', special: { i: 'אחי', you: 'אחיך', he: 'אחיו', she: 'אחיה', we: 'אחינו', youm: 'אחיכם', youf: 'אחיכן', they: 'אחיהם', theyf: 'אחיהן' } }
+];
+
+function stemOf(n) {
+    let s = n.fem ? n.w.slice(0, -1) + 'ת' : n.w;
+    const last = s.slice(-1);
+    if (FINAL_TO_REG[last]) s = s.slice(0, -1) + FINAL_TO_REG[last];
+    return s;
+}
+function form(n, pid) { return n.special ? n.special[pid] : stemOf(n) + P[pid].suf; }
+function phrase(n, pid) { return (n.noH ? '' : 'ה') + n.w + ' ' + P[pid].owner; }
+
+function explainForm(n, pid) {
+    const f = form(n, pid);
+    if (n.special) return `<b>${n.w}</b> היא מילה מיוחדת: ${phrase(n, pid)} = <b>${f}</b> (כמו ${n.special.i}, ${n.special.he}, ${n.special.we}).`;
+    let s = `${phrase(n, 'i').replace(' שלי', '')} ${P[pid].owner} ← מורידים את ה' הידיעה ומוסיפים את הסיומת <span class="suf">${P[pid].suf}</span> = <b>${f}</b>.`;
+    if (n.fem) s += `<br>שימי לב: ${n.w} נגמרת ב-ה, ולכן ה' הופכת ל-ת: ${n.w} ← ${stemOf(n)}${P[pid].suf}.`;
+    else if (FINAL_TO_REG[n.w.slice(-1)]) s += `<br>שימי לב: האות הסופית ${n.w.slice(-1)} הופכת ל-${FINAL_TO_REG[n.w.slice(-1)]}, כי היא כבר לא בסוף המילה.`;
+    return s;
+}
+
+// ============================================================
+// עזרים
+// ============================================================
+function $(id) { return document.getElementById(id); }
+function escapeHTML(x) { return String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+// צורה שהיא גם מילה אחרת ברשימה (כמו "חברה" = החבר שלה / חברה) – מדלגים עליה כדי לא לבלבל
+const BASE_WORDS = new Set(NOUNS.map(n => n.w));
+function pickPair() {
+    for (;;) {
+        const n = pick(NOUNS), p = pick(PERSONS);
+        if (!BASE_WORDS.has(form(n, p.id))) return [n, p];
+    }
+}
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+}
+function uniqTake(correct, cands, k) {
+    const out = [], seen = new Set([correct]);
+    for (const c of shuffle(cands)) { if (c && !seen.has(c)) { seen.add(c); out.push(c); } if (out.length === k) break; }
+    return out;
+}
+// צורות שגויות נפוצות
+function wrongForms(n, pid) {
+    const f = form(n, pid), out = ['ה' + f];
+    if (n.fem) out.push(n.w + P[pid].suf);                                   // משפחהנו
+    if (pid === 'they') out.push(stemOf(n) + 'הם');                         // כדורהם
+    if (pid === 'theyf') out.push(stemOf(n) + 'הן');
+    if (pid === 'youm') out.push(stemOf(n) + 'כן');
+    if (pid === 'youf') out.push(stemOf(n) + 'כם');
+    return n.special ? ['ה' + f] : out;
+}
+// בני זוג מבלבלים: שלכם/שלכן, שלהם/שלהן, שלו/שלה
+const CONFUSE = { i: ['you', 'he'], you: ['i', 'youm'], he: ['she', 'they'], she: ['he', 'theyf'], we: ['youm', 'they'], youm: ['youf', 'they'], youf: ['youm', 'theyf'], they: ['theyf', 'youm'], theyf: ['they', 'youf'] };
+
+// ============================================================
+// משפטים (מדף העבודה ועוד)
+// ============================================================
+const SENTENCES = [
+    { pre: 'אמא ואבא טיפלו ב', post: ' כל הלילה.', hint: 'התינוק שלהם', a: 'תינוקם', o: ['תינוקהם', 'התינוקם', 'תינוקו'] },
+    { pre: 'אני ו', post: ' הלכנו לטייל בקניון.', hint: 'אמא שלי', a: 'אמי', o: ['אמאי', 'אמה', 'האמי'] },
+    { pre: 'האם ', post: ' אוהב לשחק כדורגל?', hint: 'האח שלך', a: 'אחיך', o: ['האחיך', 'אחך', 'אחיו'] },
+    { pre: 'אתמול ', post: ' נפל ואיבדתי אותו.', hint: 'הארנק שלי', a: 'ארנקי', o: ['הארנקי', 'ארנקו', 'ארנקה'] },
+    { pre: '', post: ' התחתנה אתמול.', hint: 'האחות שלי', a: 'אחותי', o: ['האחותי', 'אחותה', 'אחותו'] },
+    { pre: 'כל ', post: ' הגיעה למסיבה.', hint: 'המשפחה שלי', a: 'משפחתי', o: ['משפחהי', 'המשפחתי', 'משפחתה'] },
+    { pre: 'הילדים שכחו את ', post: ' בגינה.', hint: 'הכדור שלהם', a: 'כדורם', o: ['כדורהם', 'הכדורם', 'כדורן'] },
+    { pre: 'דנה לבשה את ', post: ' החדשה.', hint: 'החולצה שלה', a: 'חולצתה', o: ['חולצהה', 'החולצתה', 'חולצתו'] },
+    { pre: 'בנות, הגישו את ', post: ' עד מחר.', hint: 'העבודה שלכן', a: 'עבודתכן', o: ['עבודתכם', 'עבודהכן', 'העבודתכן'] },
+    { pre: 'יוסי הניח את ', post: ' ליד הדלת.', hint: 'הילקוט שלו', a: 'ילקוטו', o: ['ילקוטה', 'הילקוטו', 'ילקוטם'] },
+    { pre: '', post: ' חונה ליד הבית.', hint: 'המכונית שלנו', a: 'מכוניתנו', o: ['המכוניתנו', 'מכוניתכם', 'מכוניתם'] },
+    { pre: 'בנות, ', post: ' נקי ומסודר!', hint: 'החדר שלכן', a: 'חדרכן', o: ['חדרכם', 'חדרהן', 'החדרכן'] },
+    { pre: 'שלחתי מכתב ל', post: ' ביום ההולדת שלו.', hint: 'החבר שלי', a: 'חברי', o: ['החברי', 'חברו', 'חברם'] },
+    { pre: '', post: ' הלך לעבודה.', hint: 'אבא שלי', a: 'אבי', o: ['אבאי', 'האבי', 'אביו'] },
+    { pre: 'נועה וחברותיה ישבו ב', post: ' ושיחקו.', hint: 'הגינה שלהן', a: 'גינתן', o: ['גינתם', 'גינהן', 'הגינתן'] },
+    { pre: 'ילדים, אל תשכחו את ', post: ' בבית!', hint: 'הספר שלכם', a: 'ספרכם', o: ['ספרכן', 'הספרכם', 'ספרם'] }
+];
+
+// ============================================================
+// מחוללי שאלות
+// ============================================================
+const TOPICS = [
+{
+    id: 'whose', icon: '🔍', color: '#3949ab', title: 'של מי? (מיון מילים)',
+    gen() {
+        const [n, p] = pickPair();
+        const opts = [p.id, ...uniqTake(p.id, [...CONFUSE[p.id], ...PERSONS.map(x => x.id)], 3)];
+        return {
+            q: 'למי זה שייך?', big: form(n, p.id),
+            opts: opts.map(id => ({ html: P[id].owner, ok: id === p.id })),
+            explain: n.special
+                ? `<b>${form(n, p.id)}</b> = ${phrase(n, p.id)}. ${n.w} היא מילה מיוחדת: ${n.special.i}, ${n.special.he}, ${n.special.we}...`
+                : `<b>${form(n, p.id)}</b> = ${phrase(n, p.id)}. הסיומת <span class="suf">${P[p.id].suf}</span> אומרת שזה ${P[p.id].owner}.`
+        };
+    }
+},
+{
+    id: 'join', icon: '🔗', color: '#d81b60', title: 'מחברים למילה אחת',
+    gen() {
+        const [n, p] = pickPair();
+        const f = form(n, p.id);
+        const cands = [...wrongForms(n, p.id), ...CONFUSE[p.id].map(id => form(n, id))];
+        return {
+            q: 'איך כותבים במילה אחת?', big: phrase(n, p.id),
+            opts: [f, ...uniqTake(f, cands, 3)].map(x => ({ html: x, ok: x === f })),
+            explain: explainForm(n, p.id)
+        };
+    }
+},
+{
+    id: 'split', icon: '✂️', color: '#00897b', title: 'מפרקים לשתי מילים',
+    gen() {
+        const [n, p] = pickPair();
+        const right = phrase(n, p.id);
+        const cands = CONFUSE[p.id].map(id => phrase(n, id)).concat(PERSONS.map(x => phrase(n, x.id)));
+        return {
+            q: 'מה הפירוש של המילה?', big: form(n, p.id),
+            opts: [right, ...uniqTake(right, cands, 3)].map(x => ({ html: x, ok: x === right })),
+            explain: `<b>${form(n, p.id)}</b> = ${right}.`
+        };
+    }
+},
+{
+    id: 'sentence', icon: '📝', color: '#f9a825', title: 'משלימים משפטים',
+    gen() {
+        const s = pick(SENTENCES);
+        return {
+            q: 'השלימי את המשפט במילה אחת, לפי מה שבסוגריים:',
+            sentence: s,
+            opts: [s.a, ...s.o].map(x => ({ html: x, ok: x === s.a })),
+            explain: `(${s.hint}) ← <b>${s.a}</b>. המשפט: ${s.pre}<b>${s.a}</b>${s.post}`
+        };
+    }
+},
+{
+    id: 'table', icon: '🗂️', color: '#8e24aa', title: 'כל הצורות של מילה אחת',
+    gen() {
+        // כמו בדף: משחק / שולחן / כדור עם שלי, שלה, שלו, שלנו, שלהם, שלהן
+        const n = pick(NOUNS.filter(x => !x.special));
+        const p = pick(PERSONS);
+        const f = form(n, p.id);
+        const cands = PERSONS.filter(x => x.id !== p.id).map(x => form(n, x.id)).concat(wrongForms(n, p.id));
+        return {
+            q: `המילה: ${n.w}. מה הצורה של "${P[p.id].owner}"?`,
+            big: `${n.w} + ${P[p.id].owner}`,
+            opts: [f, ...uniqTake(f, cands, 3)].map(x => ({ html: x, ok: x === f })),
+            explain: explainForm(n, p.id) + `<br>כל הצורות: ${PERSONS.map(x => form(n, x.id)).join(' · ')}`
+        };
+    }
+},
+{
+    id: 'type', icon: '⌨️', color: '#43a047', title: 'כותבים לבד',
+    gen() {
+        const [n, p] = pickPair();
+        return {
+            q: 'כתבי במילה אחת (בלי ניקוד):', big: phrase(n, p.id), type: true,
+            answer: form(n, p.id),
+            explain: explainForm(n, p.id)
+        };
+    }
+}
+];
+
+const LEARN = [
+    '<b>כינוי שייכות</b> = סיומת שמצטרפת לשם העצם ומראה <b>למי הוא שייך</b>. במקום שתי מילים כותבים מילה אחת: הכדור שלי ← <b>כדורי</b>.',
+    '<b>הסיומות:</b><table class="suf-table"><tr><th>שלי</th><th>שלך</th><th>שלו</th><th>שלה</th><th>שלנו</th></tr><tr><td>כדור<span class="suf">י</span></td><td>כדור<span class="suf">ך</span></td><td>כדור<span class="suf">ו</span></td><td>כדור<span class="suf">ה</span></td><td>כדור<span class="suf">נו</span></td></tr></table><table class="suf-table"><tr><th>שלכם</th><th>שלכן</th><th>שלהם</th><th>שלהן</th></tr><tr><td>כדור<span class="suf">כם</span></td><td>כדור<span class="suf">כן</span></td><td>כדור<span class="suf">ם</span></td><td>כדור<span class="suf">ן</span></td></tr></table>',
+    '<b>מורידים את ה\' הידיעה!</b> הכדור שלו ← כדורו (לא "הכדורו").',
+    '<b>שלהם = ם, שלהן = ן</b> (לא "כדורהם"!). <b>שלכם = כם</b> לבנים, <b>שלכן = כן</b> לבנות.',
+    '<b>מילה שנגמרת ב-ה (נקבה):</b> ה\' הופכת ל-ת. משפחה ← משפחתי, עבודה ← עבודתכן, חולצה ← חולצתה.',
+    '<b>אות סופית</b> הופכת לרגילה כשמוסיפים סיומת: שולחן ← שולחני, שולחננו.',
+    '<b>מילים מיוחדות:</b> אבא ← אבי, אביו, אבינו · אמא ← אמי, אמו, אמנו · אח ← אחי, אחיך, אחיו.',
+    '<b>עם אות שימוש:</b> טיפלו בתינוק שלהם ← טיפלו <b>ב</b>תינוקם · שלחתי לחבר שלי ← שלחתי <b>ל</b>חברי.'
+];
+
+// ============================================================
+// State
+// ============================================================
+const APP_ID = 'possessive_grade4';
+const BEST_KEY = 'g4possessive_best';
+const PER_TOPIC = 10;
+let quiz = [], qIndex = 0, score = 0, mode = 'topic', currentTopic = null, wrongList = [], perTopic = {}, answered = false;
+
+function loadBest() { try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch (e) { return {}; } }
+function saveBest(key, pct) {
+    try {
+        const b = loadBest();
+        if (b[key] === undefined || pct > b[key]) { b[key] = pct; localStorage.setItem(BEST_KEY, JSON.stringify(b)); }
+    } catch (e) {}
+}
+function show(id) {
+    ['menu-screen', 'quiz-screen', 'result-screen'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+    window.scrollTo(0, 0);
+}
+
+function showMenu() {
+    const best = loadBest();
+    $('learn-list').innerHTML = LEARN.map(t => `<li>${t}</li>`).join('');
+    $('topics-grid').innerHTML = TOPICS.map((t, i) => `
+        <div class="topic-card" style="--c:${t.color}" onclick="startTopic(${i})">
+            <span class="t-icon">${t.icon}</span>
+            <span class="t-title">${t.title}</span>
+            <span class="t-meta">${PER_TOPIC} שאלות · מתחלפות בכל פעם</span>
+            ${best[t.id] !== undefined ? `<span class="t-best">הכי טוב: ${best[t.id]}% ${best[t.id] >= 90 ? '⭐' : ''}</span>` : ''}
+        </div>`).join('');
+    show('menu-screen');
+}
+
+function makeItem(t) {
+    const it = { topicId: t.id, topicTitle: t.title, ...t.gen() };
+    if (it.opts) it.opts = shuffle(it.opts);
+    return it;
+}
+function startTopic(i) { mode = 'topic'; currentTopic = i; begin(Array.from({ length: PER_TOPIC }, () => makeItem(TOPICS[i]))); }
+function startExam() {
+    mode = 'exam';
+    const items = [];
+    TOPICS.forEach(t => { items.push(makeItem(t)); items.push(makeItem(t)); });
+    begin(shuffle(items));
+}
+function startRetry() { mode = 'retry'; begin(shuffle(wrongList).map(it => ({ ...it, opts: it.opts ? shuffle(it.opts) : it.opts }))); }
+function begin(items) { quiz = items; qIndex = 0; score = 0; wrongList = []; perTopic = {}; show('quiz-screen'); renderQuestion(); }
+
+// ============================================================
+// Question
+// ============================================================
+function renderQuestion() {
+    const it = quiz[qIndex];
+    answered = false;
+    $('q-counter').textContent = `שאלה ${qIndex + 1} מתוך ${quiz.length}`;
+    $('q-topic').textContent = it.topicTitle;
+    $('q-score').textContent = `✅ ${score}`;
+    $('progress-bar').style.width = (qIndex / quiz.length * 100) + '%';
+    $('q-text').textContent = it.q;
+    $('feedback').className = 'feedback';
+    $('feedback').innerHTML = '';
+    $('next-btn').classList.add('hidden');
+
+    const body = $('q-body');
+    if (it.sentence) {
+        const s = it.sentence;
+        body.innerHTML = `<div class="q-sentence">${s.pre}<span class="blank" id="blank">&nbsp;</span>${s.post}<br><span class="hint">(${s.hint})</span></div>`;
+    } else {
+        body.innerHTML = `<div class="q-big">${it.big}</div>`;
+    }
+
+    const opts = $('options');
+    opts.innerHTML = '';
+    if (it.type) {
+        opts.classList.add('hidden');
+        $('type-row').classList.remove('hidden');
+        const inp = $('type-input');
+        inp.value = ''; inp.disabled = false; $('type-btn').disabled = false;
+        inp.focus();
+        return;
+    }
+    $('type-row').classList.add('hidden');
+    opts.classList.remove('hidden');
+    opts.className = 'options row-opts';
+    it.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'option';
+        b.textContent = o.html;
+        b.onclick = () => answer(b, o);
+        opts.appendChild(b);
+    });
+}
+
+function record(ok) {
+    const it = quiz[qIndex];
+    if (!perTopic[it.topicId]) perTopic[it.topicId] = { title: it.topicTitle, ok: 0, total: 0 };
+    perTopic[it.topicId].total++;
+    if (ok) { score++; perTopic[it.topicId].ok++; } else wrongList.push(it);
+    $('q-score').textContent = `✅ ${score}`;
+}
+
+function showFeedback(ok, extra) {
+    const it = quiz[qIndex];
+    const fb = $('feedback');
+    fb.className = 'feedback show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = `<b>${ok ? '✅ נכון!' : '❌ לא בדיוק.'}</b> ${extra || ''}<br>${it.explain}`;
+    const next = $('next-btn');
+    next.textContent = qIndex + 1 < quiz.length ? 'לשאלה הבאה ←' : 'לסיכום התוצאות 🏁';
+    next.classList.remove('hidden');
+}
+
+function answer(btn, o) {
+    if (answered) return;
+    answered = true;
+    const it = quiz[qIndex];
+    [...$('options').children].forEach((b, i) => { b.disabled = true; if (it.opts[i].ok) b.classList.add('correct'); });
+    if (!o.ok) btn.classList.add('wrong');
+    const blank = $('blank');
+    if (blank) blank.textContent = it.opts.find(x => x.ok).html;
+    record(o.ok);
+    showFeedback(o.ok);
+}
+
+// מנקים ניקוד, רווחים ומירכאות
+function normalize(s) { return String(s).replace(/[֑-ׇ]/g, '').replace(/[\s"'״׳.,!?]/g, ''); }
+
+function checkTyped() {
+    if (answered) return;
+    const it = quiz[qIndex];
+    const typed = normalize($('type-input').value);
+    if (!typed) {
+        $('feedback').className = 'feedback show bad';
+        $('feedback').textContent = '✏️ כתבי מילה אחת.';
+        return;
+    }
+    answered = true;
+    $('type-input').disabled = true;
+    $('type-btn').disabled = true;
+    const ok = typed === it.answer;
+    // מה שהילדה כתבה מוצג דרך escapeHTML
+    let extra = ok ? '' : `כתבת: "${escapeHTML(typed)}". התשובה הנכונה: <b>${it.answer}</b>.`;
+    if (!ok && typed === 'ה' + it.answer) extra += ' (בלי ה\' הידיעה!)';
+    record(ok);
+    showFeedback(ok, extra);
+}
+$('type-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkTyped(); });
+
+function nextQuestion() { qIndex++; if (qIndex < quiz.length) renderQuestion(); else showResult(); }
+
+// ============================================================
+// Result
+// ============================================================
+function showResult() {
+    const total = quiz.length, pct = Math.round(score / total * 100);
+    let emoji = '💪', msg = 'כדאי לקרוא את התזכורת ולנסות שוב!';
+    if (pct >= 90) { emoji = '🏆'; msg = 'מצוין! את מוכנה למבדק!'; }
+    else if (pct >= 75) { emoji = '🌟'; msg = 'כל הכבוד! עוד קצת תרגול בנושאים שסומנו.'; }
+    else if (pct >= 55) { emoji = '👍'; msg = 'בכיוון הנכון! כדאי לחזור על התזכורת.'; }
+
+    if (mode === 'topic') saveBest(TOPICS[currentTopic].id, pct);
+    if (mode === 'exam') {
+        saveBest('exam', pct);
+        if (typeof saveAppScore === 'function') saveAppScore(APP_ID, score, total);
+    }
+    let breakdown = '';
+    if (mode === 'exam') {
+        const rows = Object.values(perTopic).sort((a, b) => (a.ok / a.total) - (b.ok / b.total));
+        breakdown = `<h3 style="margin-top:18px;">לפי נושא:</h3><div class="breakdown">` +
+            rows.map(r => `<div class="breakdown-row ${r.ok < r.total ? 'weak' : ''}"><span>${r.title}</span><span>${r.ok}/${r.total} ${r.ok === r.total ? '✅' : '🔁'}</span></div>`).join('') + `</div>`;
+    }
+    const retryBtn = wrongList.length ? `<button class="btn btn-orange" onclick="startRetry()">🔁 לתרגל שוב את הטעויות (${wrongList.length})</button>` : '';
+    const again = mode === 'exam' ? `<button class="btn btn-primary" onclick="startExam()">📝 מבדק חדש</button>`
+        : mode === 'topic' ? `<button class="btn btn-primary" onclick="startTopic(${currentTopic})">🔄 עוד שאלות בנושא</button>` : '';
+    $('result-panel').innerHTML = `
+        <div class="result-big">${emoji}</div>
+        <div class="result-score">${score} מתוך ${total} (${pct}%)</div>
+        <div class="result-msg">${msg}</div>
+        ${breakdown}
+        <div class="row">${retryBtn}${again}<button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button></div>`;
+    show('result-screen');
+}
+
+showMenu();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
