@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>כפל וחילוק שברים - חזרה למבחן</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #fff8e1 50%, #e3f2fd 100%);
+            min-height: 100vh;
+            padding: 12px;
+            color: #2d3436;
+        }
+
+        .app-container { max-width: 760px; margin: 0 auto; }
+
+        .back-link { display: inline-block; margin-bottom: 10px; color: #2e7d32; text-decoration: none; font-weight: 600; }
+
+        .app-header {
+            text-align: center;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, #2e7d32, #1e88e5);
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(46,125,50,0.3);
+        }
+        .app-header h1 { font-size: 1.55em; font-weight: 800; }
+        .app-header p { font-size: 0.95em; opacity: 0.9; margin-top: 5px; }
+
+        .btn {
+            font-family: inherit; font-size: 1em; font-weight: 600;
+            border: none; border-radius: 14px; padding: 12px 20px; cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: #1e88e5; color: white; box-shadow: 0 3px 10px rgba(30,136,229,0.3); }
+        .btn-green { background: #43a047; color: white; box-shadow: 0 3px 10px rgba(67,160,71,0.3); }
+        .btn-orange { background: #fb8c00; color: white; }
+        .btn-light { background: white; color: #2d3436; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        .panel { background: white; border-radius: 18px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 15px; }
+        .panel h2 { margin-bottom: 12px; font-size: 1.3em; }
+
+        .exam-box { text-align: center; border-top: 5px solid #e53935; }
+        .exam-box h2 { font-size: 1.2em; margin-bottom: 6px; }
+        .exam-box p { color: #636e72; margin-bottom: 12px; font-size: 0.95em; }
+
+        .rules-box { background: #fffde7; border: 2px dashed #f9a825; border-radius: 18px; padding: 12px 16px; margin-bottom: 15px; line-height: 1.8; }
+        .rules-box h3 { color: #e65100; margin-bottom: 4px; text-align: center; }
+
+        .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .topic-card {
+            background: white; border-radius: 16px; padding: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08); cursor: pointer;
+            border-right: 6px solid var(--c, #2e7d32);
+            display: flex; flex-direction: column; gap: 4px;
+            transition: transform 0.15s;
+        }
+        .topic-card:hover { transform: translateY(-3px); }
+        .topic-card .t-icon { font-size: 1.8em; }
+        .topic-card .t-title { font-weight: 700; font-size: 1.02em; }
+        .topic-card .t-meta { font-size: 0.85em; color: #636e72; }
+        .topic-card .t-best { font-size: 0.85em; font-weight: 600; color: #43a047; }
+
+        .summary-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .summary-list li { background: #f5fbf5; border-radius: 12px; padding: 10px 14px; line-height: 1.9; border-right: 4px solid var(--c, #2e7d32); }
+        .summary-list b { color: #1b5e20; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+
+        /* שברים מוצגים "אחד מעל השני" */
+        .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: 0.92em; line-height: 1.15; }
+        .frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 3px; }
+        .frac > span:last-child { padding: 0 3px; }
+        .mixed { display: inline-flex; align-items: center; direction: ltr; }
+        .mixed > .w { margin-left: 1px; }
+        .expr { direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+        .progress-container { background: #e0e0e0; border-radius: 20px; height: 12px; margin: 10px 0 15px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #66bb6a, #1e88e5); border-radius: 20px; transition: width 0.4s; width: 0%; }
+        .q-meta { display: flex; justify-content: space-between; color: #636e72; font-size: 0.9em; flex-wrap: wrap; gap: 6px; }
+        .q-topic-tag { background: #e8f5e9; color: #2e7d32; padding: 2px 10px; border-radius: 20px; font-weight: 600; }
+        .q-text { font-size: 1.2em; font-weight: 600; margin: 14px 0; line-height: 2; }
+        .q-text .expr { font-size: 1.15em; }
+
+        /* תיבות תשובה: שלם + מונה/מכנה */
+        .answer-row { display: flex; align-items: center; justify-content: center; gap: 10px; direction: ltr; margin: 8px 0 4px; }
+        .answer-row input {
+            font-family: inherit; font-size: 1.25em; width: 62px; text-align: center;
+            padding: 6px 4px; border: 2px solid #c8e6c9; border-radius: 10px;
+        }
+        .answer-row input:focus { outline: none; border-color: #43a047; }
+        .answer-frac { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .answer-frac .bar { width: 70px; height: 3px; background: #2d3436; border-radius: 2px; }
+        .answer-hint { text-align: center; color: #888; font-size: 0.82em; }
+
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option {
+            font-family: inherit; font-size: 1.1em; text-align: center;
+            background: #f8f9fa; border: 2px solid #dfe6e9; border-radius: 14px;
+            padding: 12px 16px; cursor: pointer; color: #2d3436;
+        }
+        .option:hover:not(:disabled) { background: #e8f5e9; border-color: #a5d6a7; }
+        .option.correct { background: #e8f5e9; border-color: #43a047; font-weight: 700; }
+        .option.wrong { background: #ffebee; border-color: #e53935; }
+        .option:disabled { cursor: default; }
+        .options.inline { flex-direction: row; justify-content: center; }
+        .options.inline .option { min-width: 70px; font-size: 1.5em; font-weight: 700; }
+
+        .feedback { margin-top: 14px; padding: 12px 16px; border-radius: 14px; line-height: 2; display: none; }
+        .feedback.show { display: block; }
+        .feedback.good { background: #e8f5e9; border-right: 5px solid #43a047; }
+        .feedback.mid { background: #fff8e1; border-right: 5px solid #f9a825; }
+        .feedback.bad { background: #fff3e0; border-right: 5px solid #fb8c00; }
+        .steps { margin-top: 6px; }
+        .steps div { margin: 2px 0; }
+
+        .result-big { font-size: 3em; text-align: center; margin: 10px 0; }
+        .result-score { text-align: center; font-size: 1.4em; font-weight: 700; }
+        .result-msg { text-align: center; color: #636e72; margin-top: 6px; }
+        .breakdown { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+        .breakdown-row { display: flex; justify-content: space-between; padding: 8px 12px; background: #f8f9fa; border-radius: 10px; }
+        .breakdown-row.weak { background: #fff3e0; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 480px) {
+            .app-header h1 { font-size: 1.25em; }
+            .q-text { font-size: 1.08em; }
+            .topics-grid { grid-template-columns: 1fr 1fr; }
+            .topic-card .t-title { font-size: 0.92em; }
+            .answer-row input { width: 54px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+
+    <div class="app-header">
+        <h1>🍕 כפל וחילוק שברים – חזרה למבחן</h1>
+        <p>📅 יום ג' 15.12 · 11 נושאים · כל פעם תרגילים חדשים · כותבים תשובה מצומצמת, ושבר גדול מ-1 – כמספר מעורב</p>
+    </div>
+
+    <!-- ===== Menu ===== -->
+    <div id="menu-screen">
+        <div class="rules-box">
+            <h3>🧠 הכללים החשובים</h3>
+            <div>✖️ <b>כפל שברים:</b> מונה × מונה, מכנה × מכנה. מספר מעורב – קודם הופכים לשבר מדומה.</div>
+            <div>➗ <b>חילוק בשבר:</b> כופלים בשבר ההפוך (<span class="expr">: <span class="frac"><span>2</span><span>3</span></span> = × <span class="frac"><span>3</span><span>2</span></span></span>).</div>
+            <div>✂️ <b>בסוף:</b> מצמצמים, ושבר גדול מ-1 הופכים למספר מעורב או לשלם.</div>
+        </div>
+        <div class="panel exam-box">
+            <h2>📝 מבחן מסכם – כל הנושאים</h2>
+            <p>2 תרגילים מכל נושא (22 תרגילים), כל פעם אחרים!</p>
+            <button class="btn btn-primary" onclick="startExam()">להתחיל מבחן מסכם</button>
+        </div>
+        <div class="topics-grid" id="topics-grid"></div>
+    </div>
+
+    <!-- ===== Summary ===== -->
+    <div id="summary-screen" class="hidden">
+        <div class="panel" id="summary-panel"></div>
+    </div>
+
+    <!-- ===== Quiz ===== -->
+    <div id="quiz-screen" class="hidden">
+        <div class="panel">
+            <div class="q-meta">
+                <span id="q-counter"></span>
+                <span class="q-topic-tag" id="q-topic"></span>
+                <span id="q-score"></span>
+            </div>
+            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+            <div class="q-text" id="q-text"></div>
+
+            <div id="input-area" class="hidden">
+                <div class="answer-row">
+                    <input id="in-w" type="text" inputmode="numeric" placeholder="שלם" aria-label="שלם">
+                    <div class="answer-frac">
+                        <input id="in-n" type="text" inputmode="numeric" placeholder="מונה" aria-label="מונה">
+                        <div class="bar"></div>
+                        <input id="in-d" type="text" inputmode="numeric" placeholder="מכנה" aria-label="מכנה">
+                    </div>
+                </div>
+                <div class="answer-hint">מספר שלם – רק בתיבה השמאלית. שבר – מונה ומכנה. מספר מעורב – הכול.</div>
+                <div class="actions" style="margin-top:10px;"><button class="btn btn-green" id="check-btn" onclick="checkInput()">✅ לבדיקה</button></div>
+            </div>
+            <div class="options" id="options"></div>
+
+            <div class="feedback" id="feedback"></div>
+            <div class="actions">
+                <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+                <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">לתרגיל הבא ←</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Result ===== -->
+    <div id="result-screen" class="hidden">
+        <div class="panel" id="result-panel"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// שברים: { n, d } תמיד מצומצם, d > 0
+// ============================================================
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; }
+function F(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; }
+function M(w, n, d) { return F(w * d + n, d); }                       // מספר מעורב w n/d
+const mul = (a, b) => F(a.n * b.n, a.d * b.d);
+const div = (a, b) => F(a.n * b.d, a.d * b.n);
+const add = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d);
+const sub = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d);
+const eq = (a, b) => a.n * b.d === b.n * a.d;
+const cmp = (a, b) => Math.sign(a.n * b.d - b.n * a.d);
+const isInt = f => f.d === 1;
+
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// שבר פשוט אקראי (מצומצם), מכנה עד maxD
+function rProper(maxD = 9) { for (;;) { const d = rnd(2, maxD), n = rnd(1, d - 1); if (gcd(n, d) === 1) return F(n, d); } }
+function rMixed(maxW = 3, maxD = 6) { const p = rProper(maxD); return M(rnd(1, maxW), p.n, p.d); }
+
+// ---- תצוגה ----
+function fracHTML(n, d) { return `<span class="frac"><span>${n}</span><span>${d}</span></span>`; }
+function show(f, improper = false) {                 // כמספר מעורב/שלם, או כשבר מדומה
+    if (f.d === 1) return String(f.n);
+    if (improper || Math.abs(f.n) < f.d) return fracHTML(f.n, f.d);
+    const w = Math.trunc(f.n / f.d), r = Math.abs(f.n % f.d);
+    return `<span class="mixed"><span class="w">${w}</span>${fracHTML(r, f.d)}</span>`;
+}
+const imp = f => show(f, true);
+const X = (...parts) => `<span class="expr">${parts.join(' ')}</span>`;
+function plain(f) { if (f.d === 1) return String(f.n); const w = Math.trunc(f.n / f.d), r = f.n % f.d; return w ? `${w} ${r}/${f.d}` : `${f.n}/${f.d}`; }
+
+// שלבי פתרון לכפל/חילוק (כולל המרה למדומה, היפוך, צמצום ומספר מעורב)
+function steps(a, op, b) {
+    const lines = [];
+    const conv = (f) => show(f) !== imp(f);
+    if (conv(a) || conv(b)) lines.push(X(show(a), op, show(b), '=', imp(a), op, imp(b)) + ' <span style="font-size:.85em;color:#888">(מעורב ← מדומה)</span>');
+    let b2 = b, op2 = op;
+    if (op === ':') { b2 = F(b.d, b.n); op2 = '×'; lines.push(X('=', imp(a), '×', imp(b2)) + ' <span style="font-size:.85em;color:#888">(חילוק = כפל בהפוך)</span>'); }
+    const rawN = a.n * b2.n, rawD = a.d * b2.d;
+    const res = F(rawN, rawD);
+    lines.push(X('=', fracHTML(rawN, rawD)) + (gcd(rawN, rawD) > 1 ? ' <span style="font-size:.85em;color:#888">(לצמצם)</span>' : ''));
+    if (rawD !== res.d || rawN !== res.n) lines.push(X('=', imp(res)));
+    if (res.d !== 1 && res.n > res.d) lines.push(X('=', show(res)) + ' <span style="font-size:.85em;color:#888">(מספר מעורב)</span>');
+    return lines;
+}
+const stepsHTML = lines => `<div class="steps">${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
+
+// ============================================================
+// מחוללי תרגילים לפי נושא.  כל מחולל מחזיר:
+//   { q: HTML, ans: שבר  (שאלת הקלדה) | o: [נכונה, ...], inline?: true (אמריקאית), e: הסבר HTML }
+// ============================================================
+const GEN = {
+    equiv() {
+        const p = rProper(9), k = rnd(2, 6);
+        switch (rnd(0, 2)) {
+            case 0: return { q: `השלימי את המונה: ${X(show(p), '=', fracHTML('?', p.d * k))}`, ans: F(p.n * k), e: `הכפלנו את המכנה פי ${k}, לכן גם את המונה: ${X(p.n, '×', k, '=', p.n * k)}` };
+            case 1: return { q: `השלימי את המכנה: ${X(show(p), '=', fracHTML(p.n * k, '?'))}`, ans: F(p.d * k), e: `המונה גדל פי ${k}, לכן גם המכנה: ${X(p.d, '×', k, '=', p.d * k)}` };
+            default: return { q: `צמצמי עד הסוף: ${X(fracHTML(p.n * k, p.d * k), '=', '?')}`, ans: p, e: `מחלקים מונה ומכנה ב-${k}: ${X(fracHTML(p.n * k, p.d * k), '=', show(p))}` };
+        }
+    },
+    times() {
+        const base = Math.random() < 0.6 ? rProper(9) : rMixed(2, 5), n = rnd(2, 5);
+        switch (rnd(0, 2)) {
+            case 0: return { q: `מהו המספר <b>הגדול פי ${n}</b> מ-${X(show(base))}?`, ans: mul(base, F(n)), e: 'גדול פי ' + n + ' = כופלים ב-' + n + ':' + stepsHTML(steps(base, '×', F(n))) };
+            case 1: return { q: `מהו המספר <b>הקטן פי ${n}</b> מ-${X(show(base))}?`, ans: div(base, F(n)), e: 'קטן פי ' + n + ' = מחלקים ב-' + n + ':' + stepsHTML(steps(base, ':', F(n))) };
+            default: { const big = mul(base, F(n)); return { q: `מספר מסוים גדול פי ${n} הוא ${X(show(big))}. מהו המספר?`, ans: base, e: 'עושים את הפעולה ההפוכה – מחלקים ב-' + n + ':' + stepsHTML(steps(big, ':', F(n))) }; }
+        }
+    },
+    quotient() {
+        let a, b; do { a = rnd(2, 15); b = rnd(2, 9); } while (a % b === 0);
+        const r = F(a, b);
+        if (Math.random() < 0.5) return { q: `כתבי כשבר או כמספר מעורב: ${X(a, ':', b, '=', '?')}`, ans: r, e: `${X(a, ':', b, '=', fracHTML(a, b))} – המחולק הוא המונה והמחלק הוא המכנה.` + (r.n > r.d || gcd(a, b) > 1 ? ` ${X('=', show(r))}` : '') };
+        const items = pick([['פיצות', 'ילדים'], ['ק"ג עוגיות', 'קופסאות'], ['ליטר מיץ', 'בקבוקים'], ['מטר סרט', 'חתיכות']]);
+        return { q: `מחלקים ${a} ${items[0]} שווה בשווה ל-${b} ${items[1]}. כמה מקבל/ת כל אחד?`, ans: r, e: `${X(a, ':', b, '=', fracHTML(a, b))}` + (r.n > r.d || gcd(a, b) > 1 ? ` ${X('=', show(r))}` : '') };
+    },
+    muldiv() {
+        let a, b, op;
+        for (;;) {
+            const kind = rnd(0, 6);
+            op = kind <= 2 ? '×' : ':';
+            if (kind === 0) { a = F(rnd(2, 9)); b = rProper(9); }
+            else if (kind === 1) { a = rProper(9); b = rProper(9); }
+            else if (kind === 2) { a = rMixed(3, 5); b = rMixed(2, 5); }
+            else if (kind === 3) { a = rProper(9); b = F(rnd(2, 6)); }
+            else if (kind === 4) { a = F(rnd(2, 8)); b = rProper(6); }
+            else if (kind === 5) { a = rProper(9); b = rProper(9); }
+            else { a = rMixed(4, 5); b = rMixed(2, 4); }
+            const r = op === '×' ? mul(a, b) : div(a, b);
+            if (r.d <= 40 && r.n / r.d < 30) break;
+        }
+        const r = op === '×' ? mul(a, b) : div(a, b);
+        return { q: `חשבי: ${X(show(a), op, show(b), '=', '?')}`, ans: r, e: stepsHTML(steps(a, op, b)) };
+    },
+    unknown() {
+        const x = Math.random() < 0.7 ? rProper(8) : rMixed(2, 4), b = Math.random() < 0.5 ? rProper(8) : F(rnd(2, 5));
+        const box = '<b style="font-size:1.2em">□</b>';
+        switch (rnd(0, 2)) {
+            case 0: { const c = mul(x, b); return { q: `מצאי את הנעלם: ${X(box, '×', show(b), '=', show(c))}`, ans: x, e: `גורם חסר = מכפלה : הגורם הידוע` + stepsHTML(steps(c, ':', b)) }; }
+            case 1: { const c = div(x, b); return { q: `מצאי את הנעלם: ${X(box, ':', show(b), '=', show(c))}`, ans: x, e: `מחולק חסר = מנה × מחלק` + stepsHTML(steps(c, '×', b)) }; }
+            default: { const a = mul(x, b); return { q: `מצאי את הנעלם: ${X(show(a), ':', box, '=', show(b))}`, ans: x, e: `מחלק חסר = מחולק : מנה` + stepsHTML(steps(a, ':', b)) }; }
+        }
+    },
+    factors() {
+        const a = rProper(8), k = a.d * rnd(1, 4), P = mul(a, F(k)), m = rnd(2, 3);
+        switch (rnd(0, 3)) {
+            case 0: return { q: `נתון: ${X(show(a), '×', k, '=', show(P))}. כמה זה ${X(show(a), '×', k * m)}?`, ans: mul(P, F(m)), e: `גורם אחד גדל פי ${m} – גם המכפלה גדלה פי ${m}: ${X(show(P), '×', m, '=', show(mul(P, F(m))))}` };
+            case 1: return { q: `נתון: ${X(show(a), '×', k, '=', show(P))}. כמה זה ${X(show(P), ':', k)}?`, ans: a, e: `חילוק הוא הפעולה ההפוכה לכפל: אם ${X(show(a), '×', k, '=', show(P))} אז ${X(show(P), ':', k, '=', show(a))}` };
+            case 2: return { q: `נתון: ${X(show(a), '×', k, '=', show(P))}. כמה זה ${X(show(P), ':', show(a))}?`, ans: F(k), e: `${X(show(P), ':', show(a), '=', k)} – כי ${X(show(a), '×', k, '=', show(P))}` };
+            default: { if (k % m !== 0) return GEN.factors(); return { q: `נתון: ${X(show(a), '×', k, '=', show(P))}. כמה זה ${X(show(a), '×', k / m)}?`, ans: div(P, F(m)), e: `גורם אחד קטן פי ${m} – גם המכפלה קטנה פי ${m}: ${X(show(P), ':', m, '=', show(div(P, F(m))))}` }; }
+        }
+    },
+    chain() {
+        for (;;) {
+            const a = Math.random() < 0.5 ? rMixed(3, 4) : rProper(8), b = rProper(8), c = rProper(8);
+            const op1 = pick(['×', ':']), op2 = pick(['×', ':']);
+            const r1 = op1 === '×' ? mul(a, b) : div(a, b), r = op2 === '×' ? mul(r1, c) : div(r1, c);
+            if (r.d > 24 || r.n / r.d > 20) continue;
+            return { q: `תרגיל שרשרת: ${X(show(a), op1, show(b), op2, show(c), '=', '?')}`, ans: r,
+                e: 'כפל וחילוק – משמאל לימין:' + stepsHTML([X('1)', show(a), op1, show(b), '=', show(r1)), X('2)', show(r1), op2, show(c), '=', show(r))]) };
+        }
+    },
+    order() {
+        for (;;) {
+            const a = rProper(6), b = rProper(6), c = Math.random() < 0.5 ? rProper(6) : F(rnd(2, 4));
+            let q, r, e;
+            switch (rnd(0, 3)) {
+                case 0: { const p = mul(b, c); r = add(a, p); q = X(show(a), '+', show(b), '×', show(c)); e = `קודם כפל: ${X(show(b), '×', show(c), '=', show(p))}, אחר כך חיבור: ${X(show(a), '+', show(p), '=', show(r))}`; break; }
+                case 1: { const s = add(a, b); r = mul(s, c); q = X('(', show(a), '+', show(b), ')', '×', show(c)); e = `קודם הסוגריים: ${X(show(a), '+', show(b), '=', show(s))}, אחר כך: ${X(show(s), '×', show(c), '=', show(r))}`; break; }
+                case 2: { const w = F(rnd(2, 4)), p = div(b, c); r = sub(w, p); q = X(show(w), '−', show(b), ':', show(c)); e = `קודם חילוק: ${X(show(b), ':', show(c), '=', show(p))}, אחר כך חיסור: ${X(show(w), '−', show(p), '=', show(r))}`; break; }
+                default: { const p = mul(a, c), s2 = div(b, c); r = add(p, s2); q = X(show(a), '×', show(c), '+', show(b), ':', show(c)); e = `קודם כפל וחילוק: ${X(show(a), '×', show(c), '=', show(p))} ו-${X(show(b), ':', show(c), '=', show(s2))}, ואז חיבור: ${X('=', show(r))}`; }
+            }
+            if (r.n <= 0 || r.d > 36 || r.n / r.d > 15) continue;
+            return { q: `חשבי לפי סדר פעולות: ${q} ${X('=', '?')}`, ans: r, e };
+        }
+    },
+    compare() {
+        const base = Math.random() < 0.5 ? rMixed(5, 6) : rProper(9);
+        const p = rProper(9), big = rMixed(1, 5);
+        switch (rnd(0, 5)) {
+            case 0: return { q: `בלי לחשב! ${X(show(base), '×', show(p), '⬜', show(base))}`, inline: true, o: ['<', '>', '='], e: `כופלים בשבר <b>קטן מ-1</b> – התוצאה <b>קטנה</b> מהמספר.` };
+            case 1: return { q: `בלי לחשב! ${X(show(base), ':', show(p), '⬜', show(base))}`, inline: true, o: ['>', '<', '='], e: `מחלקים בשבר <b>קטן מ-1</b> – התוצאה <b>גדולה</b> מהמספר.` };
+            case 2: return { q: `בלי לחשב! ${X(show(base), '×', show(big), '⬜', show(base))}`, inline: true, o: ['>', '<', '='], e: `כופלים במספר <b>גדול מ-1</b> – התוצאה <b>גדולה</b> מהמספר.` };
+            case 3: return { q: `בלי לחשב! ${X(show(base), ':', show(big), '⬜', show(base))}`, inline: true, o: ['<', '>', '='], e: `מחלקים במספר <b>גדול מ-1</b> – התוצאה <b>קטנה</b> מהמספר.` };
+            case 4: return { q: `בלי לחשב! ${X(show(base), ':', show(p), '⬜', show(base), '×', imp(F(p.d, p.n)))}`, inline: true, o: ['=', '<', '>'], e: `חילוק בשבר = כפל בשבר ההפוך – לכן התוצאות שוות.` };
+            default: { const q2 = rProper(9); return { q: `בלי לחשב! ${X(show(base), '×', show(q2), '⬜', show(q2), '×', show(base))}`, inline: true, o: ['=', '<', '>'], e: `בכפל אפשר להחליף את סדר הגורמים (חוק החילוף) – התוצאות שוות.` }; }
+        }
+    },
+    average() {
+        const k = rnd(2, 3), nums = Array.from({ length: k }, () => Math.random() < 0.5 ? rProper(4) : rMixed(2, 4));
+        const s = nums.reduce(add, F(0)), r = div(s, F(k));
+        return { q: `מהו הממוצע של: ${nums.map(n => X(show(n))).join(' , ')}?`, ans: r,
+            e: `סכום: ${X(nums.map(show).join(' + '), '=', show(s))}. מחלקים במספר המספרים (${k}): ${X(show(s), ':', k, '=', show(r))}` };
+    },
+    word() {
+        switch (rnd(0, 5)) {
+            case 0: { const p = rProper(6), n = p.d * rnd(3, 8), boys = n * p.n / p.d; return { q: `בכיתה ${n} תלמידים. ${X(show(p))} מהם בנים. כמה בנות בכיתה?`, ans: F(n - boys), e: `בנים: ${X(n, '×', show(p), '=', boys)}. בנות: ${X(n, '−', boys, '=', n - boys)}` }; }
+            case 1: { const piece = rProper(5), cnt = rnd(4, 12), L = mul(piece, F(cnt)); return { q: `חבל באורך ${X(show(L))} מטר חותכים לחתיכות של ${X(show(piece))} מטר. כמה חתיכות יתקבלו?`, ans: F(cnt), e: stepsHTML(steps(L, ':', piece)) }; }
+            case 2: { const cup = rProper(4), k = rnd(2, 5); return { q: `לעוגה אחת צריך ${X(show(cup))} כוס סוכר. כמה כוסות סוכר צריך ל-${k} עוגות?`, ans: mul(cup, F(k)), e: stepsHTML(steps(cup, '×', F(k))) }; }
+            case 3: { const kg = rMixed(3, 4), k = rnd(2, 5); return { q: `יש ${X(show(kg))} ק"ג עוגיות. מחלקים אותן שווה ל-${k} קופסאות. כמה ק"ג בכל קופסה?`, ans: div(kg, F(k)), e: stepsHTML(steps(kg, ':', F(k))) }; }
+            case 4: { const price = M(rnd(2, 9), 1, 2), w = pick([F(2), M(1, 1, 2), M(2, 1, 2), F(4), M(1, 1, 4)]); return { q: `ק"ג תפוחים עולה ${X(show(price))} ₪. כמה עולים ${X(show(w))} ק"ג?`, ans: mul(price, w), e: stepsHTML(steps(price, '×', w)) }; }
+            default: { const a = rMixed(2, 4), t = pick([M(1, 1, 2), M(1, 1, 3), F(2), M(2, 1, 2)]); return { q: `רוני הלך ${X(show(a))} ק"מ. יעל הלכה פי ${X(show(t))} ממנו. כמה ק"מ הלכה יעל?`, ans: mul(a, t), e: stepsHTML(steps(a, '×', t)) }; }
+        }
+    }
+};
+
+const TOPICS = [
+    { id: 'equiv', icon: '🟰', color: '#00897b', title: 'שבר שווה לשבר נתון', summary: [
+        '<b>הרחבה:</b> כופלים את המונה ואת המכנה <b>באותו מספר</b>: ' + X(fracHTML(2, 3), '=', fracHTML(8, 12)) + ' (×4).',
+        '<b>צמצום:</b> מחלקים את המונה ואת המכנה <b>באותו מספר</b>: ' + X(fracHTML(12, 18), '=', fracHTML(2, 3)) + ' (:6).',
+        '<b>"עד הסוף"</b> – כשאין מספר (חוץ מ-1) שמחלק גם את המונה וגם את המכנה.',
+        'השבר לא משתנה – רק "החלקים" מתחלקים לחלקים קטנים יותר או מתאחדים.'] },
+    { id: 'times', icon: '🔼', color: '#3949ab', title: 'גדול / קטן פי מספר', summary: [
+        '<b>גדול פי n</b> ← כופלים ב-n: הגדול פי 3 מ-' + X(fracHTML(2, 5)) + ' הוא ' + X(fracHTML(2, 5), '×', 3, '=', fracHTML(6, 5), '=', show(F(6, 5))) + '.',
+        '<b>קטן פי n</b> ← מחלקים ב-n: הקטן פי 4 מ-' + X(fracHTML(3, 5)) + ' הוא ' + X(fracHTML(3, 5), ':', 4, '=', fracHTML(3, 20)) + '.',
+        '<b>טיפ:</b> חילוק שבר במספר שלם = כופלים את <b>המכנה</b> במספר.',
+        '"מספר שגדול ממנו פי 3 הוא..." ← עושים את ההפך: מחלקים ב-3.'] },
+    { id: 'quotient', icon: '➗', color: '#8e24aa', title: 'השבר כמנת חילוק', summary: [
+        '<b>כל תרגיל חילוק אפשר לכתוב כשבר:</b> ' + X('3 : 4', '=', fracHTML(3, 4)) + ' – המחולק במונה, המחלק במכנה.',
+        X('7 : 3', '=', fracHTML(7, 3), '=', show(F(7, 3))) + ' – אם התוצאה גדולה מ-1, הופכים למספר מעורב.',
+        '<b>בעיה:</b> 5 פיצות ל-8 ילדים ← ' + X('5 : 8', '=', fracHTML(5, 8)) + ' פיצה לכל ילד.'] },
+    { id: 'muldiv', icon: '✖️', color: '#e53935', title: 'כפל וחילוק שברים ומעורבים', summary: [
+        '<b>כפל:</b> מונה × מונה, מכנה × מכנה: ' + X(fracHTML(2, 3), '×', fracHTML(3, 4), '=', fracHTML(6, 12), '=', fracHTML(1, 2)) + '.',
+        '<b>שלם × שבר:</b> כופלים רק את המונה: ' + X(4, '×', fracHTML(2, 3), '=', fracHTML(8, 3), '=', show(F(8, 3))) + '.',
+        '<b>חילוק:</b> כופלים בשבר ההפוך: ' + X(fracHTML(3, 4), ':', fracHTML(1, 2), '=', fracHTML(3, 4), '×', fracHTML(2, 1), '=', show(F(3, 2))) + '.',
+        '<b>מספר מעורב:</b> קודם הופכים לשבר מדומה: ' + X(show(M(2, 1, 3)), '=', fracHTML(7, 3)) + ' (2×3+1=7).',
+        '⚠️ <b>טעות נפוצה:</b> ' + X(show(M(2, 1, 2)), '× 3') + ' זה <b>לא</b> ' + X(show(M(6, 1, 2))) + '! ' + X('=', fracHTML(5, 2), '× 3', '=', fracHTML(15, 2), '=', show(F(15, 2))) + '.',
+        '<b>אפשר לצמצם באמצע</b> (לפני שכופלים) – מונה של שבר אחד עם מכנה של השני.'] },
+    { id: 'unknown', icon: '❓', color: '#f4511e', title: 'תרגילים עם נעלם', summary: [
+        '<b>גורם חסר</b> (□ × a = c) ← <b>c : a</b>.',
+        '<b>מחולק חסר</b> (□ : a = c) ← <b>c × a</b>.',
+        '<b>מחלק חסר</b> (a : □ = c) ← <b>a : c</b>.',
+        '<b>בדיקה:</b> מציבים את התשובה בתרגיל ומוודאים שיוצא נכון.'] },
+    { id: 'factors', icon: '🧩', color: '#6d4c41', title: 'גורמים ומכפלה מנתונים', summary: [
+        'אם <b>גורם אחד גדל פי n</b> – גם <b>המכפלה גדלה פי n</b>. אם הוא קטן פי n – המכפלה קטנה פי n.',
+        'כפל וחילוק הם פעולות הפוכות: אם ' + X(fracHTML(3, 4), '× 8 = 6') + ' אז ' + X('6 : 8', '=', fracHTML(3, 4)) + ' וגם ' + X('6 :', fracHTML(3, 4), '= 8') + '.',
+        'משתמשים בנתון – לא מחשבים מההתחלה!'] },
+    { id: 'chain', icon: '🔗', color: '#00838f', title: 'תרגילי שרשרת', summary: [
+        'בתרגיל עם <b>כפל וחילוק בלבד</b> – פותרים <b>משמאל לימין</b>, צעד אחרי צעד.',
+        'אפשר גם להפוך את כל החילוקים לכפל בהפוך, ואז לכפול הכול יחד ולצמצם.',
+        'מספרים מעורבים – הופכים לשבר מדומה כבר בהתחלה.'] },
+    { id: 'order', icon: '🔢', color: '#c62828', title: 'סדר פעולות חשבון', summary: [
+        '<b>1) סוגריים</b> ← <b>2) כפל וחילוק</b> (משמאל לימין) ← <b>3) חיבור וחיסור</b> (משמאל לימין).',
+        X(fracHTML(1, 2), '+', fracHTML(1, 2), '× 4') + ' = ' + X(fracHTML(1, 2), '+ 2', '=', show(M(2, 1, 2))) + ' (ולא 4!).',
+        '<b>חיבור וחיסור שברים</b> – צריך מכנה משותף: ' + X(fracHTML(1, 2), '+', fracHTML(1, 3), '=', fracHTML(3, 6), '+', fracHTML(2, 6), '=', fracHTML(5, 6)) + '.'] },
+    { id: 'compare', icon: '⚖️', color: '#5e35b1', title: 'שוויון ואי־שוויון', summary: [
+        '<b>כפל במספר קטן מ-1</b> (שבר פשוט) ← התוצאה <b>קטנה</b> מהמספר.',
+        '<b>כפל במספר גדול מ-1</b> ← התוצאה <b>גדולה</b> מהמספר.',
+        '<b>חילוק במספר קטן מ-1</b> ← התוצאה <b>גדולה</b>! (כמה חצאים יש ב-3? שישה.)',
+        '<b>חילוק במספר גדול מ-1</b> ← התוצאה <b>קטנה</b>.',
+        '<b>חוק החילוף:</b> a × b = b × a. <b>חילוק בשבר = כפל בהפוך.</b>',
+        'במבחן: "בלי לחשב" = משתמשים בכללים האלה ומנמקים.'] },
+    { id: 'average', icon: '📊', color: '#2e7d32', title: 'ממוצע', summary: [
+        '<b>ממוצע = סכום המספרים : כמות המספרים.</b>',
+        'דוגמה: הממוצע של ' + X(fracHTML(1, 2), ',', fracHTML(3, 4), ',', show(M(1, 1, 4))) + ' ← סכום ' + X(show(F(5, 2))) + ', חלקי 3 ← ' + X(fracHTML(5, 6)) + '.',
+        '<b>הפוך:</b> אם הממוצע של 4 מספרים הוא ' + X(show(M(2, 1, 2))) + ', הסכום שלהם הוא ' + X(show(M(2, 1, 2)), '× 4 = 10') + '.'] },
+    { id: 'word', icon: '📖', color: '#ef6c00', title: 'בעיות מילוליות', summary: [
+        '<b>"' + X(fracHTML(3, 8)) + ' מתוך 32"</b> ← כפל: ' + X('32 ×', fracHTML(3, 8), '= 12') + '.',
+        '<b>"כמה חתיכות של... יש ב..."</b> ← חילוק: ' + X(show(M(7, 1, 2)), ':', fracHTML(3, 4), '= 10') + '.',
+        '<b>"פי..."</b> ← כפל. <b>"מחלקים שווה ל..."</b> ← חילוק.',
+        'כותבים <b>תרגיל, פתרון ומשפט תשובה עם יחידות</b>.'] }
+];
+
+// ============================================================
+// מצב
+// ============================================================
+const EXAM_APP_ID = 'fractions6-review';
+const TOPIC_QUIZ_SIZE = 10;
+let quiz = [], qIndex = 0, score = 0, mode = 'topic', currentTopic = null, wrongList = [], perTopic = {}, answered = false;
+
+function $(id) { return document.getElementById(id); }
+function loadBest() { try { return JSON.parse(localStorage.getItem('fractions6_best') || '{}'); } catch (e) { return {}; } }
+function saveBest(key, pct) { try { const b = loadBest(); if (!b[key] || pct > b[key]) { b[key] = pct; localStorage.setItem('fractions6_best', JSON.stringify(b)); } } catch (e) {} }
+function showScreen(id) { ['menu-screen', 'summary-screen', 'quiz-screen', 'result-screen'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); }
+
+function showMenu() {
+    const best = loadBest();
+    $('topics-grid').innerHTML = TOPICS.map((t, i) => `
+        <div class="topic-card" style="--c:${t.color}" onclick="showSummary(${i})">
+            <span class="t-icon">${t.icon}</span>
+            <span class="t-title">${t.title}</span>
+            <span class="t-meta">${TOPIC_QUIZ_SIZE} תרגילים · סיכום</span>
+            ${best[t.id] !== undefined ? `<span class="t-best">הכי טוב: ${best[t.id]}% ${best[t.id] >= 90 ? '⭐' : ''}</span>` : ''}
+        </div>`).join('');
+    showScreen('menu-screen');
+}
+
+function showSummary(i) {
+    const t = TOPICS[i]; currentTopic = i;
+    $('summary-panel').style.setProperty('--c', t.color);
+    $('summary-panel').innerHTML = `
+        <h2>${t.icon} ${t.title} – סיכום</h2>
+        <ul class="summary-list">${t.summary.map(s => `<li>${s}</li>`).join('')}</ul>
+        <div class="actions">
+            <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+            <button class="btn btn-green" onclick="startTopic(${i})">✏️ לתרגול (${TOPIC_QUIZ_SIZE} תרגילים)</button>
+        </div>`;
+    showScreen('summary-screen');
+}
+
+function makeItem(t) { return { topicId: t.id, topicTitle: t.title, ...GEN[t.id]() }; }
+function startTopic(i) { mode = 'topic'; currentTopic = i; begin(Array.from({ length: TOPIC_QUIZ_SIZE }, () => makeItem(TOPICS[i]))); }
+function startExam() { mode = 'exam'; const items = []; TOPICS.forEach(t => { items.push(makeItem(t)); items.push(makeItem(t)); }); begin(shuffle(items)); }
+// בתרגול טעויות מגרילים תרגיל חדש מאותו נושא (ולא את אותו התרגיל שוב)
+function startRetry() { mode = 'retry'; begin(shuffle(wrongList.map(w => makeItem(TOPICS.find(t => t.id === w.topicId))))); }
+function begin(items) { quiz = items; qIndex = 0; score = 0; wrongList = []; perTopic = {}; showScreen('quiz-screen'); render(); }
+
+function render() {
+    const it = quiz[qIndex]; answered = false;
+    $('q-counter').textContent = `תרגיל ${qIndex + 1} מתוך ${quiz.length}`;
+    $('q-topic').textContent = it.topicTitle;
+    $('q-score').textContent = `✅ ${score}`;
+    $('progress-bar').style.width = (qIndex / quiz.length * 100) + '%';
+    $('q-text').innerHTML = it.q;
+    $('feedback').className = 'feedback'; $('feedback').innerHTML = '';
+    $('next-btn').classList.add('hidden');
+    const opts = $('options'); opts.innerHTML = ''; opts.className = 'options' + (it.inline ? ' inline' : '');
+    if (it.o) {
+        $('input-area').classList.add('hidden');
+        shuffle(it.o).forEach(text => {
+            const b = document.createElement('button'); b.className = 'option'; b.textContent = text;
+            b.onclick = () => answerMC(b, text); opts.appendChild(b);
+        });
+    } else {
+        $('input-area').classList.remove('hidden');
+        ['in-w', 'in-n', 'in-d'].forEach(id => { $(id).value = ''; $(id).disabled = false; });
+        $('check-btn').disabled = false;
+        setTimeout(() => $('in-w').focus(), 50);
+    }
+}
+
+function record(it, ok) {
+    if (!perTopic[it.topicId]) perTopic[it.topicId] = { title: it.topicTitle, ok: 0, total: 0 };
+    perTopic[it.topicId].total++;
+    if (ok) { score++; perTopic[it.topicId].ok++; } else wrongList.push(it);
+    $('q-score').textContent = `✅ ${score}`;
+    $('next-btn').textContent = qIndex + 1 < quiz.length ? 'לתרגיל הבא ←' : 'לסיכום התוצאות 🏁';
+    $('next-btn').classList.remove('hidden');
+    answered = true;
+}
+
+function answerMC(btn, text) {
+    const it = quiz[qIndex], ok = text === it.o[0];
+    document.querySelectorAll('.option').forEach(b => { b.disabled = true; if (b.textContent === it.o[0]) b.classList.add('correct'); });
+    if (!ok) btn.classList.add('wrong');
+    const fb = $('feedback');
+    fb.className = 'feedback show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = (ok ? '<b>✅ נכון!</b> ' : `<b>❌ לא בדיוק.</b> הסימן הנכון: <b>${it.o[0]}</b><br>`) + it.e;
+    record(it, ok);
+}
+
+// קריאת התשובה מהתיבות: שלם / מונה / מכנה
+function readInput() {
+    const v = id => $(id).value.trim();
+    const w = v('in-w'), n = v('in-n'), d = v('in-d');
+    const num = s => /^\d+$/.test(s) ? parseInt(s, 10) : null;
+    if (!w && !n && !d) return { err: 'כתבי תשובה 🙂' };
+    if ((n && !d) || (!n && d)) return { err: 'בשבר צריך גם מונה וגם מכנה.' };
+    const W = w ? num(w) : 0, N = n ? num(n) : 0, D = d ? num(d) : 1;
+    if (W === null || N === null || D === null) return { err: 'כתבי רק ספרות.' };
+    if (D === 0) return { err: 'מכנה לא יכול להיות 0.' };
+    return { W, N, D, hasFrac: !!n, hasWhole: !!w };
+}
+
+function checkInput() {
+    if (answered) return;
+    const it = quiz[qIndex], r = readInput(), fb = $('feedback');
+    if (r.err) { fb.className = 'feedback show mid'; fb.innerHTML = '✏️ ' + r.err; return; }
+    const val = F(r.W * r.D + r.N, r.D);
+    const correctShown = X(show(it.ans));
+    ['in-w', 'in-n', 'in-d'].forEach(id => $(id).disabled = true); $('check-btn').disabled = true;
+    if (!eq(val, it.ans)) {
+        fb.className = 'feedback show bad';
+        fb.innerHTML = `<b>❌ לא בדיוק.</b> התשובה: ${correctShown}<br>${it.e}`;
+        record(it, false); return;
+    }
+    // הערך נכון – בודקים את צורת הכתיבה (כמו שהמורה דורשת)
+    let note = '';
+    if (r.hasFrac && gcd(r.N, r.D) > 1) note = 'התוצאה נכונה, אבל <b>צריך לצמצם</b> את השבר עד הסוף.';
+    else if (r.hasFrac && r.N >= r.D) note = 'התוצאה נכונה, אבל שבר גדול מ-1 צריך <b>להפוך למספר מעורב</b> (או לשלם).';
+    if (note) {
+        fb.className = 'feedback show mid';
+        fb.innerHTML = `<b>🟡 כמעט!</b> ${note}<br>הכתיבה הנכונה: ${correctShown}<br>${it.e}`;
+        record(it, false); return;
+    }
+    fb.className = 'feedback show good';
+    fb.innerHTML = `<b>✅ נכון!</b> ${correctShown}<br>${it.e}`;
+    record(it, true);
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || $('quiz-screen').classList.contains('hidden')) return;
+    if (answered) nextQuestion(); else if (!$('input-area').classList.contains('hidden')) checkInput();
+});
+
+function nextQuestion() { qIndex++; if (qIndex < quiz.length) render(); else showResult(); }
+
+function showResult() {
+    const total = quiz.length, pct = Math.round(score / total * 100);
+    let emoji = '💪', msg = 'כדאי לחזור על הסיכום ולנסות שוב!';
+    if (pct >= 90) { emoji = '🏆'; msg = 'מצוין! את מוכנה למבחן!'; }
+    else if (pct >= 75) { emoji = '🌟'; msg = 'כל הכבוד! עוד קצת תרגול על הטעויות ומושלם.'; }
+    else if (pct >= 55) { emoji = '👍'; msg = 'בכיוון הנכון! כדאי לתרגל את הנושאים החלשים.'; }
+    if (mode === 'topic') saveBest(TOPICS[currentTopic].id, pct);
+    if (mode === 'exam') { saveBest('exam', pct); if (typeof saveAppScore === 'function') saveAppScore(EXAM_APP_ID, score, total); }
+    let breakdown = '';
+    if (mode === 'exam') {
+        const rows = Object.values(perTopic).sort((a, b) => (a.ok / a.total) - (b.ok / b.total));
+        breakdown = `<h3 style="margin-top:18px;">לפי נושא:</h3><div class="breakdown">` +
+            rows.map(r => `<div class="breakdown-row ${r.ok < r.total ? 'weak' : ''}"><span>${r.title}</span><span>${r.ok}/${r.total} ${r.ok === r.total ? '✅' : '🔁'}</span></div>`).join('') + `</div>`;
+    }
+    const retryBtn = wrongList.length ? `<button class="btn btn-orange" onclick="startRetry()">🔁 תרגילים חדשים בנושאים של הטעויות (${wrongList.length})</button>` : '';
+    const againBtn = mode === 'exam' ? `<button class="btn btn-primary" onclick="startExam()">📝 מבחן מסכם חדש</button>`
+        : mode === 'topic' ? `<button class="btn btn-primary" onclick="startTopic(${currentTopic})">🔄 עוד תרגילים בנושא</button>` : '';
+    $('result-panel').innerHTML = `
+        <div class="result-big">${emoji}</div>
+        <div class="result-score">${score} מתוך ${total} (${pct}%)</div>
+        <div class="result-msg">${msg}</div>
+        ${breakdown}
+        <div class="actions">${retryBtn}${againBtn}
+            <a class="btn btn-light" href="fractions6_open.html" style="text-decoration:none;">✍️ לשלב הבא: שאלות פתוחות</a>
+            <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+        </div>`;
+    showScreen('result-screen');
+}
+
+showMenu();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
