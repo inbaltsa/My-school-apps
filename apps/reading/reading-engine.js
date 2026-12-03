@@ -161,6 +161,45 @@ const RG = (function () {
 
   // השמעת מילת דוגמה.  אפשר להעביר אובייקט מילה ({word,emoji,audio});
   // אם לא — נבחרת המילה הראשונה של האות.  סדר עדיפות כמו באות.
+  // --- הצליל של האות (לא השם): הקלטת אולפן sound:X, ואם אין — קול סינתטי ---
+  // לכ', ע' ות' אין צליל נפרד: כּ נשמעת כמו ק, ע כמו א, ות כמו ט
+  // (כמו במשחקי הצלילים, ראו phono-data.js).
+  const SOUND_OF = { 'כ': 'ק', 'ע': 'א', 'ת': 'ט' };
+  function soundOf(char) { return SOUND_OF[char] || char; }
+  async function playSound(char) {
+    const s = soundOf(char);
+    const vs = voiceSrc('sound:' + s);
+    const ok = vs ? await playSrc(vs) : false;
+    if (!ok && soundOn) speak(window.phonoSoundSay ? phonoSoundSay(s) : s);
+  }
+
+  // --- אותיות לתרגול: אותיות שטעו בהן חוזרות יותר (נשמר בדפדפן הזה בלבד) ---
+  // weak[l] עולה ב-1 על טעות ויורד ב-1 על הצלחה (לא פחות מ-0).
+  const WEAK_KEY = 'g1-weak-letters';
+  function weakLetters() {
+    try { return JSON.parse(localStorage.getItem(WEAK_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function markLetter(char, ok) {
+    try {
+      const w = weakLetters();
+      w[char] = Math.max(0, (w[char] || 0) + (ok ? -1 : 1));
+      if (!w[char]) delete w[char];
+      localStorage.setItem(WEAK_KEY, JSON.stringify(w));
+    } catch (e) {}
+  }
+  // n אותיות שונות מתוך pool; משקל 1 + 2 לכל טעות שנצברה
+  function pickPractice(pool, n) {
+    const w = weakLetters();
+    const left = pool.slice(), out = [];
+    while (out.length < n && left.length) {
+      const weights = left.map(l => 1 + 2 * (w[l] || 0));
+      let r = Math.random() * weights.reduce((a, b) => a + b, 0), i = 0;
+      while (r >= weights[i]) { r -= weights[i]; i++; }
+      out.push(left.splice(Math.min(i, left.length - 1), 1)[0]);
+    }
+    return out;
+  }
+
   async function playWord(char, wordObj) {
     const w = wordObj || (window.primaryWord ? window.primaryWord(char) : null);
     if (!w) return;
@@ -438,6 +477,8 @@ const RG = (function () {
     ding, buzz, fanfare, confetti, unicorn,
     mountTopBar, mountBackground, starsForAccuracy, finish,
     currentStation, shuffle, pickDistractors,
+    playSound, soundOf,
+    weakLetters, markLetter, pickPractice,
     letterFont: LETTER_FONT, letterFontReady,
   };
 })();

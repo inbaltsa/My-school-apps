@@ -288,6 +288,14 @@ function grade1RandomPick(pool, prefix, storeKey) {
 }
 
 const GRADE1_SETS = {
+  // המטרות של המורה (30.11): שיום האות + הצליל שלה. כל 22 האותיות;
+  // כל משחק בוחר בעצמו כמה אותיות, ואותיות שטעו בהן חוזרות יותר.
+  goals: { id: 'goals', label: 'א–ת', prefix: 'g1g_',
+        letters: ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר', 'ש', 'ת'],
+        back: '../../../grade-1.html',
+        tracks: [
+          { id: 't1', name: 'המטרות של המורה', emoji: '🎯', types: ['say', 'soundpick'] },
+        ] },
   mix: { id: 'mix', label: 'א–ת', prefix: 'g1d_', random: true,
         letters: ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר', 'ש', 'ת'],
         back: '../grade1.html?set=mix',
@@ -350,6 +358,8 @@ function buildGrade1Stations() {
     write:  { title: 'כותבים את האות',     emoji: '✍️', short: 'כתיבה' },
     quiz:   { title: 'מסע האוצרות',        emoji: '💎', short: 'אוצרות' },
     shop:   { title: 'חנות האותיות',       emoji: '🏪', short: 'חנות' },
+    say:    { title: 'מה שם האות? מה הצליל שלה?', emoji: '🗣️', short: 'שם וצליל' },
+    soundpick: { title: 'הצליל והאות',     emoji: '🔊', short: 'הצליל והאות' },
   };
   const stations = [];
   Object.values(GRADE1_SETS).forEach(set => {
