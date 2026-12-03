@@ -266,8 +266,8 @@ const GEN = {
     equiv() {
         const p = rProper(9), k = rnd(2, 6);
         switch (rnd(0, 2)) {
-            case 0: return { q: `השלימי את המונה: ${X(show(p), '=', fracHTML('?', p.d * k))}`, ans: F(p.n * k), e: `הכפלנו את המכנה פי ${k}, לכן גם את המונה: ${X(p.n, '×', k, '=', p.n * k)}` };
-            case 1: return { q: `השלימי את המכנה: ${X(show(p), '=', fracHTML(p.n * k, '?'))}`, ans: F(p.d * k), e: `המונה גדל פי ${k}, לכן גם המכנה: ${X(p.d, '×', k, '=', p.d * k)}` };
+            case 0: return { q: `השלימי את המונה: ${X(show(p), '=', fracHTML('?', p.d * k))}`, ans: F(p.n * k), full: [p.n * k, p.d * k], e: `הכפלנו את המכנה פי ${k}, לכן גם את המונה: ${X(p.n, '×', k, '=', p.n * k)}` };
+            case 1: return { q: `השלימי את המכנה: ${X(show(p), '=', fracHTML(p.n * k, '?'))}`, ans: F(p.d * k), full: [p.n * k, p.d * k], e: `המונה גדל פי ${k}, לכן גם המכנה: ${X(p.d, '×', k, '=', p.d * k)}` };
             default: return { q: `צמצמי עד הסוף: ${X(fracHTML(p.n * k, p.d * k), '=', '?')}`, ans: p, e: `מחלקים מונה ומכנה ב-${k}: ${X(fracHTML(p.n * k, p.d * k), '=', show(p))}` };
         }
     },
@@ -541,6 +541,12 @@ function checkInput() {
     const val = F(r.W * r.D + r.N, r.D);
     const correctShown = X(show(it.ans));
     ['in-w', 'in-n', 'in-d'].forEach(id => $(id).disabled = true); $('check-btn').disabled = true;
+    // בהשלמת מונה/מכנה: מותר לכתוב רק את המספר החסר, או את כל השבר השווה (למשל 2/6)
+    if (it.full && r.hasFrac && !r.hasWhole && r.N === it.full[0] && r.D === it.full[1]) {
+        fb.className = 'feedback show good';
+        fb.innerHTML = `<b>✅ נכון!</b> ${X(fracHTML(it.full[0], it.full[1]))}<br>${it.e}`;
+        record(it, true); return;
+    }
     if (!eq(val, it.ans)) {
         fb.className = 'feedback show bad';
         fb.innerHTML = `<b>❌ לא בדיוק.</b> התשובה: ${correctShown}<br>${it.e}`;
