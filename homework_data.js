@@ -1,12 +1,5 @@
 const homeworkData = [
     {
-        "id": "2446",
-        "grade": 4,
-        "subject": "אנגלית",
-        "task": "p. 52-55",
-        "date": "03/11"
-    },
-    {
         "id": "2737",
         "grade": 4,
         "subject": "אנגלית",
@@ -84,18 +77,11 @@ const homeworkData = [
         "date": "05/11"
     },
     {
-        "id": "2452",
+        "id": "custom-tree-20261204",
         "grade": 4,
-        "subject": "מתמטיקה",
-        "task": "לסיים עד עמוד 110",
-        "date": "03/11"
-    },
-    {
-        "id": "2453",
-        "grade": 4,
-        "subject": "מתמטיקה",
-        "task": "לסיים עד עמוד 110",
-        "date": "03/11"
+        "subject": "משימה ביתית",
+        "task": "🪴 להשקות את העץ במרפסת",
+        "date": "04/12"
     },
     {
         "id": "2696",
@@ -196,13 +182,6 @@ const homeworkData = [
         "date": "08/11"
     },
     {
-        "id": "2444",
-        "grade": 6,
-        "subject": "אנגלית",
-        "task": "w. b. p. 25-26",
-        "date": "03/11"
-    },
-    {
         "id": "2721",
         "grade": 6,
         "subject": "אנגלית",
@@ -236,20 +215,6 @@ const homeworkData = [
         "subject": "אנגלית",
         "task": ". in workbook p. 36-37",
         "date": "27/11"
-    },
-    {
-        "id": "2456",
-        "grade": 6,
-        "subject": "מתמטיקה",
-        "task": "פתרון תרגילים במחברת",
-        "date": "03/11"
-    },
-    {
-        "id": "2467",
-        "grade": 6,
-        "subject": "מתמטיקה",
-        "task": "בחוברת עמודים 59-61",
-        "date": "03/11"
     },
     {
         "id": "2511",
