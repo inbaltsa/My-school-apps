@@ -77,13 +77,6 @@ const homeworkData = [
         "date": "05/11"
     },
     {
-        "id": "custom-tree-20261204",
-        "grade": 4,
-        "subject": "משימה ביתית",
-        "task": "🪴 להשקות את העץ במרפסת",
-        "date": "04/12"
-    },
-    {
         "id": "2696",
         "grade": 4,
         "subject": "מתמטיקה",
@@ -215,13 +208,6 @@ const homeworkData = [
         "subject": "אנגלית",
         "task": ". in workbook p. 36-37",
         "date": "27/11"
-    },
-    {
-        "id": "2511",
-        "grade": 6,
-        "subject": "מתמטיקה",
-        "task": "בחוברת עמודים 62-63",
-        "date": "04/11"
     },
     {
         "id": "2576",
