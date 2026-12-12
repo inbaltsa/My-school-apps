@@ -21,13 +21,6 @@ const homeworkData = [
         "date": "16/11"
     },
     {
-        "id": "2891",
-        "grade": 4,
-        "subject": "מדעים",
-        "task": "מחלקת העופות עמוד 58",
-        "date": "11/11"
-    },
-    {
         "id": "3456",
         "grade": 4,
         "subject": "מדעים",
@@ -40,13 +33,6 @@ const homeworkData = [
         "subject": "מדעים",
         "task": "חזרה למבחן ",
         "date": "30/11"
-    },
-    {
-        "id": "custom-tree-20261211",
-        "grade": 4,
-        "subject": "משימה ביתית",
-        "task": "🪴 להשקות את העץ במרפסת",
-        "date": "11/12"
     },
     {
         "id": "3067",
@@ -124,13 +110,6 @@ const homeworkData = [
         "subject": "אנגלית",
         "task": ". in workbook p. 36-37",
         "date": "27/11"
-    },
-    {
-        "id": "2898",
-        "grade": 6,
-        "subject": "מתמטיקה",
-        "task": "תרגילים במחברת + בחוברת עמודים 83-85",
-        "date": "11/11"
     },
     {
         "id": "2950",
