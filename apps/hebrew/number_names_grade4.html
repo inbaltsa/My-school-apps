@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שם המספר - זכר ונקבה - לשון כיתה ד'</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #e8eaf6 0%, #fff8e1 50%, #fce4ec 100%);
+            min-height: 100vh; padding: 12px; color: #2d3436;
+        }
+        .app-container { max-width: 760px; margin: 0 auto; }
+        .back-link { display: inline-block; margin-bottom: 10px; color: #3949ab; text-decoration: none; font-weight: 600; }
+
+        .app-header {
+            text-align: center; padding: 20px 15px;
+            background: linear-gradient(135deg, #3949ab, #8e24aa);
+            border-radius: 20px; color: white; margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(57,73,171,0.3);
+        }
+        .app-header h1 { font-size: 1.6em; font-weight: 800; }
+        .app-header p { font-size: 0.95em; opacity: 0.92; margin-top: 5px; line-height: 1.5; }
+
+        .btn {
+            font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px;
+            padding: 12px 20px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.55; cursor: default; }
+        .btn-primary { background: #3949ab; color: white; box-shadow: 0 3px 10px rgba(57,73,171,0.3); }
+        .btn-blue { background: #1e88e5; color: white; box-shadow: 0 3px 10px rgba(30,136,229,0.3); }
+        .btn-orange { background: #fb8c00; color: white; }
+        .btn-light { background: white; color: #2d3436; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        .panel { background: white; border-radius: 18px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 15px; }
+        .exam-box { text-align: center; border-top: 5px solid #e53935; }
+        .exam-box h2 { font-size: 1.2em; margin-bottom: 6px; }
+        .exam-box p { color: #636e72; margin-bottom: 12px; font-size: 0.95em; line-height: 1.5; }
+
+        .learn summary { font-weight: 700; cursor: pointer; color: #3949ab; font-size: 1.05em; }
+        .learn ul { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .learn li { background: #f3f4fc; border-radius: 12px; padding: 10px 14px; line-height: 1.7; border-right: 4px solid #3949ab; }
+        .learn b { color: #283593; }
+        .suf-table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 1em; }
+        .suf-table th, .suf-table td { border: 1px solid #c5cae9; padding: 6px 8px; text-align: center; }
+        .suf-table th { background: #e8eaf6; }
+        .suf { color: #d81b60; font-weight: 800; }
+
+        .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .topic-card {
+            background: white; border-radius: 16px; padding: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+            border-right: 6px solid var(--c, #3949ab); display: flex; flex-direction: column; gap: 4px;
+        }
+        .topic-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+        .topic-card .t-icon { font-size: 1.8em; }
+        .topic-card .t-title { font-weight: 700; font-size: 1.05em; }
+        .topic-card .t-meta { font-size: 0.85em; color: #636e72; }
+        .topic-card .t-best { font-size: 0.85em; font-weight: 600; color: #43a047; }
+
+        .progress-container { background: #e0e0e0; border-radius: 20px; height: 12px; margin: 10px 0 15px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #5c6bc0, #ab47bc); border-radius: 20px; transition: width 0.4s ease; width: 0%; }
+        .q-meta { display: flex; justify-content: space-between; color: #636e72; font-size: 0.9em; flex-wrap: wrap; gap: 6px; }
+        .q-topic-tag { background: #e8eaf6; color: #3949ab; padding: 2px 10px; border-radius: 20px; font-weight: 600; }
+        .q-text { font-size: 1.2em; font-weight: 600; margin: 14px 0 8px; line-height: 1.7; }
+        .q-big { font-size: 1.6em; font-weight: 800; text-align: center; margin: 6px 0 14px; color: #283593; }
+        .q-sentence { font-size: 1.25em; line-height: 1.9; text-align: center; margin: 6px 0 14px; background: #fffdf5; border: 2px solid #ffe082; border-radius: 14px; padding: 12px; }
+        .q-sentence .hint { color: #8d6e63; font-size: 0.85em; }
+        .blank { display: inline-block; min-width: 90px; border-bottom: 3px solid #3949ab; color: #d81b60; font-weight: 800; }
+
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .options.row-opts { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+        .option {
+            font-family: inherit; font-size: 1.2em; text-align: center;
+            background: #f8f9fa; border: 2px solid #dfe6e9; border-radius: 14px;
+            padding: 12px 18px; cursor: pointer; color: #2d3436; min-width: 110px;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .option:hover:not(:disabled) { background: #e8eaf6; border-color: #9fa8da; }
+        .option.correct { background: #e8f5e9; border-color: #43a047; font-weight: 700; }
+        .option.wrong { background: #ffebee; border-color: #e53935; }
+        .option:disabled { cursor: default; }
+
+        .type-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .type-row input {
+            font-family: inherit; font-size: 1.4em; text-align: center; width: 220px;
+            padding: 10px 14px; border: 2px solid #c5cae9; border-radius: 14px;
+        }
+        .type-row input:focus { outline: none; border-color: #3949ab; }
+
+        .feedback { margin-top: 14px; padding: 12px 16px; border-radius: 14px; line-height: 1.8; display: none; }
+        .feedback.show { display: block; }
+        .feedback.good { background: #e8f5e9; border-right: 5px solid #43a047; }
+        .feedback.bad { background: #fff3e0; border-right: 5px solid #fb8c00; }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+
+        .result-big { font-size: 3em; text-align: center; margin: 10px 0; }
+        .result-score { text-align: center; font-size: 1.4em; font-weight: 700; }
+        .result-msg { text-align: center; color: #636e72; margin-top: 6px; }
+        .breakdown { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+        .breakdown-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #f8f9fa; border-radius: 10px; }
+        .breakdown-row.weak { background: #fff3e0; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 480px) {
+            .app-header h1 { font-size: 1.3em; }
+            .q-text { font-size: 1.08em; }
+            .topics-grid { grid-template-columns: 1fr 1fr; }
+            .topic-card .t-title { font-size: 0.95em; }
+            .option { min-width: 120px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <a class="back-link" href="../../grade-4.html">→ חזרה לכיתה ד'</a>
+
+    <div class="app-header">
+        <h1>🔢 שם המספר: זכר ונקבה</h1>
+        <p>📅 מבחן בלשון ביום ג' 22.12<br>17 עגבניות ← שבע עשרה עגבניות · 19 בגדים ← תשעה עשר בגדים</p>
+    </div>
+
+    <!-- ===== Menu ===== -->
+    <div id="menu-screen">
+        <div class="panel exam-box">
+            <h2>📝 מבחן מסכם</h2>
+            <p>2 שאלות מכל נושא (12 שאלות), כמו בתרגיל שעל הלוח.</p>
+            <button class="btn btn-primary" onclick="startExam()">להתחיל מבחן</button>
+        </div>
+        <div class="panel">
+            <details class="learn" id="learn">
+                <summary>🔑 המפתח: איך יודעים אם לכתוב בזכר או בנקבה? (לחצי לפתוח)</summary>
+                <ul id="learn-list"></ul>
+            </details>
+        </div>
+        <div class="topics-grid" id="topics-grid"></div>
+    </div>
+
+    <!-- ===== Quiz ===== -->
+    <div id="quiz-screen" class="hidden">
+        <div class="panel">
+            <div class="q-meta">
+                <span id="q-counter"></span>
+                <span class="q-topic-tag" id="q-topic"></span>
+                <span id="q-score"></span>
+            </div>
+            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+            <div class="q-text" id="q-text"></div>
+            <div id="q-body"></div>
+            <div class="options" id="options"></div>
+            <div class="type-row hidden" id="type-row">
+                <input id="type-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כתבי במילים">
+                <button class="btn btn-primary" id="type-btn" onclick="checkTyped()">לבדיקה</button>
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <div class="row">
+                <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+                <button class="btn btn-blue hidden" id="next-btn" onclick="nextQuestion()">לשאלה הבאה ←</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Result ===== -->
+    <div id="result-screen" class="hidden">
+        <div class="panel" id="result-panel"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// שם המספר: זכר ונקבה (כתיב מלא, כמו בלוח של המורה)
+// ============================================================
+// לפני שם עצם. 2 = צורת סמיכות (שני/שתי), כמו "שתי בנות", "שני ילדים"
+const NUM = {
+    2:  { f: 'שתי',          m: 'שני' },
+    3:  { f: 'שלוש',         m: 'שלושה' },
+    4:  { f: 'ארבע',         m: 'ארבעה' },
+    5:  { f: 'חמש',          m: 'חמישה' },
+    6:  { f: 'שש',           m: 'שישה' },
+    7:  { f: 'שבע',          m: 'שבעה' },
+    8:  { f: 'שמונה',        m: 'שמונה' },
+    9:  { f: 'תשע',          m: 'תשעה' },
+    10: { f: 'עשר',          m: 'עשרה' },
+    11: { f: 'אחת עשרה',     m: 'אחד עשר' },
+    12: { f: 'שתיים עשרה',   m: 'שנים עשר' },
+    13: { f: 'שלוש עשרה',    m: 'שלושה עשר' },
+    14: { f: 'ארבע עשרה',    m: 'ארבעה עשר' },
+    15: { f: 'חמש עשרה',     m: 'חמישה עשר' },
+    16: { f: 'שש עשרה',      m: 'שישה עשר' },
+    17: { f: 'שבע עשרה',     m: 'שבעה עשר' },
+    18: { f: 'שמונה עשרה',   m: 'שמונה עשר' },
+    19: { f: 'תשע עשרה',     m: 'תשעה עשר' },
+    20: { f: 'עשרים',        m: 'עשרים' }
+};
+// כתיב חלופי שמתקבל בכתיבה חופשית
+const ALT = { 'שתיים עשרה': ['שתים עשרה'], 'שלוש': ['שלש'], 'שלושה': ['שלשה'], 'חמישה': ['חמשה'], 'שישה': ['ששה'],
+    'שלוש עשרה': ['שלש עשרה'], 'שלושה עשר': ['שלשה עשר'], 'חמישה עשר': ['חמשה עשר'], 'שישה עשר': ['ששה עשר'] };
+const GENDER = { f: 'נקבה', m: 'זכר' };
+
+// שמות עצם: רבים, יחיד, מין, שם תואר לבדיקה. tricky = הרבים "מטעה"
+const NOUNS = [
+    { pl: 'עגבניות', sg: 'עגבנייה', g: 'f', adj: 'אדומה' },
+    { pl: 'חבילות', sg: 'חבילה', g: 'f', adj: 'גדולה' },
+    { pl: 'רקדניות', sg: 'רקדנית', g: 'f', adj: 'יפה' },
+    { pl: 'ספריות', sg: 'ספרייה', g: 'f', adj: 'גדולה' },
+    { pl: 'תמונות', sg: 'תמונה', g: 'f', adj: 'יפה' },
+    { pl: 'מחברות', sg: 'מחברת', g: 'f', adj: 'כחולה' },
+    { pl: 'מכוניות', sg: 'מכונית', g: 'f', adj: 'אדומה' },
+    { pl: 'בנות', sg: 'בת', g: 'f', adj: 'נמוכה' },
+    { pl: 'עוגיות', sg: 'עוגייה', g: 'f', adj: 'טעימה' },
+    { pl: 'מתנות', sg: 'מתנה', g: 'f', adj: 'גדולה' },
+    { pl: 'דקות', sg: 'דקה', g: 'f', adj: 'ארוכה' },
+    { pl: 'שקיות', sg: 'שקית', g: 'f', adj: 'ירוקה' },
+    { pl: 'ביצים', sg: 'ביצה', g: 'f', adj: 'לבנה', tricky: true },
+    { pl: 'מילים', sg: 'מילה', g: 'f', adj: 'יפה', tricky: true },
+    { pl: 'שנים', sg: 'שנה', g: 'f', adj: 'טובה', tricky: true },
+    { pl: 'ציפורים', sg: 'ציפור', g: 'f', adj: 'קטנה', tricky: true },
+    { pl: 'אבנים', sg: 'אבן', g: 'f', adj: 'גדולה', tricky: true },
+    { pl: 'ערים', sg: 'עיר', g: 'f', adj: 'גדולה', tricky: true },
+    { pl: 'בגדים', sg: 'בגד', g: 'm', adj: 'יפה' },
+    { pl: 'בנים', sg: 'בן', g: 'm', adj: 'נמוך' },
+    { pl: 'ילדים', sg: 'ילד', g: 'm', adj: 'גבוה' },
+    { pl: 'ספרים', sg: 'ספר', g: 'm', adj: 'עבה' },
+    { pl: 'קלפים', sg: 'קלף', g: 'm', adj: 'אדום' },
+    { pl: 'כדורים', sg: 'כדור', g: 'm', adj: 'כחול' },
+    { pl: 'פרחים', sg: 'פרח', g: 'm', adj: 'צהוב' },
+    { pl: 'תלמידים', sg: 'תלמיד', g: 'm', adj: 'חרוץ' },
+    { pl: 'דגים', sg: 'דג', g: 'm', adj: 'קטן' },
+    { pl: 'ימים', sg: 'יום', g: 'm', adj: 'יפה' },
+    { pl: 'עצים', sg: 'עץ', g: 'm', adj: 'גבוה' },
+    { pl: 'חלונות', sg: 'חלון', g: 'm', adj: 'גדול', tricky: true },
+    { pl: 'שולחנות', sg: 'שולחן', g: 'm', adj: 'ארוך', tricky: true },
+    { pl: 'כיסאות', sg: 'כיסא', g: 'm', adj: 'נמוך', tricky: true },
+    { pl: 'לילות', sg: 'לילה', g: 'm', adj: 'שקט', tricky: true },
+    { pl: 'מקומות', sg: 'מקום', g: 'm', adj: 'יפה', tricky: true },
+    { pl: 'קירות', sg: 'קיר', g: 'm', adj: 'לבן', tricky: true },
+    { pl: 'עפרונות', sg: 'עיפרון', g: 'm', adj: 'צהוב', tricky: true }
+];
+
+// ============================================================
+// עזרים
+// ============================================================
+function $(id) { return document.getElementById(id); }
+function escapeHTML(x) { return String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+}
+function uniqTake(correct, cands, k) {
+    const out = [], seen = new Set([correct]);
+    for (const c of shuffle(cands)) { if (c && !seen.has(c)) { seen.add(c); out.push(c); } if (out.length === k) break; }
+    return out;
+}
+// מספר: בעיקר 11–20 (הנושא החדש), לפעמים 2–10
+function pickNum() { return Math.random() < 0.75 ? rnd(11, 20) : rnd(2, 10); }
+function other(g) { return g === 'f' ? 'm' : 'f'; }
+
+// צורות שגויות: המין השני, וגם "ערבוב" בין זכר לנקבה ב-11–19
+function wrongNums(n, g) {
+    const out = [NUM[n][other(g)]];
+    if (n >= 11 && n <= 19) {
+        const [fu] = NUM[n].f.split(' '), [mu] = NUM[n].m.split(' ');
+        out.push(fu + ' עשר', mu + ' עשרה');
+    }
+    if (n === 20) out.push('עשרות', 'עשרה');
+    if (n === 18) out.push('שמונים', NUM[8][g]);       // ב-18 החלק הראשון זהה בזכר ובנקבה
+    if (n >= 3 && n <= 10) out.push(NUM[n + 10][g], NUM[n + 10][other(g)]);
+    if (n === 2) out.push('שתיים', 'שניים');
+    return out.filter(x => x !== NUM[n][g]);
+}
+
+function genderExplain(nn) {
+    let s = `יחיד: <b>${nn.sg}</b> → "${nn.sg} ${nn.adj}" → <b>${GENDER[nn.g]}</b>.`;
+    if (nn.tricky) s += nn.g === 'f'
+        ? ` <br>שימי לב: ${nn.pl} נגמרת ב-ים, אבל ${nn.sg} היא נקבה! לכן תמיד בודקים ביחיד עם שם תואר.`
+        : ` <br>שימי לב: ${nn.pl} נגמרת ב-ות, אבל ${nn.sg} הוא זכר! לכן תמיד בודקים ביחיד עם שם תואר.`;
+    return s;
+}
+function numExplain(n, nn) {
+    return genderExplain(nn) + `<br>${n} ${nn.pl} = <b>${NUM[n][nn.g]} ${nn.pl}</b>` +
+        (NUM[n].f === NUM[n].m ? ` (ב-${n} הצורה זהה בזכר ובנקבה).` : ` (בזכר: ${NUM[n].m} · בנקבה: ${NUM[n].f}).`);
+}
+
+// ============================================================
+// משפטים מהלוח ועוד
+// ============================================================
+const SENTENCES = [
+    { pre: 'אמא קנתה', n: 17, noun: 'עגבניות', post: '.' },
+    { pre: 'ענן קנה', n: 14, noun: 'חבילות', post: 'קלפים.' },
+    { pre: 'במאפייה אפו', n: 19, noun: 'בגטים', post: '.', extra: { pl: 'בגטים', sg: 'בגט', g: 'm', adj: 'טרי' } },
+    { pre: 'במגרש שיחקו', n: 17, noun: 'בנים', post: '.' },
+    { pre: 'בחתונה רקדו', n: 11, noun: 'רקדניות', post: '.' },
+    { pre: 'בלול יש', n: 12, noun: 'ביצים', post: 'טריות.' },
+    { pre: 'בכיתה שלנו יש', n: 13, noun: 'חלונות', post: '.' },
+    { pre: 'הסבתא שלי חיה בעיר כבר', n: 20, noun: 'שנים', post: '.' },
+    { pre: 'בספרייה יש', n: 16, noun: 'כיסאות', post: '.' },
+    { pre: 'במבחן היו', n: 15, noun: 'מילים', post: 'קשות.' },
+    { pre: 'בגן ראינו', n: 18, noun: 'ציפורים', post: '.' },
+    { pre: 'בטיול ישנו', n: 3, noun: 'לילות', post: 'באוהל.' },
+    { pre: 'על המדף עומדים', n: 12, noun: 'ספרים', post: '.' },
+    { pre: 'בתחרות השתתפו', n: 11, noun: 'ילדים', post: '.' }
+];
+function nounOf(s) { return s.extra || NOUNS.find(x => x.pl === s.noun); }
+
+// ============================================================
+// מחוללי שאלות
+// ============================================================
+const TOPICS = [
+{
+    id: 'gender', icon: '⚧️', color: '#3949ab', title: 'זכר או נקבה?',
+    gen() {
+        const nn = Math.random() < 0.5 ? pick(NOUNS.filter(x => x.tricky)) : pick(NOUNS);
+        return {
+            q: 'הופכים ליחיד ומצמידים שם תואר. האם המילה זכר או נקבה?', big: nn.pl, fixedOrder: true,
+            opts: [{ html: '👦 זכר', ok: nn.g === 'm' }, { html: '👧 נקבה', ok: nn.g === 'f' }],
+            explain: genderExplain(nn)
+        };
+    }
+},
+{
+    id: 'single', icon: '1️⃣', color: '#00897b', title: 'הופכים לצורת יחיד',
+    gen() {
+        const nn = pick(NOUNS);
+        const cands = NOUNS.filter(x => x !== nn).map(x => x.sg)
+            .concat([nn.pl.replace(/ים$|ות$/, ''), nn.pl.replace(/ים$|ות$/, 'ה'), nn.pl.replace(/ות$/, 'ית')]);
+        const near = cands.filter(c => c[0] === nn.sg[0] || c.slice(0, 2) === nn.pl.slice(0, 2));
+        const opts = [nn.sg, ...uniqTake(nn.sg, near.length >= 3 ? near : cands, 3)];
+        return {
+            q: 'מה צורת היחיד?', big: nn.pl,
+            opts: opts.map(x => ({ html: x, ok: x === nn.sg })),
+            explain: `${nn.pl} ← <b>${nn.sg}</b> (אחד: "${nn.sg} ${nn.adj}").`
+        };
+    }
+},
+{
+    id: 'choose', icon: '🔢', color: '#d81b60', title: 'בוחרים את שם המספר',
+    gen() {
+        const nn = pick(NOUNS), n = pickNum();
+        const right = NUM[n][nn.g];
+        return {
+            q: 'איך כותבים במילים?', big: `${n} ${nn.pl}`,
+            opts: [right, ...uniqTake(right, wrongNums(n, nn.g), 3)].map(x => ({ html: `${x} ${nn.pl}`, ok: x === right })),
+            explain: numExplain(n, nn)
+        };
+    }
+},
+{
+    id: 'table', icon: '🗂️', color: '#8e24aa', title: 'הטבלה: זכר ונקבה',
+    gen() {
+        const n = rnd(11, 20), g = pick(['f', 'm']);
+        const right = NUM[n][g];
+        const cands = wrongNums(n, g).concat([NUM[Math.min(20, n + 1)][g], NUM[Math.max(11, n - 1)][g]]);
+        return {
+            q: `מה שם המספר ${n} ב${GENDER[g]}?`, big: `${n} · ${GENDER[g]}`,
+            opts: [right, ...uniqTake(right, cands, 3)].map(x => ({ html: x, ok: x === right })),
+            explain: `${n} בנקבה: <b>${NUM[n].f}</b> · בזכר: <b>${NUM[n].m}</b>.` +
+                ([13, 14, 15, 16, 17, 19].includes(n) ? `<br>טיפ: בנקבה "עשרה" (עם ה), בזכר "עשר" (בלי ה). ובחלק הראשון – הפוך: בזכר יש ה (${NUM[n].m.split(' ')[0]}), בנקבה אין (${NUM[n].f.split(' ')[0]}).` : '')
+        };
+    }
+},
+{
+    id: 'sentence', icon: '📝', color: '#f9a825', title: 'משלימים משפטים (כמו בלוח)',
+    gen() {
+        const s = pick(SENTENCES), nn = nounOf(s);
+        const right = NUM[s.n][nn.g];
+        return {
+            q: 'כתבי את שם המספר במילים:', sentence: s,
+            opts: [right, ...uniqTake(right, wrongNums(s.n, nn.g), 3)].map(x => ({ html: x, ok: x === right })),
+            explain: numExplain(s.n, nn) + `<br>המשפט: ${s.pre} <b>${right}</b> ${s.noun}${s.post === '.' ? '.' : ' ' + s.post}`
+        };
+    }
+},
+{
+    id: 'type', icon: '⌨️', color: '#43a047', title: 'כותבים לבד',
+    gen() {
+        const nn = pick(NOUNS), n = pickNum();
+        const right = NUM[n][nn.g];
+        return {
+            q: `כתבי את שם המספר במילים (בלי המילה "${nn.pl}"):`, big: `${n} ${nn.pl}`, type: true,
+            answer: right, accept: [right, ...(ALT[right] || [])],
+            explain: numExplain(n, nn)
+        };
+    }
+}
+];
+
+const LEARN = [
+    '<b>המפתח להפיכת שם המספר (זכר או נקבה):</b><br>1️⃣ מצמידים <b>שם תואר</b> למילה (צבעים, יפה, נמוך, גדול...).<br>2️⃣ הופכים את המילה ל<b>צורת יחיד</b> (ביצים ← ביצה, ספריות ← ספרייה).<br>3️⃣ משנים את שם המספר לפי הזכר או הנקבה.',
+    '<b>דוגמה מהלוח:</b> אמא קנתה 17 עגבניות ← עגבנייה אדומה = נקבה ← אמא קנתה <b>שבע עשרה</b> עגבניות.',
+    '<b>11–20:</b><table class="suf-table"><tr><th></th><th>נקבה</th><th>זכר</th></tr>' +
+        Array.from({ length: 10 }, (_, i) => i + 11).map(n => `<tr><td><b>${n}</b></td><td>${NUM[n].f}</td><td>${NUM[n].m}</td></tr>`).join('') + '</table>',
+    '<b>טיפ ל-11–19:</b> בנקבה – <span class="suf">עשרה</span> (שבע עשרה), בזכר – <span class="suf">עשר</span> (שבעה עשר). והחלק הראשון הפוך: בזכר יש ה בסוף (שבעה), בנקבה אין (שבע). יוצאי דופן: 11 – אחת עשרה / אחד עשר · 12 – שתיים עשרה / שנים עשר · 18 – שמונה עשרה / שמונה עשר · 20 – עשרים לשניהם.',
+    '<b>3–10:</b> נקבה: שלוש, ארבע, חמש, שש, שבע, שמונה, תשע, עשר · זכר: שלושה, ארבעה, חמישה, שישה, שבעה, שמונה, תשעה, עשרה. ולפני שם עצם: <b>שתי</b> בנות, <b>שני</b> ילדים.',
+    '<b>מילים מטעות!</b> נקבה למרות -ים: ביצים, מילים, שנים, ציפורים, אבנים, ערים. זכר למרות -ות: חלונות, שולחנות, כיסאות, לילות, מקומות, קירות, עפרונות. לכן תמיד בודקים ביחיד!'
+];
+
+// ============================================================
+// State
+// ============================================================
+const APP_ID = 'number_names_grade4';
+const BEST_KEY = 'g4numbers_best';
+const PER_TOPIC = 10;
+let quiz = [], qIndex = 0, score = 0, mode = 'topic', currentTopic = null, wrongList = [], perTopic = {}, answered = false;
+
+function loadBest() { try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch (e) { return {}; } }
+function saveBest(key, pct) {
+    try {
+        const b = loadBest();
+        if (b[key] === undefined || pct > b[key]) { b[key] = pct; localStorage.setItem(BEST_KEY, JSON.stringify(b)); }
+    } catch (e) {}
+}
+function show(id) {
+    ['menu-screen', 'quiz-screen', 'result-screen'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+    window.scrollTo(0, 0);
+}
+
+function showMenu() {
+    const best = loadBest();
+    $('learn-list').innerHTML = LEARN.map(t => `<li>${t}</li>`).join('');
+    $('topics-grid').innerHTML = TOPICS.map((t, i) => `
+        <div class="topic-card" style="--c:${t.color}" onclick="startTopic(${i})">
+            <span class="t-icon">${t.icon}</span>
+            <span class="t-title">${t.title}</span>
+            <span class="t-meta">${PER_TOPIC} שאלות · מתחלפות בכל פעם</span>
+            ${best[t.id] !== undefined ? `<span class="t-best">הכי טוב: ${best[t.id]}% ${best[t.id] >= 90 ? '⭐' : ''}</span>` : ''}
+        </div>`).join('');
+    show('menu-screen');
+}
+
+function makeItem(t) {
+    const it = { topicId: t.id, topicTitle: t.title, ...t.gen() };
+    if (it.opts && !it.fixedOrder) it.opts = shuffle(it.opts);
+    return it;
+}
+function startTopic(i) { mode = 'topic'; currentTopic = i; begin(Array.from({ length: PER_TOPIC }, () => makeItem(TOPICS[i]))); }
+function startExam() {
+    mode = 'exam';
+    const items = [];
+    TOPICS.forEach(t => { items.push(makeItem(t)); items.push(makeItem(t)); });
+    begin(shuffle(items));
+}
+function startRetry() { mode = 'retry'; begin(shuffle(wrongList).map(it => ({ ...it, opts: it.opts && !it.fixedOrder ? shuffle(it.opts) : it.opts }))); }
+function begin(items) { quiz = items; qIndex = 0; score = 0; wrongList = []; perTopic = {}; show('quiz-screen'); renderQuestion(); }
+
+// ============================================================
+// Question
+// ============================================================
+function renderQuestion() {
+    const it = quiz[qIndex];
+    answered = false;
+    $('q-counter').textContent = `שאלה ${qIndex + 1} מתוך ${quiz.length}`;
+    $('q-topic').textContent = it.topicTitle;
+    $('q-score').textContent = `✅ ${score}`;
+    $('progress-bar').style.width = (qIndex / quiz.length * 100) + '%';
+    $('q-text').textContent = it.q;
+    $('feedback').className = 'feedback';
+    $('feedback').innerHTML = '';
+    $('next-btn').classList.add('hidden');
+
+    const body = $('q-body');
+    if (it.sentence) {
+        const s = it.sentence;
+        const post = s.post === '.' ? '.' : ' ' + s.post;
+        body.innerHTML = `<div class="q-sentence">${s.pre} <span class="blank" id="blank">${s.n}</span> ${s.noun}${post}</div>`;
+    } else {
+        body.innerHTML = `<div class="q-big">${it.big}</div>`;
+    }
+
+    const opts = $('options');
+    opts.innerHTML = '';
+    if (it.type) {
+        opts.classList.add('hidden');
+        $('type-row').classList.remove('hidden');
+        const inp = $('type-input');
+        inp.value = ''; inp.disabled = false; $('type-btn').disabled = false;
+        inp.focus();
+        return;
+    }
+    $('type-row').classList.add('hidden');
+    opts.classList.remove('hidden');
+    opts.className = 'options row-opts';
+    it.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'option';
+        b.textContent = o.html;
+        b.onclick = () => answer(b, o);
+        opts.appendChild(b);
+    });
+}
+
+function record(ok) {
+    const it = quiz[qIndex];
+    if (!perTopic[it.topicId]) perTopic[it.topicId] = { title: it.topicTitle, ok: 0, total: 0 };
+    perTopic[it.topicId].total++;
+    if (ok) { score++; perTopic[it.topicId].ok++; } else wrongList.push(it);
+    $('q-score').textContent = `✅ ${score}`;
+}
+
+function showFeedback(ok, extra) {
+    const it = quiz[qIndex];
+    const fb = $('feedback');
+    fb.className = 'feedback show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = `<b>${ok ? '✅ נכון!' : '❌ לא בדיוק.'}</b> ${extra || ''}<br>${it.explain}`;
+    const next = $('next-btn');
+    next.textContent = qIndex + 1 < quiz.length ? 'לשאלה הבאה ←' : 'לסיכום התוצאות 🏁';
+    next.classList.remove('hidden');
+}
+
+function answer(btn, o) {
+    if (answered) return;
+    answered = true;
+    const it = quiz[qIndex];
+    [...$('options').children].forEach((b, i) => { b.disabled = true; if (it.opts[i].ok) b.classList.add('correct'); });
+    if (!o.ok) btn.classList.add('wrong');
+    const blank = $('blank');
+    if (blank) blank.textContent = it.opts.find(x => x.ok).html;
+    record(o.ok);
+    showFeedback(o.ok);
+}
+
+// מנקים ניקוד, רווחים ומירכאות
+function normalize(s) { return String(s).replace(/[֑-ׇ]/g, '').replace(/[\s"'״׳.,!?]/g, ''); }
+
+function checkTyped() {
+    if (answered) return;
+    const it = quiz[qIndex];
+    const raw = $('type-input').value.trim();
+    const typed = normalize(raw);
+    if (!typed) {
+        $('feedback').className = 'feedback show bad';
+        $('feedback').textContent = '✏️ כתבי מילה אחת.';
+        return;
+    }
+    answered = true;
+    $('type-input').disabled = true;
+    $('type-btn').disabled = true;
+    const ok = (it.accept || [it.answer]).map(normalize).includes(typed);
+    // מה שהילדה כתבה מוצג דרך escapeHTML
+    let extra = ok ? '' : `כתבת: "${escapeHTML(raw)}". התשובה הנכונה: <b>${it.answer}</b>.`;
+    record(ok);
+    showFeedback(ok, extra);
+}
+$('type-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkTyped(); });
+
+function nextQuestion() { qIndex++; if (qIndex < quiz.length) renderQuestion(); else showResult(); }
+
+// ============================================================
+// Result
+// ============================================================
+function showResult() {
+    const total = quiz.length, pct = Math.round(score / total * 100);
+    let emoji = '💪', msg = 'כדאי לקרוא את התזכורת ולנסות שוב!';
+    if (pct >= 90) { emoji = '🏆'; msg = 'מצוין! את מוכנה למבחן!'; }
+    else if (pct >= 75) { emoji = '🌟'; msg = 'כל הכבוד! עוד קצת תרגול בנושאים שסומנו.'; }
+    else if (pct >= 55) { emoji = '👍'; msg = 'בכיוון הנכון! כדאי לחזור על התזכורת.'; }
+
+    if (mode === 'topic') saveBest(TOPICS[currentTopic].id, pct);
+    if (mode === 'exam') {
+        saveBest('exam', pct);
+        if (typeof saveAppScore === 'function') saveAppScore(APP_ID, score, total);
+    }
+    let breakdown = '';
+    if (mode === 'exam') {
+        const rows = Object.values(perTopic).sort((a, b) => (a.ok / a.total) - (b.ok / b.total));
+        breakdown = `<h3 style="margin-top:18px;">לפי נושא:</h3><div class="breakdown">` +
+            rows.map(r => `<div class="breakdown-row ${r.ok < r.total ? 'weak' : ''}"><span>${r.title}</span><span>${r.ok}/${r.total} ${r.ok === r.total ? '✅' : '🔁'}</span></div>`).join('') + `</div>`;
+    }
+    const retryBtn = wrongList.length ? `<button class="btn btn-orange" onclick="startRetry()">🔁 לתרגל שוב את הטעויות (${wrongList.length})</button>` : '';
+    const again = mode === 'exam' ? `<button class="btn btn-primary" onclick="startExam()">📝 מבחן חדש</button>`
+        : mode === 'topic' ? `<button class="btn btn-primary" onclick="startTopic(${currentTopic})">🔄 עוד שאלות בנושא</button>` : '';
+    $('result-panel').innerHTML = `
+        <div class="result-big">${emoji}</div>
+        <div class="result-score">${score} מתוך ${total} (${pct}%)</div>
+        <div class="result-msg">${msg}</div>
+        ${breakdown}
+        <div class="row">${retryBtn}${again}<button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button></div>`;
+    show('result-screen');
+}
+
+showMenu();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
