@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>גבולות ישראל - חזרה למבדק</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #fffde7 0%, #fff3e0 50%, #e3f2fd 100%);
+            min-height: 100vh;
+            padding: 12px;
+            color: #2d3436;
+        }
+
+        .app-container { max-width: 760px; margin: 0 auto; }
+
+        .app-header {
+            text-align: center;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, #0277bd, #2e7d32);
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(30,136,229,0.3);
+        }
+        .app-header h1 { font-size: 1.6em; font-weight: 800; }
+        .app-header p { font-size: 0.95em; opacity: 0.9; margin-top: 5px; }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #1565c0;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: #1e88e5; color: white; box-shadow: 0 3px 10px rgba(30,136,229,0.3); }
+        .btn-green { background: #43a047; color: white; box-shadow: 0 3px 10px rgba(67,160,71,0.3); }
+        .btn-orange { background: #fb8c00; color: white; box-shadow: 0 3px 10px rgba(251,140,0,0.3); }
+        .btn-light { background: white; color: #2d3436; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        .exam-box {
+            background: white;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            text-align: center;
+            border-top: 5px solid #e53935;
+        }
+        .exam-box h2 { font-size: 1.2em; margin-bottom: 6px; }
+        .exam-box p { color: #636e72; margin-bottom: 12px; font-size: 0.95em; }
+
+        .formula-box {
+            background: #fffde7;
+            border: 2px dashed #f9a825;
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin-bottom: 15px;
+            text-align: center;
+            line-height: 1.8;
+        }
+        .formula-box h3 { color: #e65100; margin-bottom: 4px; }
+        .formula { font-weight: 700; font-size: 1.1em; direction: rtl; }
+        .formula-box .small { color: #636e72; font-size: 0.9em; }
+
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        .topic-card {
+            background: white;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            border-right: 6px solid var(--c, #1e88e5);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .topic-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+        .topic-card .t-icon { font-size: 1.8em; }
+        .topic-card .t-title { font-weight: 700; font-size: 1.05em; }
+        .topic-card .t-meta { font-size: 0.85em; color: #636e72; }
+        .topic-card .t-best { font-size: 0.85em; font-weight: 600; color: #43a047; }
+
+        .panel {
+            background: white;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+        }
+        .panel h2 { margin-bottom: 12px; font-size: 1.35em; }
+        .summary-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .summary-list li {
+            background: #f5f9ff;
+            border-radius: 12px;
+            padding: 10px 14px;
+            line-height: 1.6;
+            border-right: 4px solid var(--c, #1e88e5);
+        }
+        .summary-list b { color: #1565c0; }
+        .summary-figs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
+        .summary-figs figure { text-align: center; font-size: 0.9em; font-weight: 600; color: #455a64; }
+        .summary-figs svg { width: 130px; height: 130px; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+
+        .progress-container {
+            background: #e0e0e0;
+            border-radius: 20px;
+            height: 12px;
+            margin: 10px 0 15px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #42a5f5, #e53935);
+            border-radius: 20px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+        .q-meta { display: flex; justify-content: space-between; color: #636e72; font-size: 0.9em; flex-wrap: wrap; gap: 6px; }
+        .q-topic-tag {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .q-text { font-size: 1.2em; font-weight: 600; margin: 14px 0; line-height: 1.6; }
+        .q-context { margin-top: 12px; }
+        .q-context:empty { display: none; }
+        .passage { text-align: right; background: #f1f8e9; border: 1px solid #c5e1a5; border-radius: 12px; padding: 10px 14px; line-height: 1.7; font-size: 0.95em; margin-bottom: 6px; }
+        .passage table { border-collapse: collapse; margin: 8px auto 2px; font-size: 0.92em; }
+        .passage th, .passage td { border: 1px solid #a5d6a7; padding: 4px 8px; text-align: center; }
+        .passage th { background: #dcedc8; }
+        .passage .note { display: block; text-align: center; color: #888; font-size: 0.8em; }
+
+        .q-figure { margin: 6px auto 14px; text-align: center; }
+        .q-figure svg { width: 220px; max-width: 100%; height: auto; }
+
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option {
+            font-family: inherit;
+            font-size: 1.05em;
+            text-align: right;
+            background: #f8f9fa;
+            border: 2px solid #dfe6e9;
+            border-radius: 14px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            color: #2d3436;
+            line-height: 1.5;
+        }
+        .option:hover:not(:disabled) { background: #e3f2fd; border-color: #90caf9; }
+        .option.correct { background: #e8f5e9; border-color: #43a047; font-weight: 600; }
+        .option.wrong { background: #ffebee; border-color: #e53935; }
+        .option:disabled { cursor: default; }
+
+        .feedback {
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            line-height: 1.6;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback.good { background: #e8f5e9; border-right: 5px solid #43a047; }
+        .feedback.bad { background: #fff3e0; border-right: 5px solid #fb8c00; }
+
+        .result-big { font-size: 3em; text-align: center; margin: 10px 0; }
+        .result-score { text-align: center; font-size: 1.4em; font-weight: 700; }
+        .result-msg { text-align: center; color: #636e72; margin-top: 6px; }
+        .breakdown { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .breakdown-row.weak { background: #fff3e0; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 480px) {
+            .app-header h1 { font-size: 1.3em; }
+            .q-text { font-size: 1.08em; }
+            .topics-grid { grid-template-columns: 1fr 1fr; }
+            .topic-card .t-title { font-size: 0.95em; }
+            .summary-figs svg { width: 110px; height: 110px; }
+        }
+        /* שאלות סידור */
+        .order-hint { color: #636e72; font-size: 0.92em; margin: -6px 0 10px; }
+        .option .num {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 26px; height: 26px; border-radius: 50%;
+            background: #8d6e63; color: white; font-weight: 700; font-size: 0.9em;
+            margin-left: 8px;
+        }
+        .option.picked { background: #efebe9; border-color: #a1887f; }
+        .order-list { margin: 6px 22px 0 0; line-height: 1.7; }
+        .verse { font-weight: 700; color: #4e342e; }
+        .passage .map-grid { direction: ltr; margin: 8px auto 0; border-collapse: separate; border-spacing: 4px; }
+        .passage .map-grid td { border: none; padding: 8px 10px; border-radius: 8px; text-align: center; font-weight: 600; font-size: 0.9em; }
+        .passage .map-grid td.land { background: #efebe9; }
+        .passage .map-grid td.il { background: #c8e6c9; }
+        .passage .map-grid td.sea { background: #bbdefb; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+
+    <div class="app-header">
+        <h1>🗺️ גבולות מדינת ישראל – חזרה למבדק בגאוגרפיה</h1>
+        <p>📅 22.12 · גבול מדיני · גבול אזורי · גבול ימי · מים טריטוריאליים · גבול טבעי ומלאכותי · גבולות ישראל</p>
+    </div>
+
+    <!-- ===== Menu ===== -->
+    <div id="menu-screen">
+        <div class="exam-box">
+            <h2>📝 מבחן מסכם – כל הנושאים</h2>
+            <p>20 שאלות אקראיות מכל הנושאים. כל פעם שאלות אחרות!</p>
+            <button class="btn btn-primary" onclick="startExam()">להתחיל מבחן מסכם</button>
+        </div>
+        <div class="topics-grid" id="topics-grid"></div>
+    </div>
+
+    <!-- ===== Summary ===== -->
+    <div id="summary-screen" class="hidden">
+        <div class="panel" id="summary-panel"></div>
+    </div>
+
+    <!-- ===== Quiz ===== -->
+    <div id="quiz-screen" class="hidden">
+        <div class="panel">
+            <div class="q-meta">
+                <span id="q-counter"></span>
+                <span class="q-topic-tag" id="q-topic"></span>
+                <span id="q-score"></span>
+            </div>
+            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+            <div class="q-context" id="q-context"></div>
+            <div class="q-text" id="q-text"></div>
+            <div class="order-hint hidden" id="order-hint">👆 לחצי על השלבים לפי הסדר – מהראשון לאחרון. אפשר ללחוץ שוב כדי לבטל.</div>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback"></div>
+            <div class="actions">
+                <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+                <button class="btn btn-green hidden" id="order-check-btn" onclick="checkOrder()">✅ לבדיקה</button>
+                <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">לשאלה הבאה ←</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Result ===== -->
+    <div id="result-screen" class="hidden">
+        <div class="panel" id="result-panel"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// סוגי שאלות:
+//   אמריקאית:  { q, o: [נכונה, ...מסיחים], e }   – o[0] תמיד הנכונה
+//   נכון/לא:   { q, tf: true|false, e }
+// נושאי "איזה גבול?" ו"טבעי או מלאכותי?" נבנים אוטומטית מרשימות
+// המבדק: גבולות מדינת ישראל (מדיניים וימיים) – גאוגרפיה כיתה ו
+// ============================================================
+
+// מפה סכמטית (לא בקנה מידה) – מוצגת מעל שאלות "מפה"
+const CTX_MAP = `<div class="passage"><b>🗺️ מפה סכמטית: ישראל ושכנותיה</b> <span class="note">(לא בקנה מידה; צפון למעלה)</span>
+<table class="map-grid">
+<tr><td></td><td class="land">לבנון</td><td class="land">סוריה</td></tr>
+<tr><td class="sea">הים התיכון</td><td class="il">ישראל</td><td class="land">ירדן</td></tr>
+<tr><td class="land">מצרים</td><td class="il">הנגב</td><td class="land">ירדן</td></tr>
+<tr><td></td><td class="sea">מפרץ אילת (ים סוף)</td><td></td></tr>
+</table></div>`;
+
+// [מצב, סוג הגבול]
+const KINDS = ['גבול מדיני', 'גבול אזורי', 'גבול ימי'];
+const WHICH = [
+    ['הקו שמפריד בין ישראל למצרים', 'גבול מדיני'],
+    ['הקו שמפריד בין ישראל לירדן', 'גבול מדיני'],
+    ['הקו שמפריד בין צרפת לספרד', 'גבול מדיני'],
+    ['במעבר הגבול בטאבה צריך דרכון כדי לעבור למצרים', 'גבול מדיני'],
+    ['הקו שבו נגמר אזור הגליל ומתחיל עמק יזרעאל', 'גבול אזורי'],
+    ['המקום שבו נגמרת השפלה ומתחילים הרי יהודה', 'גבול אזורי'],
+    ['הקו שבין אזור הנגב לאזור השפלה', 'גבול אזורי'],
+    ['נוסעים מתל אביב לבאר שבע ועוברים מאזור לאזור – בלי דרכון ובלי ביקורת', 'גבול אזורי'],
+    ['הקו בים התיכון, 12 מייל ימי מהחוף, שבו נגמרים המים הטריטוריאליים של ישראל', 'גבול ימי'],
+    ['הקו בים שמפריד בין המים של ישראל לבין המים של לבנון', 'גבול ימי'],
+    ['ספינת חיל הים בודקת סירה שנכנסה לים של ישראל', 'גבול ימי'],
+    ['הקו במפרץ אילת שמפריד בין המים של ישראל למים של מצרים', 'גבול ימי']
+];
+
+// [גבול, טבעי/מלאכותי, הסבר]
+const NAT_ART = [
+    ['נהר הירדן כגבול בין ישראל לירדן', 'טבעי', 'נהר הוא תופעה בטבע.'],
+    ['ים המלח – הגבול עובר באמצעו', 'טבעי', 'ים (אגם) הוא תופעה בטבע.'],
+    ['הים התיכון במערב ישראל', 'טבעי', 'קו החוף של הים נקבע בטבע.'],
+    ['נהר הריין בין צרפת לגרמניה', 'טבעי', 'נהר – גבול טבעי.'],
+    ['רכס הרי הפירנאים בין צרפת לספרד', 'טבעי', 'רכס הרים – גבול טבעי.'],
+    ['הגבול בין ישראל למצרים – קו כמעט ישר מרפיח עד טאבה', 'מלאכותי', 'קו ישר שאנשים קבעו בהסכם ומסומן בגדר ובעמודי גבול.'],
+    ['גבול שמסומן בעמודים ובגדר באמצע מדבר שטוח', 'מלאכותי', 'בני אדם סימנו אותו – אין שם תופעה טבעית שמפרידה.'],
+    ['הגבול בין ארצות הברית לקנדה שעובר בקו ישר לאורך מאות קילומטרים', 'מלאכותי', 'קו ישר שנקבע על המפה בהסכם.'],
+    ['הגבול בין ישראל ללבנון, שנקבע על המפה בהסכם בין בריטניה לצרפת', 'מלאכותי', 'בני אדם קבעו אותו על המפה – לא לפי נהר או ים.'],
+    ['גבול המים הטריטוריאליים – 12 מייל ימי מהחוף', 'מלאכותי', 'גם בים: את המרחק 12 מייל קבעו בני אדם בחוק הבין-לאומי. (קו החוף עצמו טבעי.)']
+];
+
+const TOPICS = [
+{
+    id: 'concepts', icon: '🚧', color: '#6d4c41', title: 'מהו גבול? גבול מדיני וגבול אזורי',
+    summary: [
+        '<b>גבול</b> הוא קו שמפריד בין שני שטחים. על המפה מסמנים אותו בקו, ובשטח לפעמים יש גדר, עמודי גבול או שלט – ולפעמים לא רואים אותו בכלל.',
+        '🛂 <b>גבול מדיני</b> – הקו שמפריד בין <b>שתי מדינות</b>. הוא קובע עד איפה המדינה שולטת וחוקיה חלים. בדרך כלל נקבע ב<b>הסכם</b> בין המדינות (למשל הסכם שלום). כדי לעבור אותו צריך לעבור ב<b>מעבר גבול</b>, עם <b>דרכון</b> וביקורת.',
+        '<b>דוגמאות לגבול מדיני:</b> הגבול בין ישראל למצרים, הגבול בין ישראל לירדן.',
+        '🗺️ <b>גבול אזורי</b> – קו שמפריד בין <b>אזורים בתוך אותה מדינה</b>, למשל בין הגליל לעמקים, בין השפלה להרי יהודה, בין השפלה לנגב. עוברים אותו בלי דרכון ובלי ביקורת, ולרוב הוא לא מסומן בשטח.',
+        'גבול אזורי נקבע לפי <b>תכונות של המקום</b>: תבליט (הר, עמק, מישור), אקלים, צמחייה. לכן לפעמים הוא <b>לא קו חד</b>, אלא אזור מעבר שבו הנוף משתנה לאט.',
+        '💡 איך מבדילים? <b>מדיני</b> = בין מדינות. <b>אזורי</b> = בתוך המדינה.'
+    ],
+    qs: [
+        { q: 'מהו גבול?', o: ['קו שמפריד בין שני שטחים', 'כביש שמחבר בין ערים', 'שם של אזור בארץ', 'מקום שבו יש תמיד גדר'], e: 'גבול הוא קו שמפריד בין שטחים – בין מדינות או בין אזורים.' },
+        { q: 'מהו גבול מדיני?', o: ['קו שמפריד בין שתי מדינות', 'קו שמפריד בין שני אזורים באותה מדינה', 'קו החוף של הים', 'גבול בין שתי ערים'], e: 'מדיני = של מדינה. הגבול המדיני מפריד בין מדינות.' },
+        { q: 'מהו גבול אזורי?', o: ['קו שמפריד בין אזורים בתוך אותה מדינה', 'קו שמפריד בין שתי מדינות', 'קו בים', 'גבול שצריך דרכון כדי לעבור'], e: 'גבול אזורי נמצא בתוך המדינה – למשל בין הגליל לעמקים.' },
+        { q: 'מה צריך בדרך כלל כדי לעבור גבול מדיני?', o: ['לעבור במעבר גבול עם דרכון', 'שום דבר', 'רק כרטיס אוטובוס', 'אישור מבית הספר'], e: 'בגבול מדיני יש מעבר גבול, ביקורת ודרכון.' },
+        { q: 'איך נקבע בדרך כלל גבול מדיני מוסכם?', o: ['בהסכם בין המדינות', 'לפי הצבע על המפה', 'כל אחד מחליט לבד', 'לפי מזג האוויר'], e: 'גבול מדיני מוסכם נקבע בהסכם – למשל בהסכמי השלום עם מצרים וירדן.' },
+        { q: 'לפי מה נקבע בדרך כלל גבול אזורי?', o: ['לפי תכונות המקום – תבליט, אקלים, צמחייה', 'לפי הסכם שלום', 'לפי מעברי גבול', 'לפי השפה שמדברים'], e: 'אזור הוא שטח עם תכונות דומות. הגבול נמצא איפה שהתכונות משתנות.' },
+        { q: 'למה גבול אזורי הוא לפעמים "אזור מעבר" ולא קו חד?', o: ['כי הנוף, האקלים והצמחייה משתנים בהדרגה', 'כי שוכחים לסמן אותו', 'כי יש בו גדר רחבה', 'כי הוא בים'], e: 'למשל בין השפלה להרים – הגבעות עולות לאט, אין "קו" אחד.' },
+        { q: 'כדי לעבור גבול אזורי צריך דרכון.', tf: false, e: 'לא נכון. גבול אזורי הוא בתוך המדינה – עוברים בו בחופשיות.' },
+        { q: 'כל גבול מסומן בשטח בגדר.', tf: false, e: 'לא נכון. יש גבולות שמסומנים רק על המפה, ויש שמסומנים בעמודים, בשלטים או בגדר.' },
+        { q: 'הגבול בין ישראל לירדן הוא גבול מדיני.', tf: true, e: 'נכון – הוא מפריד בין שתי מדינות, ונקבע בהסכם השלום (1994).' }
+    ]
+},
+{
+    id: 'sea', icon: '🌊', color: '#0277bd', title: 'גבול ימי ומים טריטוריאליים',
+    summary: [
+        '🌊 <b>גבול ימי</b> – גבול <b>בים</b>. הוא מפריד בין שטח הים ששייך למדינה לבין <b>הים הפתוח</b> (הבין-לאומי), או בין הים של מדינה אחת לים של מדינה שכנה.',
+        '⚓ <b>מים טריטוריאליים</b> – <b>רצועת ים לאורך החוף ששייכת למדינה</b>, כמו שטח היבשה שלה. רוחבה (לפי החוק הבין-לאומי) עד <b>12 מייל ימי – בערך 22 ק"מ</b> מהחוף.',
+        'במים הטריטוריאליים חלים <b>חוקי המדינה</b>: היא שומרת עליהם (חיל הים), דגה בהם, וקובעת מי נכנס. ספינות של מדינות אחרות רשאיות לעבור בהם בשקט ("מעבר תמים").',
+        'מעבר ל-12 המייל מתחיל <b>הים הפתוח</b> – הוא לא שייך לאף מדינה. (יש גם "אזור כלכלי" רחב יותר, שבו המדינה מפיקה גז ודגה – כמו מאגרי הגז של ישראל בים התיכון.)',
+        '🇮🇱 <b>לישראל יש שני ימים</b> ולכן גבולות ימיים בשניהם: <b>הים התיכון</b> במערב (חוף ארוך) ו<b>מפרץ אילת (ים סוף)</b> בדרום (חוף קצר מאוד, כ-12 ק"מ).',
+        'במפרץ אילת המים של ישראל צרים, כי המפרץ צר והחוף נמצא בין מצרים לירדן – לכן הגבולות הימיים שם נוגעים במים של השכנות.',
+        '<b>דוגמה:</b> ב-2022 סיכמו ישראל ולבנון (בתיווך ארצות הברית) על הגבול הימי ביניהן בים התיכון.'
+    ],
+    qs: [
+        { q: 'מהו גבול ימי?', o: ['גבול בים – בין הים של המדינה לים הפתוח או לים של מדינה שכנה', 'קו החוף שבו נגמר החול', 'גבול בין שני נהרות', 'גבול בין שתי ערים על החוף'], e: 'גבול ימי הוא גבול שעובר בתוך הים.' },
+        { q: 'מהם מים טריטוריאליים?', o: ['רצועת ים לאורך החוף ששייכת למדינה', 'כל הים התיכון', 'מים מתוקים בנהרות', 'מים שאף אחד לא שולט בהם'], e: 'מים טריטוריאליים = הים ששייך למדינה, ליד החוף שלה.' },
+        { q: 'מה רוחב המים הטריטוריאליים לפי החוק הבין-לאומי?', o: ['עד 12 מייל ימי (בערך 22 ק"מ)', '1 ק"מ', '500 ק"מ', 'עד הצד השני של הים'], e: '12 מייל ימי, שהם כ-22 קילומטרים מהחוף.' },
+        { q: 'מה קורה במים הטריטוריאליים של ישראל?', o: ['חלים בהם חוקי מדינת ישראל, וחיל הים שומר עליהם', 'אין בהם חוקים', 'חלים בהם חוקי מצרים', 'אסור לשחות בהם'], e: 'המים הטריטוריאליים הם חלק מהמדינה – כמו היבשה.' },
+        { q: 'מה נמצא מעבר למים הטריטוריאליים?', o: ['הים הפתוח – שלא שייך לאף מדינה', 'עוד יבשה של ישראל', 'מים טריטוריאליים של כל העולם', 'אין שם כלום'], e: 'הים הפתוח (הבין-לאומי) לא שייך לאף מדינה.' },
+        { q: 'באילו ימים יש לישראל גבולות ימיים?', o: ['הים התיכון ומפרץ אילת (ים סוף)', 'רק הים התיכון', 'הים התיכון וים המלח בלבד', 'הכנרת וים המלח'], e: 'לישראל יש חוף בים התיכון במערב ובמפרץ אילת בדרום.' },
+        { q: 'למה המים של ישראל במפרץ אילת צרים מאוד?', o: ['כי החוף קצר והמפרץ צר – מצרים וירדן קרובות מאוד', 'כי אין שם מים', 'כי ישראל ויתרה עליהם', 'כי שם הים עמוק'], e: 'החוף של אילת קצר (כ-12 ק"מ), ומשני צדדיו מצרים וירדן.' },
+        { q: 'עם איזו מדינה סיכמה ישראל ב-2022 על גבול ימי בים התיכון?', o: ['לבנון', 'מצרים', 'ירדן', 'סוריה'], e: 'הסכם הגבול הימי עם לבנון נחתם ב-2022 בתיווך ארצות הברית.' },
+        { q: 'ספינה זרה מותר לה לשוט בשקט דרך המים הטריטוריאליים של מדינה.', tf: true, e: 'נכון – זה נקרא "מעבר תמים". אבל היא חייבת לשמור על חוקי המדינה.' },
+        { q: 'המים הטריטוריאליים נמשכים עד אמצע הים.', tf: false, e: 'לא נכון – רק עד 12 מייל ימי (כ-22 ק"מ) מהחוף.' }
+    ]
+},
+{
+    id: 'natural', icon: '⛰️', color: '#2e7d32', title: 'גבול טבעי וגבול מלאכותי',
+    summary: [
+        '⛰️ <b>גבול טבעי</b> – גבול שעובר לאורך <b>תופעה בטבע</b>: נהר, ים, אגם, רכס הרים. קל לזהות אותו בשטח.',
+        '<b>דוגמאות בישראל:</b> <b>נהר הירדן</b> (חלק מהגבול עם ירדן), <b>ים המלח</b> (הגבול עובר באמצעו), <b>הים התיכון</b> (הגבול המערבי), <b>מפרץ אילת</b>. בעולם: נהר הריין, רכס הפירנאים.',
+        '📏 <b>גבול מלאכותי</b> – גבול ש<b>בני אדם קבעו</b> על המפה, בלי קשר לתופעה בטבע. לרוב הוא <b>קו ישר</b>, ומסמנים אותו בשטח ב<b>גדר, עמודי גבול או שלטים</b>.',
+        '<b>דוגמאות:</b> <b>הגבול עם מצרים</b> – קו כמעט ישר מרפיח ועד טאבה (ליד אילת). הגבול בין ארצות הברית לקנדה. הגבול עם לבנון – נקבע על המפה בהסכם בין בריטניה לצרפת (1923).',
+        '✅ <b>יתרון של גבול טבעי:</b> רואים אותו ברור בשטח, וקשה יותר לחצות אותו (נהר, הר). <b>חיסרון:</b> הוא יכול להשתנות (נהר משנה מסלול), ולפעמים הוא חוצה אזור של אנשים שחיו יחד.',
+        '✅ <b>יתרון של גבול מלאכותי:</b> אפשר לקבוע אותו בדיוק על המפה. <b>חיסרון:</b> לא רואים אותו בשטח – צריך לסמן ולשמור עליו.'
+    ],
+    qs: [
+        { q: 'מהו גבול טבעי?', o: ['גבול שעובר לאורך תופעה בטבע – נהר, ים, הר', 'גבול שבני אדם ציירו על המפה בקו ישר', 'גבול בין אזורים', 'גבול שאין בו אנשים'], e: 'גבול טבעי נקבע לפי הטבע.' },
+        { q: 'מהו גבול מלאכותי?', o: ['גבול שבני אדם קבעו, לרוב בקו ישר, ומסמנים בגדר או בעמודים', 'גבול לאורך נהר', 'גבול לאורך רכס הרים', 'גבול בתוך הים בלבד'], e: 'מלאכותי = נעשה בידי אדם.' },
+        { q: 'איזה מהגבולות של ישראל הוא גבול טבעי?', o: ['נהר הירדן', 'הקו מרפיח לטאבה', 'הגבול עם לבנון', 'קו הגדר בנגב'], e: 'נהר הירדן הוא תופעה בטבע – חלק מהגבול עם ירדן.' },
+        { q: 'איך נראה הגבול בין ישראל למצרים על המפה?', o: ['קו כמעט ישר מרפיח עד טאבה – גבול מלאכותי', 'הוא עובר לאורך נהר – גבול טבעי', 'הוא עובר באמצע ים המלח', 'אין גבול עם מצרים'], e: 'קו ישר במדבר – גבול מלאכותי.' },
+        { q: 'איפה עובר הגבול בים המלח?', o: ['באמצע ים המלח – בין ישראל לירדן', 'בחוף המערבי בלבד', 'אין גבול בים המלח', 'בין ישראל למצרים'], e: 'הגבול עם ירדן עובר באמצע ים המלח – גבול טבעי.' },
+        { q: 'מה יתרון של גבול טבעי?', o: ['רואים אותו ברור בשטח וקשה יותר לחצות אותו', 'הוא תמיד קו ישר', 'הוא אף פעם לא משתנה', 'לא צריך הסכם אף פעם'], e: 'נהר או הר הם "סימן" ברור בשטח.' },
+        { q: 'מה חיסרון של גבול מלאכותי?', o: ['לא רואים אותו בשטח – צריך לסמן ולשמור עליו', 'הוא משנה מקום כל שנה', 'אי אפשר לצייר אותו על מפה', 'הוא תמיד עובר בים'], e: 'קו שאנשים קבעו לא נראה בטבע – לכן שמים גדר ועמודי גבול.' },
+        { q: 'למה גבול טבעי לאורך נהר יכול להשתנות?', o: ['כי נהר יכול לשנות את המסלול שלו', 'כי אנשים מזיזים את הנהר כל שנה', 'כי מים הם מלאכותיים', 'הוא לא יכול להשתנות'], e: 'נהרות משנים מסלול לאורך השנים – וזה יכול ליצור ויכוח על הגבול.' },
+        { q: 'גבול מלאכותי הוא לרוב קו ישר על המפה.', tf: true, e: 'נכון – כי אנשים קבעו אותו על המפה (למשל הגבול עם מצרים).' },
+        { q: 'הים התיכון הוא הגבול הטבעי של ישראל במערב.', tf: true, e: 'נכון – קו החוף הוא תופעה טבעית.' }
+    ]
+},
+{
+    id: 'israel', icon: '🇮🇱', color: '#1565c0', title: 'גבולות מדינת ישראל',
+    summary: [
+        '🧭 <b>השכנות של ישראל:</b> בצפון – <b>לבנון</b>; בצפון-מזרח – <b>סוריה</b>; במזרח – <b>ירדן</b>; בדרום-מערב – <b>מצרים</b>. במערב – <b>הים התיכון</b>, ובדרום – <b>מפרץ אילת</b>.',
+        '🕊️ <b>הגבול עם מצרים</b> – נקבע ב<b>הסכם השלום (1979)</b>. מרפיח עד טאבה, קו כמעט ישר במדבר – <b>מלאכותי</b>. יש בו מעבר גבול בטאבה (ליד אילת).',
+        '🕊️ <b>הגבול עם ירדן</b> – נקבע ב<b>הסכם השלום (1994)</b>. הגבול <b>הארוך ביותר</b> של ישראל. חלקו <b>טבעי</b> – נהר הירדן וים המלח – וחלקו עובר בערבה עד מפרץ אילת. יש בו מעברי גבול (למשל ליד אילת ובצפון).',
+        '⚠️ <b>הגבולות בצפון</b> – עם לבנון ועם סוריה <b>אין הסכם שלום</b>. עם לבנון יש קו שסימן האו"ם ("הקו הכחול") לפי הגבול מתקופת המנדט; עם סוריה, ברמת הגולן, יש קו שנקבע בהסכם להפסקת אש (1974). אין שם מעברי גבול פתוחים לאזרחים.',
+        '📍 <b>הגבולות הימיים</b> – בים התיכון ובמפרץ אילת: המים הטריטוריאליים של ישראל, ו-ב-2022 גם הסכם גבול ימי עם לבנון.',
+        '💡 לזכור: גבול <b>עם הסכם שלום</b> = מוסכם, פתוח למעבר. גבול <b>בלי הסכם</b> = קו הפסקת אש, סגור לאזרחים.'
+    ],
+    qs: [
+        { q: 'איזו מדינה גובלת בישראל בצפון?', ctx: CTX_MAP, o: ['לבנון', 'מצרים', 'ירדן', 'קפריסין'], e: 'לבנון נמצאת צפונית לישראל.' },
+        { q: 'איזו מדינה גובלת בישראל במזרח?', ctx: CTX_MAP, o: ['ירדן', 'מצרים', 'לבנון', 'יוון'], e: 'ירדן במזרח – לאורך נהר הירדן, ים המלח והערבה.' },
+        { q: 'איזו מדינה גובלת בישראל בדרום-מערב?', ctx: CTX_MAP, o: ['מצרים', 'ירדן', 'סוריה', 'לבנון'], e: 'מצרים – הגבול מרפיח עד טאבה.' },
+        { q: 'מה נמצא ממערב לישראל?', ctx: CTX_MAP, o: ['הים התיכון', 'מפרץ אילת', 'ירדן', 'ים המלח'], e: 'הים התיכון הוא הגבול המערבי.' },
+        { q: 'עם אילו שתי מדינות שכנות יש לישראל הסכמי שלום?', o: ['מצרים וירדן', 'לבנון וסוריה', 'מצרים ולבנון', 'ירדן וסוריה'], e: 'שלום עם מצרים (1979) ועם ירדן (1994).' },
+        { q: 'באיזו שנה נחתם הסכם השלום עם מצרים?', o: ['1979', '1994', '1948', '2022'], e: 'הסכם השלום עם מצרים נחתם ב-1979.' },
+        { q: 'באיזו שנה נחתם הסכם השלום עם ירדן?', o: ['1994', '1979', '1967', '2010'], e: 'הסכם השלום עם ירדן נחתם ב-1994.' },
+        { q: 'מהו הגבול הארוך ביותר של ישראל?', o: ['הגבול עם ירדן', 'הגבול עם לבנון', 'הגבול עם מצרים', 'הגבול עם סוריה'], e: 'הגבול עם ירדן – מדרום לכנרת, לאורך עמק הירדן, ים המלח והערבה עד אילת.' },
+        { q: 'בין אילו מקומות עובר הגבול עם מצרים?', o: ['מרפיח עד טאבה (ליד אילת)', 'מהכנרת עד ים המלח', 'מראש הנקרה עד החרמון', 'מתל אביב עד חיפה'], e: 'מרפיח בצפון ועד טאבה, ליד אילת, בדרום.' },
+        { q: 'עם אילו מדינות שכנות אין לישראל הסכם שלום?', o: ['לבנון וסוריה', 'מצרים וירדן', 'מצרים ולבנון', 'ירדן וסוריה'], e: 'בצפון – לבנון וסוריה – אין הסכם שלום.' },
+        { q: 'איזה גבול של ישראל עובר חלקו לאורך נהר ובאמצע ים?', o: ['הגבול עם ירדן', 'הגבול עם מצרים', 'הגבול עם לבנון', 'הגבול הימי בים התיכון'], e: 'נהר הירדן וים המלח – בגבול עם ירדן.' },
+        { q: 'בגבולות עם מצרים ועם ירדן יש מעברי גבול שאפשר לעבור בהם עם דרכון.', tf: true, e: 'נכון – למשל מעבר טאבה למצרים, ומעברים לירדן.' },
+        { q: 'הגבול עם לבנון נקבע בהסכם שלום.', tf: false, e: 'לא נכון. אין הסכם שלום עם לבנון. רק הגבול הימי סוכם ב-2022.' }
+    ]
+},
+{
+    id: 'which', gen: 'which', icon: '🔍', color: '#7b1fa2', title: 'איזה גבול? (מדיני / אזורי / ימי)',
+    summary: [
+        '🛂 <b>מדיני</b> – בין <b>שתי מדינות</b>. מעבר גבול, דרכון.',
+        '🗺️ <b>אזורי</b> – בין <b>אזורים בתוך המדינה</b>. עוברים בחופשיות.',
+        '🌊 <b>ימי</b> – <b>בים</b>: סוף המים הטריטוריאליים, או בין הים של מדינה לים של שכנה.',
+        '💡 שאלי את עצמך: <b>איפה</b> הקו? ביבשה או בים? ואם ביבשה – <b>בין מדינות</b> או <b>בתוך המדינה</b>?'
+    ],
+    qs: []
+},
+{
+    id: 'natart', gen: 'natart', icon: '⚖️', color: '#ef6c00', title: 'טבעי או מלאכותי?',
+    summary: [
+        '⛰️ <b>טבעי</b> = לאורך משהו שהטבע יצר: נהר, ים, אגם, רכס הרים.',
+        '📏 <b>מלאכותי</b> = בני אדם קבעו: קו ישר על המפה, גדר, עמודי גבול.',
+        '💡 רמז: קו <b>ישר</b> לאורך מאות קילומטרים – כמעט תמיד מלאכותי. קו <b>מתפתל</b> – אולי הולך לפי נהר או הר.'
+    ],
+    qs: []
+}
+];
+
+function pickOthers(all, correct, n) {
+    return shuffle([...new Set(all.filter(x => x !== correct))]).slice(0, n);
+}
+TOPICS.find(t => t.gen === 'which').qs = WHICH.map(([s, k]) => ({
+    q: `איזה סוג גבול זה? "${s}"`, o: [k, ...pickOthers(KINDS, k, 2)], fixedOrder: KINDS, e: `${s} – ${k}.`
+}));
+TOPICS.find(t => t.gen === 'natart').qs = NAT_ART.map(([s, k, ex]) => ({
+    q: `גבול טבעי או מלאכותי? "${s}"`, o: k === 'טבעי' ? ['גבול טבעי', 'גבול מלאכותי'] : ['גבול מלאכותי', 'גבול טבעי'],
+    fixedOrder: ['גבול טבעי', 'גבול מלאכותי'], e: ex
+}));
+
+// ============================================================
+// State
+// ============================================================
+const EXAM_APP_ID = 'israel-borders-review';
+const TOPIC_QUIZ_SIZE = 10;  // תרגול נושא: 10 שאלות אקראיות מתוך המאגר, כדי שלא יהיה מתיש
+function topicSize(t) { return Math.min(TOPIC_QUIZ_SIZE, t.qs.length); }
+let quiz = [];
+let qIndex = 0;
+let score = 0;
+let mode = 'topic';  // 'topic' | 'exam' | 'retry'
+let currentTopic = null;
+let wrongList = [];
+let perTopic = {};
+let picked = [];     // לשאלות סידור
+
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function loadBest() {
+    try { return JSON.parse(localStorage.getItem('borders_best') || '{}'); } catch (e) { return {}; }
+}
+function saveBest(key, pct) {
+    try {
+        const b = loadBest();
+        if (!b[key] || pct > b[key]) { b[key] = pct; localStorage.setItem('borders_best', JSON.stringify(b)); }
+    } catch (e) {}
+}
+
+function show(id) {
+    ['menu-screen', 'summary-screen', 'quiz-screen', 'result-screen'].forEach(s =>
+        document.getElementById(s).classList.toggle('hidden', s !== id));
+    window.scrollTo(0, 0);
+}
+
+// ============================================================
+// Menu
+// ============================================================
+function showMenu() {
+    const best = loadBest();
+    document.getElementById('topics-grid').innerHTML = TOPICS.map((t, i) => `
+        <div class="topic-card" style="--c:${t.color}" onclick="showSummary(${i})">
+            <span class="t-icon">${t.icon}</span>
+            <span class="t-title">${t.title}</span>
+            <span class="t-meta">${topicSize(t)} שאלות · סיכום</span>
+            ${best[t.id] !== undefined ? `<span class="t-best">הכי טוב: ${best[t.id]}% ${best[t.id] >= 90 ? '⭐' : ''}</span>` : ''}
+        </div>`).join('');
+    show('menu-screen');
+}
+
+function showSummary(i) {
+    const t = TOPICS[i];
+    currentTopic = i;
+    const panel = document.getElementById('summary-panel');
+    panel.style.setProperty('--c', t.color);
+    panel.innerHTML = `
+        <h2>${t.icon} ${t.title} – סיכום</h2>
+        <ul class="summary-list">${t.summary.map(s => `<li>${s}</li>`).join('')}</ul>
+        <div class="actions">
+            <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+            <button class="btn btn-green" onclick="startTopic(${i})">✏️ לתרגול (${topicSize(t)} שאלות)</button>
+        </div>`;
+    show('summary-screen');
+}
+
+// ============================================================
+// Quiz
+// ============================================================
+function buildItem(topic, item) {
+    const base = { topicId: topic.id, topicTitle: topic.title, q: item.q, e: item.e, ctx: item.ctx || '' };
+    if (item.order) return { ...base, type: 'order', correctOrder: item.order, o: shuffle(item.order) };
+    if (item.fixedOrder) return { ...base, type: 'mc', o: item.fixedOrder, correct: item.o[0], fixed: true };
+    if (item.tf !== undefined) return { ...base, type: 'mc', o: ['נכון', 'לא נכון'], correct: item.tf ? 'נכון' : 'לא נכון', fixed: true };
+    return { ...base, type: 'mc', o: shuffle(item.o), correct: item.o[0] };
+}
+
+function startTopic(i) {
+    mode = 'topic';
+    currentTopic = i;
+    const t = TOPICS[i];
+    beginQuiz(shuffle(t.qs).slice(0, TOPIC_QUIZ_SIZE).map(it => buildItem(t, it)));
+}
+
+function startExam() {
+    mode = 'exam';
+    // 20 שאלות: 3 מכל נושא (18), ועוד 2 מהנושאים המרכזיים
+    const items = [];
+    TOPICS.forEach(t => shuffle(t.qs).slice(0, t.gen ? 3 : 4).forEach(it => items.push(buildItem(t, it))));
+    beginQuiz(shuffle(items).slice(0, 20));
+}
+
+function startRetry() {
+    mode = 'retry';
+    beginQuiz(shuffle(wrongList).map(it => it.fixed ? it : { ...it, o: shuffle(it.o) }));
+}
+
+function beginQuiz(items) {
+    quiz = items;
+    qIndex = 0;
+    score = 0;
+    wrongList = [];
+    perTopic = {};
+    show('quiz-screen');
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const item = quiz[qIndex];
+    document.getElementById('q-counter').textContent = `שאלה ${qIndex + 1} מתוך ${quiz.length}`;
+    document.getElementById('q-topic').textContent = item.topicTitle;
+    document.getElementById('q-score').textContent = `✅ ${score}`;
+    document.getElementById('progress-bar').style.width = (qIndex / quiz.length * 100) + '%';
+    document.getElementById('q-context').innerHTML = item.ctx || '';
+    document.getElementById('q-text').textContent = item.q;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+    document.getElementById('next-btn').classList.add('hidden');
+    document.getElementById('order-check-btn').classList.add('hidden');
+    document.getElementById('order-hint').classList.toggle('hidden', item.type !== 'order');
+    picked = [];
+
+    const opts = document.getElementById('options');
+    opts.innerHTML = '';
+    item.o.forEach(text => {
+        const b = document.createElement('button');
+        b.className = 'option';
+        b.textContent = text;
+        b.dataset.text = text;
+        b.onclick = () => item.type === 'order' ? toggleOrder(b) : answer(b, text);
+        opts.appendChild(b);
+    });
+}
+
+function recordResult(item, ok) {
+    if (!perTopic[item.topicId]) perTopic[item.topicId] = { title: item.topicTitle, ok: 0, total: 0 };
+    perTopic[item.topicId].total++;
+    if (ok) { score++; perTopic[item.topicId].ok++; }
+    else wrongList.push(item);
+    document.getElementById('q-score').textContent = `✅ ${score}`;
+    const next = document.getElementById('next-btn');
+    next.textContent = qIndex + 1 < quiz.length ? 'לשאלה הבאה ←' : 'לסיכום התוצאות 🏁';
+    next.classList.remove('hidden');
+}
+
+function answer(btn, text) {
+    const item = quiz[qIndex];
+    const ok = text === item.correct;
+    document.querySelectorAll('.option').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.text === item.correct) b.classList.add('correct');
+    });
+    const fb = document.getElementById('feedback');
+    if (ok) {
+        fb.className = 'feedback show good';
+        fb.innerHTML = `<b>✅ נכון!</b> ${item.e}`;
+    } else {
+        btn.classList.add('wrong');
+        fb.className = 'feedback show bad';
+        fb.innerHTML = `<b>❌ לא בדיוק.</b> התשובה הנכונה: <b>${item.correct}</b><br>${item.e}`;
+    }
+    recordResult(item, ok);
+}
+
+// ---- שאלות סידור ----
+function toggleOrder(btn) {
+    const text = btn.dataset.text;
+    const i = picked.indexOf(text);
+    if (i >= 0) picked.splice(i, 1); else picked.push(text);
+    document.querySelectorAll('.option').forEach(b => {
+        const n = picked.indexOf(b.dataset.text);
+        b.classList.toggle('picked', n >= 0);
+        b.innerHTML = (n >= 0 ? `<span class="num">${n + 1}</span>` : '') + escapeHTML(b.dataset.text);
+    });
+    document.getElementById('order-check-btn').classList.toggle('hidden', picked.length !== quiz[qIndex].o.length);
+}
+
+function checkOrder() {
+    const item = quiz[qIndex];
+    const ok = picked.every((t, i) => t === item.correctOrder[i]);
+    document.getElementById('order-check-btn').classList.add('hidden');
+    document.querySelectorAll('.option').forEach(b => {
+        b.disabled = true;
+        const n = picked.indexOf(b.dataset.text);
+        b.classList.remove('picked');
+        b.classList.add(item.correctOrder[n] === b.dataset.text ? 'correct' : 'wrong');
+    });
+    const list = `<ol class="order-list">${item.correctOrder.map(t => `<li>${escapeHTML(t)}</li>`).join('')}</ol>`;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? `<b>✅ נכון! הסדר מדויק.</b> ${item.e}` : `<b>❌ לא בדיוק.</b> הסדר הנכון:${list}${item.e}`;
+    recordResult(item, ok);
+}
+
+function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function nextQuestion() {
+    qIndex++;
+    if (qIndex < quiz.length) renderQuestion();
+    else showResult();
+}
+
+function showResult() {
+    const total = quiz.length;
+    const pct = Math.round(score / total * 100);
+    let emoji = '💪', msg = 'כדאי לחזור על הסיכום ולנסות שוב!';
+    if (pct >= 90) { emoji = '🏆'; msg = 'מצוין! את מוכנה לבוחן!'; }
+    else if (pct >= 75) { emoji = '🌟'; msg = 'כל הכבוד! עוד קצת חזרה על הטעויות ומושלם.'; }
+    else if (pct >= 55) { emoji = '👍'; msg = 'בכיוון הנכון! כדאי לחזור על הנושאים החלשים.'; }
+
+    if (mode === 'topic') saveBest(TOPICS[currentTopic].id, pct);
+    if (mode === 'exam') {
+        saveBest('exam', pct);
+        if (typeof saveAppScore === 'function') saveAppScore(EXAM_APP_ID, score, total);
+    }
+
+    let breakdown = '';
+    if (mode === 'exam') {
+        const rows = Object.values(perTopic).sort((a, b) => (a.ok / a.total) - (b.ok / b.total));
+        breakdown = `<h3 style="margin-top:18px;">לפי נושא:</h3><div class="breakdown">` +
+            rows.map(r => `<div class="breakdown-row ${r.ok < r.total ? 'weak' : ''}"><span>${r.title}</span><span>${r.ok}/${r.total} ${r.ok === r.total ? '✅' : '🔁'}</span></div>`).join('') +
+            `</div>`;
+    }
+
+    const retryBtn = wrongList.length
+        ? `<button class="btn btn-orange" onclick="startRetry()">🔁 לתרגל שוב את הטעויות (${wrongList.length})</button>` : '';
+    const againBtn = mode === 'exam'
+        ? `<button class="btn btn-primary" onclick="startExam()">📝 מבחן מסכם חדש</button>`
+        : mode === 'topic' ? `<button class="btn btn-primary" onclick="startTopic(${currentTopic})">🔄 שוב את הנושא</button>`
+        : '';
+
+    document.getElementById('result-panel').innerHTML = `
+        <div class="result-big">${emoji}</div>
+        <div class="result-score">${score} מתוך ${total} (${pct}%)</div>
+        <div class="result-msg">${msg}</div>
+        ${breakdown}
+        <div class="actions">
+            ${retryBtn}
+            ${againBtn}
+            <a class="btn btn-light" href="israel_borders_open.html" style="text-decoration:none;">✍️ לשלב הבא: שאלות פתוחות</a>
+            <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+        </div>`;
+    show('result-screen');
+}
+
+showMenu();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
