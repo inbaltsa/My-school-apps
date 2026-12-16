@@ -56,6 +56,13 @@ const homeworkData = [
         "date": "15/12"
     },
     {
+        "id": "4318",
+        "grade": 4,
+        "subject": "מדעים",
+        "task": "עמוד 139 ",
+        "date": "16/12"
+    },
+    {
         "id": "3156",
         "grade": 4,
         "subject": "מתמטיקה",
