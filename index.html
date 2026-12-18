@@ -34,20 +34,15 @@
             min-height: 100vh;
             overflow-x: hidden;
         }
-        /* קונפטי עדין ברקע */
+        /* רקע: ציורים לימודיים שקופים — אותיות, מספרים, חישובים */
         body::before {
             content: "";
             position: fixed;
             inset: 0;
             pointer-events: none;
-            background-image:
-                radial-gradient(circle, #F4A3B5 2.5px, transparent 3px),
-                radial-gradient(circle, #7FC8B8 2.5px, transparent 3px),
-                radial-gradient(circle, #F7C948 2.5px, transparent 3px),
-                radial-gradient(circle, #8FA8E8 2.5px, transparent 3px);
-            background-size: 190px 170px, 230px 210px, 170px 250px, 260px 190px;
-            background-position: 20px 40px, 110px 130px, 60px 90px, 160px 20px;
-            opacity: .55;
+            background-image: url("assets/images/doodles-bg.svg");
+            background-size: 420px 420px;
+            opacity: .16;
         }
         .wrap {
             position: relative;
