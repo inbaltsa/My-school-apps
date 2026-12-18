@@ -1,13 +1,19 @@
-/* --- משתנים וצבעים --- */
+/* --- משתנים וצבעים (באותו סגנון של עמוד הפתיחה) --- */
 :root {
+    --paper: #FEFBF2;
+    --ink: #2B2A33;
+    --soft: #6B6875;
+    --line: #EDE6D6;
+
     --primary-color: #5c6bc0;
+    --grade-color: var(--primary-color);
     --accent-color: #ff7043;
-    --bg-color: #f5f7fa;
+    --bg-color: var(--paper);
     --card-bg: #ffffff;
-    --text-color: #333;
-    
+    --text-color: var(--ink);
+
     /* צבעי סטטוס */
-    --status-partial-bg: #e8f5e9; 
+    --status-partial-bg: #e8f5e9;
     --status-partial-border: #a5d6a7;
     --status-done-bg: #c8e6c9;
     --status-done-border: #81c784;
@@ -21,39 +27,95 @@
 }
 
 /* --- הגדרות בסיס --- */
+* { box-sizing: border-box; }
+
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Rubik', 'Segoe UI', Arial, sans-serif;
     background-color: var(--bg-color);
     color: var(--text-color);
     margin: 0;
-    padding: 20px;
+    padding: 20px 14px;
     line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* רקע: ציורים לימודיים שקופים, כמו בעמוד הפתיחה */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("assets/images/doodles-bg.svg");
+    background-size: 420px 420px;
+    opacity: .16;
+    z-index: 0;
 }
 
 .container {
-    max-width: 1200px;
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
     margin: 0 auto;
 }
 
-/* --- כותרת ראשית --- */
+/* --- פס עליון: הלוגו של "ראש פתוח" --- */
+.site-top {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 14px;
+}
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+}
+.brand img {
+    width: 64px;
+    height: 64px;
+    animation: brand-bob 4s ease-in-out infinite;
+}
+@keyframes brand-bob {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+    50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+.brand-name {
+    font-size: 1.9rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.5px;
+}
+.brand-name .open { color: #E8667F; }
+.brand-tag {
+    display: block;
+    font-size: .95rem;
+    font-weight: 500;
+    color: var(--soft);
+    letter-spacing: 0;
+    margin-top: 4px;
+}
+
+/* --- כותרת ישנה (עמוד הפתיחה הקודם) --- */
 header.main-header {
     text-align: center;
-    margin-bottom: 35px;
-    padding: 28px;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin-bottom: 25px;
+    padding: 15px;
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 24px;
 }
 
 h1 {
-    color: var(--primary-color);
+    color: var(--ink);
     font-size: 2.2em;
+    font-weight: 900;
     margin: 0 0 10px 0;
 }
 
 .subtitle {
     font-size: 0.9em;
-    color: #666;
+    color: var(--soft);
 }
 
 /* --- ניווט (לעמוד הראשי) --- */
@@ -89,8 +151,8 @@ h1 {
 
 /* --- הגדרות תצוגה לטורים --- */
 .grades-container {
-    display: block; 
-    max-width: 800px; 
+    display: block;
+    max-width: 860px;
     margin: 0 auto;
     animation: fadeIn 0.4s ease-in-out;
 }
@@ -102,57 +164,83 @@ h1 {
 
 /* --- עמודת כיתה --- */
 .grade-col {
-    background: rgba(255,255,255,0.65);
-    border-radius: 22px;
-    padding: 18px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    background: transparent;
+    padding: 0;
 }
 
+/* --- כותרת הכיתה: אריח צבעוני כמו בעמוד הפתיחה --- */
 .grade-header {
-    text-align: center;
-    margin-bottom: 16px;
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    padding: 18px 22px;
+    border-radius: 28px;
+    background: var(--grade-color);
+    color: #fff;
+    box-shadow: 0 8px 0 rgba(0,0,0,.14), 0 14px 28px rgba(0,0,0,.10);
+    overflow: hidden;
 }
+.grade-header::after { /* עיגול בהיר בפינה */
+    content: "";
+    position: absolute;
+    width: 170px; height: 170px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.14);
+    top: -70px; left: -50px;
+    pointer-events: none;
+}
+.grade-header .emoji {
+    width: 76px; height: 76px;
+    flex-shrink: 0;
+    display: grid; place-items: center;
+    font-size: 2.6rem;
+    background: rgba(255,255,255,.95);
+    border-radius: 50%;
+    box-shadow: inset 0 -5px 0 rgba(0,0,0,.08);
+}
+.grade-header .grade-text { flex: 1; min-width: 0; }
 
 h2.grade-title {
-    background: var(--primary-color);
-    color: white;
-    padding: 10px 18px;
-    border-radius: 50px;
-    display: inline-block;
     margin: 0;
-    font-size: 1.35em;
+    padding: 0;
+    background: none;
+    color: #fff;
+    font-size: 2.1rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+.grade-header .grade-sub {
+    margin: 4px 0 0;
+    font-size: 1.05rem;
+    font-weight: 500;
+    opacity: .92;
 }
 
 /* כפתור חזרה לעמוד הראשי */
 .back-btn {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
     text-decoration: none;
-    background: white;
-    padding: 5px 12px;
-    border-radius: 15px;
-    font-size: 0.9em;
-    color: #555;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    border: 1px solid #eee;
-    transition: all 0.2s;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #fff;
+    background: rgba(255,255,255,.22);
+    padding: 6px 14px;
+    border-radius: 999px;
+    transition: background .15s;
 }
-
-.back-btn:hover {
-    background: #f5f5f5;
-    color: #333;
-}
+.back-btn:hover, .back-btn:focus-visible { background: rgba(255,255,255,.36); }
 
 /* --- תיבת נושא (Details/Summary) --- */
 details.subject-box {
     background: #fff;
-    border-radius: 18px;
+    border-radius: 24px;
     margin-bottom: 18px;
-    border: 1px solid #eee;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    border: 2px solid var(--line);
+    box-shadow: 0 5px 0 rgba(0,0,0,.04);
     overflow: hidden;
 }
 
@@ -160,10 +248,10 @@ summary.subject-title {
     list-style: none;
     cursor: pointer;
     user-select: none;
-    padding: 14px;
-    color: #555;
-    border-right: 5px solid var(--accent-color);
-    font-size: 1.15em;
+    padding: 14px 18px;
+    color: var(--ink);
+    font-size: 1.25em;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -175,8 +263,13 @@ summary.subject-title::-webkit-details-marker {
 
 summary.subject-title::after {
     content: "▾";
-    font-size: 1.05em;
-    color: #777;
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    font-size: .9em;
+    color: var(--grade-color);
+    background: color-mix(in srgb, var(--grade-color) 12%, #fff);
+    border-radius: 50%;
     transition: transform 0.2s ease;
 }
 
@@ -186,7 +279,7 @@ details[open] > summary.subject-title::after {
 
 /* --- גריד האפליקציות --- */
 .apps-grid {
-    padding: 0 14px 16px 14px;
+    padding: 4px 16px 18px 16px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
@@ -195,18 +288,19 @@ details[open] > summary.subject-title::after {
 @media (max-width: 520px) {
     .apps-grid {
         grid-template-columns: 1fr;
+        padding: 4px 12px 14px;
     }
 }
 
 /* --- כרטיסייה (Card) --- */
 .card {
     background: var(--card-bg);
-    border-radius: 12px;
+    border-radius: 20px;
     padding: 18px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    transition: all 0.25s ease;
+    border: 2px solid var(--line);
+    box-shadow: 0 5px 0 rgba(0,0,0,.06);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     text-align: center;
-    border: 1px solid #eee;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -215,41 +309,46 @@ details[open] > summary.subject-title::after {
 }
 
 .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 18px rgba(0,0,0,0.10);
-    border-color: var(--primary-color);
+    transform: translateY(-3px) rotate(-.6deg);
+    box-shadow: 0 8px 0 rgba(0,0,0,.07), 0 12px 22px rgba(0,0,0,.08);
+    border-color: var(--grade-color);
 }
+.card:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.06); }
 
 .card-main {
     text-decoration: none;
     color: inherit;
     display: block;
-    flex-grow: 1; 
+    flex-grow: 1;
 }
 
 .icon {
-    font-size: 2.35em;
-    margin-bottom: 12px;
-    display: block;
+    width: 64px; height: 64px;
+    margin: 0 auto 10px;
+    display: grid; place-items: center;
+    font-size: 2.1em;
+    line-height: 1;
+    background: color-mix(in srgb, var(--grade-color) 12%, #fff);
+    border-radius: 50%;
 }
 
 .card-title {
-    font-size: 1.05em;
-    font-weight: bold;
-    margin-bottom: 8px;
-    color: var(--primary-color);
+    font-size: 1.1em;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--grade-color);
     display: block;
 }
 
 .card-desc {
     font-size: 0.9em;
-    color: #666;
+    color: var(--soft);
     display: block;
 }
 
 .card.worksheet {
-    border-top: 4px solid #64b5f6;
-    background: #e3f2fd;
+    border-top: 5px solid #64b5f6;
+    background: #EEF6FD;
 }
 
 .card.exam {
@@ -340,10 +439,10 @@ details[open] > summary.subject-title::after {
 .homework-box {
     background: #fff9c4;
     border: 2px solid #fbc02d;
-    border-radius: 12px;
-    padding: 15px;
+    border-radius: 24px;
+    padding: 16px;
     margin-bottom: 20px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    box-shadow: 0 5px 0 rgba(0,0,0,.05);
 }
 
 .hw-date {
@@ -358,18 +457,18 @@ details[open] > summary.subject-title::after {
 
 .homework-item {
     background: white;
-    border-radius: 8px;
+    border-radius: 14px;
     padding: 10px;
     margin-bottom: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-right: 4px solid var(--accent-color);
+    border-right: 5px solid var(--grade-color);
     box-shadow: 0 2px 4px rgba(0,0,0,0.03);
 }
 
 .homework-info { font-size: 0.95em; }
-.homework-subject { font-weight: bold; color: var(--primary-color); font-size: 0.9em; display: block; }
+.homework-subject { font-weight: bold; color: var(--grade-color); font-size: 0.9em; display: block; }
 
 .hw-done-btn {
     background: white;
@@ -428,14 +527,18 @@ details[open] > summary.subject-title::after {
     box-shadow: 0 2px 5px rgba(0,0,0,0.2);
 }
 
-/* --- צבעים לכל כיתה --- */
-.grade-col.grade-3 h2.grade-title { background: #ec407a; box-shadow: 0 4px 10px rgba(236, 64, 122, 0.3); }
-.grade-col.grade-3 .homework-box { border-color: #ec407a; background: #fce4ec; }
+/* --- צבעים לכל כיתה (אותם צבעים כמו באריחים בעמוד הפתיחה) --- */
+.grade-col.grade-1 { --grade-color: #43a047; }
+.grade-col.grade-3 { --grade-color: #d6336c; }
+.grade-col.grade-4 { --grade-color: #00897b; }
+.grade-col.grade-5 { --grade-color: #5c6bc0; }
+.grade-col.grade-6 { --grade-color: #8e24aa; }
+.grade-col.kindergarten { --grade-color: #e67700; }
 
-.grade-col.grade-5 h2.grade-title { background: #5c6bc0; box-shadow: 0 4px 10px rgba(92, 107, 192, 0.3); }
-
-.grade-col.kindergarten h2.grade-title { background: #fb8c00; box-shadow: 0 4px 10px rgba(251, 140, 0, 0.3); }
-.grade-col.kindergarten .homework-box { border-color: #fb8c00; background: #fff3e0; }
+.grade-col .homework-box {
+    border-color: var(--grade-color);
+    background: color-mix(in srgb, var(--grade-color) 9%, #fff);
+}
 
 /* --- משימה שהושלמה (מחיקה רכה) --- */
 .homework-item.hw-done {
@@ -539,7 +642,7 @@ details.hw-completed-section[open] > .hw-completed-title::after {
     right: 0;
     bottom: 0;
     background: rgba(200, 230, 201, 0.1);
-    border-radius: 12px;
+    border-radius: 18px;
     pointer-events: none;
 }
 
@@ -547,32 +650,58 @@ details.hw-completed-section[open] > .hw-completed-title::after {
 footer {
     text-align: center;
     margin-top: 42px;
-    font-size: 0.9em;
-    color: #888;
+    font-size: 0.95em;
+    color: var(--soft);
     padding-bottom: 20px;
 }
 
-/* --- צבעים לכיתות החדשות (תשפ"ז) --- */
-.grade-col.grade-1 h2.grade-title { background: #43a047; box-shadow: 0 4px 10px rgba(67, 160, 71, 0.3); }
-.grade-col.grade-1 .homework-box { border-color: #43a047; background: #e8f5e9; }
-
-.grade-col.grade-4 h2.grade-title { background: #00897b; box-shadow: 0 4px 10px rgba(0, 137, 123, 0.3); }
-.grade-col.grade-4 .homework-box { border-color: #00897b; background: #e0f2f1; }
-
-.grade-col.grade-6 h2.grade-title { background: #8e24aa; box-shadow: 0 4px 10px rgba(142, 36, 170, 0.3); }
-.grade-col.grade-6 .homework-box { border-color: #8e24aa; background: #f3e5f5; }
-/* --- טלפון: כפתור "חזרה לראשי" יורד מתחת לכותרת הכיתה במקום לכסות אותה --- */
+/* --- טלפון --- */
 @media (max-width: 520px) {
+    body { padding: 14px 10px; }
+    .site-top { margin-top: 32px; } /* מקום לתג המשתמש הצף בפינה */
+    .brand img { width: 52px; height: 52px; }
+    .brand-name { font-size: 1.6rem; }
     .grade-header {
-        display: flex;
-        flex-direction: column;
+        flex-wrap: wrap;
+        padding: 14px 16px;
+        gap: 12px;
+        border-radius: 22px;
+    }
+    .grade-header .emoji { width: 58px; height: 58px; font-size: 2rem; }
+    h2.grade-title { font-size: 1.7rem; }
+    .grade-header .grade-sub { font-size: .95rem; }
+    .back-btn { font-size: .9rem; padding: 5px 12px; }
+
+    /* בטלפון הכרטיסייה שוכבת: אייקון מימין, טקסט לידו */
+    .card { min-height: 0; padding: 12px 14px; text-align: right; }
+    .card-main {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 14px;
         align-items: center;
-        gap: 10px;
     }
-    .grade-header .back-btn {
-        position: static;
-        transform: none;
+    .card-main > * { grid-column: 2; }
+    .card-main > .icon {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+        width: 54px; height: 54px;
+        font-size: 1.8em;
+        margin: 0;
     }
+    .card-main .exam-tag { justify-self: start; }
+    .card-title { margin-bottom: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand img, .grades-container { animation: none; }
+    .card { transition: none; }
+}
+
+/* --- באנר מבחן (מ-exam-manager.js) בפינות מעוגלות כמו שאר העמוד --- */
+.grade-col .exam-alert { border-radius: 22px; }
+details.subject-box .exam-alert { margin: 4px 16px 16px; }
+@media (max-width: 520px) {
+    details.subject-box .exam-alert { margin: 4px 12px 14px; }
 }
 
 /* --- קופסת מקצוע בלי אף כרטיסייה מוסתרת אוטומטית --- */

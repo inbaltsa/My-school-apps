@@ -10,8 +10,12 @@
         gtag('config', 'G-W58S98V8J0');
     </script>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#FEFBF2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>כיתה א' - כאן לומדות ולומדים</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
         .section-divider { padding: 0 14px; margin-bottom: 12px; }
@@ -23,7 +27,7 @@
         .summer-banner {
             background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
             border: 2px solid #43a047;
-            border-radius: 14px;
+            border-radius: 22px;
             padding: 14px 18px;
             margin-bottom: 20px;
             display: flex;
@@ -38,7 +42,12 @@
         /* המשחקים הקודמים: כרטיסיות קטנות, בלי תיאור */
         .old-letter-games .apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .old-letter-games .card { min-height: 0; padding: 8px 6px; }
-        .old-letter-games .icon { font-size: 1.4rem; margin-bottom: 4px; }
+        .old-letter-games .icon { font-size: 1.3rem; width: 40px; height: 40px; margin-bottom: 4px; }
+        .old-letter-games .card-main { column-gap: 8px; }
+        @media (max-width: 520px) {
+            .old-letter-games .card-main { display: block; text-align: center; }
+            .old-letter-games .icon { margin: 0 auto 4px; }
+        }
         .old-letter-games .card-title { font-size: .85rem; margin-bottom: 0; }
         .old-letter-games .card-desc { display: none; }
     </style>
@@ -47,15 +56,21 @@
 <body>
 
 <div class="container">
-    <header class="main-header" style="padding: 15px; margin-bottom: 25px;">
-        <h1 style="font-size: 1.8em;">כאן לומדות ולומדים בכיף 🎓</h1>
+    <header class="site-top">
+        <a href="index.html" class="brand" aria-label="ראש פתוח – לעמוד הפתיחה">
+            <img src="assets/images/rosh-patuach.png" alt="">
+            <span class="brand-name">ראש <span class="open">פתוח</span><span class="brand-tag">כאן לומדות ולומדים בכיף</span></span>
+        </a>
     </header>
 
     <main class="grades-container">
         <section class="grade-col grade-1">
             <div class="grade-header">
-                <h2 class="grade-title">כיתה א' 🌱</h2>
-                <a href="index.html" class="back-btn">🏠 חזרה לראשי</a>
+                <span class="emoji">🌱</span>
+                <div class="grade-text">
+                    <h2 class="grade-title">כיתה א'</h2>
+                </div>
+                <a href="index.html" class="back-btn">🏠 לכל הכיתות</a>
             </div>
 
             <div class="summer-banner">
@@ -229,7 +244,6 @@
     </main>
 
     <footer>
-        <hr style="border: 0; border-top: 1px solid #ddd; margin: 20px auto; max-width: 200px;">
         נבנה באהבה ללמידה ע"י ענבל צרפתי-ברעד &copy; 2026
     </footer>
 </div>
