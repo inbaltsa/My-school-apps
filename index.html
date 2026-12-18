@@ -9,82 +9,262 @@
 
         gtag('config', 'G-W58S98V8J0');
     </script>
-    
+
     <meta charset="UTF-8">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#5c6bc0">
+    <meta name="theme-color" content="#FEFBF2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>כאן לומדות ולומדים בכיף - עמוד ראשי</title>
-    
-    <link rel="stylesheet" href="style.css">
-    
+    <title>ראש פתוח – כאן לומדות ולומדים בכיף</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+
     <style>
-        /* תוספת עיצוב קטנה וספציפית לעמוד הפתיחה כדי להגדיל את כפתורי הניווט */
-        .entrance-nav {
+        :root {
+            --paper: #FEFBF2;
+            --ink: #2B2A33;
+            --soft: #6B6875;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Rubik', Arial, sans-serif;
+            color: var(--ink);
+            background: var(--paper);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        /* קונפטי עדין ברקע */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle, #F4A3B5 2.5px, transparent 3px),
+                radial-gradient(circle, #7FC8B8 2.5px, transparent 3px),
+                radial-gradient(circle, #F7C948 2.5px, transparent 3px),
+                radial-gradient(circle, #8FA8E8 2.5px, transparent 3px);
+            background-size: 190px 170px, 230px 210px, 170px 250px, 260px 190px;
+            background-position: 20px 40px, 110px 130px, 60px 90px, 160px 20px;
+            opacity: .55;
+        }
+        .wrap {
+            position: relative;
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 24px 16px 40px;
+        }
+
+        /* ===== כותרת ===== */
+        .hero {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            margin-top: 8px;
+        }
+        .hero img {
+            width: 230px;
+            height: 230px;
+            flex-shrink: 0;
+            animation: bob 4s ease-in-out infinite;
+        }
+        @keyframes bob {
+            0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+            50% { transform: translateY(-8px) rotate(1.5deg); }
+        }
+        .hero-text h1 {
+            margin: 0;
+            font-size: 3.6rem;
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.5px;
+        }
+        .hero-text h1 .open { color: #E8667F; }
+        .hero-text .tagline {
+            margin: 12px 0 0;
+            font-size: 1.35rem;
+            font-weight: 500;
+            color: var(--soft);
+        }
+        .hero-text .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .chip {
+            font-size: .95rem;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #fff;
+            border: 2px solid #EDE6D6;
+        }
+
+        /* ===== הכיתות ===== */
+        .label {
+            margin: 40px 0 14px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--soft);
+        }
+        .grades {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        .grade {
+            --c: #43a047;
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 20px;
-            margin-top: 40px;
-        }
-        
-        .entrance-btn {
-            width: 100%;
-            max-width: 300px; /* רוחב אחיד לכולם */
-            text-align: center;
-            padding: 15px 20px;
-            font-size: 1.3em;
-        }
-
-        .section-label {
-            font-size: 1.05em;
-            color: #666;
-            font-weight: bold;
-            margin: 10px 0 0 0;
-        }
-
-        /* כיתות השנה שעברה — קטנות ועדינות יותר */
-        .archive-nav {
-            display: flex;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
+            padding: 28px 16px 24px;
+            border-radius: 28px;
+            background: var(--c);
+            color: #fff;
+            text-decoration: none;
+            box-shadow: 0 8px 0 rgba(0,0,0,.14), 0 14px 28px rgba(0,0,0,.10);
+            transition: transform .18s ease, box-shadow .18s ease;
+            overflow: hidden;
+        }
+        .grade::after { /* עיגול בהיר בפינה */
+            content: "";
+            position: absolute;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.14);
+            top: -60px; left: -50px;
+        }
+        .grade:hover, .grade:focus-visible {
+            transform: translateY(-4px) rotate(-1deg);
+            box-shadow: 0 12px 0 rgba(0,0,0,.14), 0 20px 36px rgba(0,0,0,.14);
+        }
+        .grade:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0,0,0,.14); }
+        .grade .emoji {
+            width: 92px; height: 92px;
+            display: grid; place-items: center;
+            font-size: 3.2rem;
+            background: rgba(255,255,255,.95);
+            border-radius: 50%;
+            box-shadow: inset 0 -5px 0 rgba(0,0,0,.08);
+        }
+        .grade .name {
+            font-size: 2rem;
+            font-weight: 900;
+        }
+        .grade .go {
+            font-size: 1rem;
+            font-weight: 500;
+            background: rgba(255,255,255,.22);
+            padding: 5px 14px;
+            border-radius: 999px;
+        }
+
+        /* ===== ארכיון ===== */
+        .archive {
+            display: flex;
             flex-wrap: wrap;
-            margin-top: 12px;
-            margin-bottom: 40px;
+            gap: 10px;
         }
-        .archive-btn {
-            font-size: 0.95em;
-            padding: 8px 16px;
-            opacity: 0.75;
+        .archive a {
+            --c: #fb8c00;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: #fff;
+            border: 2.5px solid var(--c);
+            color: var(--c);
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .15s, color .15s;
         }
-        .archive-btn:hover { opacity: 1; }
+        .archive a:hover { background: var(--c); color: #fff; }
+
+        footer {
+            margin-top: 48px;
+            text-align: center;
+            font-size: .95rem;
+            color: var(--soft);
+        }
+
+        /* ===== טלפון ===== */
+        @media (max-width: 640px) {
+            .hero { flex-direction: column; text-align: center; gap: 6px; }
+            .hero img { width: 180px; height: 180px; }
+            .hero-text h1 { font-size: 2.8rem; }
+            .hero-text .tagline { font-size: 1.15rem; }
+            .hero-text .chips { justify-content: center; }
+            .label { text-align: center; }
+            .grades { grid-template-columns: 1fr; gap: 14px; }
+            .grade {
+                flex-direction: row;
+                justify-content: flex-start;
+                padding: 16px 18px;
+                gap: 16px;
+                border-radius: 22px;
+            }
+            .grade .emoji { width: 64px; height: 64px; font-size: 2.2rem; }
+            .grade .name { font-size: 1.7rem; flex: 1; }
+            .archive { justify-content: center; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hero img { animation: none; }
+            .grade { transition: none; }
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <header class="main-header">
-        <h1>כאן לומדות ולומדים בכיף 🎓</h1>
-        <p>תרגול, משחקים ודפי עבודה</p>
-        <p class="subtitle" style="font-size: 1.1em; margin-top: 15px;">בחרו את הכיתה שלכן כדי להתחיל:</p>
+<div class="wrap">
+    <header class="hero">
+        <img src="assets/images/rosh-patuach.png" alt="ילדה מחייכת שמהראש שלה יוצאים עפרונות צבעוניים וספרים">
+        <div class="hero-text">
+            <h1>ראש <span class="open">פתוח</span></h1>
+            <p class="tagline">כאן לומדות ולומדים בכיף</p>
+            <div class="chips">
+                <span class="chip">🎮 משחקים</span>
+                <span class="chip">✏️ תרגול</span>
+                <span class="chip">📄 דפי עבודה</span>
+                <span class="chip">⭐ כוכבים</span>
+            </div>
+        </div>
     </header>
 
-    <main class="entrance-nav">
-        <p class="section-label">🎒 הכיתות שלנו השנה:</p>
-        <a href="grade-1.html" class="tab-btn entrance-btn" style="--grade-color: #43a047;">כיתה א' 🌱</a>
-        <a href="grade-4.html" class="tab-btn entrance-btn" style="--grade-color: #00897b;">כיתה ד' 🐬</a>
-        <a href="grade-6.html" class="tab-btn entrance-btn" style="--grade-color: #8e24aa;">כיתה ו' 🚀</a>
+    <main>
+        <p class="label">🎒 בחרו את הכיתה שלכן:</p>
+        <nav class="grades">
+            <a href="grade-1.html" class="grade" style="--c:#43a047;">
+                <span class="emoji">🌱</span>
+                <span class="name">כיתה א'</span>
+                <span class="go">יאללה ←</span>
+            </a>
+            <a href="grade-4.html" class="grade" style="--c:#00897b;">
+                <span class="emoji">🐬</span>
+                <span class="name">כיתה ד'</span>
+                <span class="go">יאללה ←</span>
+            </a>
+            <a href="grade-6.html" class="grade" style="--c:#8e24aa;">
+                <span class="emoji">🚀</span>
+                <span class="name">כיתה ו'</span>
+                <span class="go">יאללה ←</span>
+            </a>
+        </nav>
 
-        <p class="section-label" style="margin-top: 30px;">📦 מהשנה שעברה:</p>
-        <nav class="archive-nav">
-            <a href="kindergarten.html" class="tab-btn archive-btn" style="--grade-color: #fb8c00;">גן חובה 🍊</a>
-            <a href="grade-3.html" class="tab-btn archive-btn" style="--grade-color: #ec407a;">כיתה ג' 🍬</a>
-            <a href="grade-5.html" class="tab-btn archive-btn" style="--grade-color: #5c6bc0;">כיתה ה' 🦋</a>
+        <p class="label">📦 מהשנה שעברה:</p>
+        <nav class="archive">
+            <a href="kindergarten.html" style="--c:#e67700;">🍊 גן חובה</a>
+            <a href="grade-3.html" style="--c:#d6336c;">🍬 כיתה ג'</a>
+            <a href="grade-5.html" style="--c:#5c6bc0;">🦋 כיתה ה'</a>
         </nav>
     </main>
 
     <footer>
-        <hr style="border: 0; border-top: 1px solid #ddd; margin: 20px auto; max-width: 200px;">
         נבנה באהבה ללמידה ע"י ענבל צרפתי-ברעד &copy; 2026
     </footer>
 </div>
