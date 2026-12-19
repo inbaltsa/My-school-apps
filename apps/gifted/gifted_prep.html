@@ -298,10 +298,10 @@ function shapeSeries(level) {
 
 const SHAPES3 = ['circle', 'square', 'triangle', 'star'];
 const FILL3 = ['none', 'gray', 'black'];
-function matrixFig(cells) {          // cells[r][c] = svg-inner or null (חסר)
+function matrixFig(cells, rtl = false) {          // cells[r][c] = svg-inner or null (חסר). rtl: העמודה הראשונה מימין
     const w = 74, g = 6; let inner = '';
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-        const x = c * (w + g), y = r * (w + g);
+        const x = (rtl ? 2 - c : c) * (w + g), y = r * (w + g);
         inner += frame(x + 1, y + 1, w - 2, w - 2) + (cells[r][c] === null ? qmark(x, y, w) : cells[r][c](x, y, w));
     }
     return `<div style="direction:ltr">${svgBox(3 * w + 2 * g + 2, 3 * w + 2 * g + 2, inner)}</div>`;
@@ -340,6 +340,165 @@ function shapesQ(level) {
 function rotateQ(level) {          // איזו צורה היא סיבוב של הצורה הנתונה
     const base = pick([0, 90, 180, 270]), ok = (base + pick([90, 180, 270])) % 360;
     return { q: 'איזו מהצורות היא <b>אותה צורה</b> רק מסובבת (בלי להפוך אותה)?', fig: fFig(base, false, 90), o: [fFig(ok, false), fFig((ok + 90) % 360, true), fFig((ok + 180) % 360, true), fFig(ok, true)], e: 'רק צורה אחת היא סיבוב. שלוש האחרות הן תמונת מראה – כמו יד ימין מול יד שמאל. טיפ: בצורה המקורית ה"זרועות" יוצאות לכיוון אחד מהקו הארוך; בתמונת מראה – לכיוון השני.', small: true };
+}
+
+// ============================================================
+// סוגים נוספים של צורות וציורים (דצמבר 2026)
+// ============================================================
+// ---- חיבור קווים במטריצה: השלישי = הראשון + השני (או "מה שמשותף נעלם") ----
+const SEGS = { T: [0, 0, 1, 0], B: [0, 1, 1, 1], L: [0, 0, 0, 1], R: [1, 0, 1, 1], D1: [0, 0, 1, 1], D2: [1, 0, 0, 1], V: [0.5, 0, 0.5, 1], H: [0, 0.5, 1, 0.5] };
+const SEG_KEYS = Object.keys(SEGS);
+const linesCell = set => (x, y, w) => {
+    const p = w * 0.2, s = w - 2 * p;
+    let out = `<rect x="${x + p}" y="${y + p}" width="${s}" height="${s}" fill="none" stroke="#eceff1" stroke-width="2"/>`;
+    for (const k of set) { const [a, b, c, d] = SEGS[k]; out += `<line x1="${x + p + a * s}" y1="${y + p + b * s}" x2="${x + p + c * s}" y2="${y + p + d * s}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`; }
+    return out;
+};
+const setKey = set => set.slice().sort().join(',');
+function overlayQ(level) {
+    const xor = level === 3, rows = [];
+    for (let r = 0; r < 3; r++) {
+        const ks = shuffle(SEG_KEYS);
+        let a, b;
+        if (!xor) { const na = level === 1 ? 1 : rnd(1, 2), nb = level === 1 ? 1 : rnd(1, 2); a = ks.slice(0, na); b = ks.slice(na, na + nb); }
+        else { a = [ks[0], ks[1], ks[2]]; b = [ks[2], ks[3]]; if (Math.random() < 0.5) b.push(ks[4]); }   // קו אחד משותף
+        const c = xor ? [...a.filter(k => !b.includes(k)), ...b.filter(k => !a.includes(k))] : [...a, ...b];
+        rows.push([a, b, c]);
+    }
+    const cells = rows.map(rw => rw.map(s => linesCell(s)));
+    cells[2][2] = null;
+    const [a, b, c] = rows[2], uni = [...new Set([...a, ...b])];
+    const extra = SEG_KEYS.find(k => !uni.includes(k));
+    const cands = xor ? [c, uni, a, b] : [c, a, b, [...c, extra]];
+    const seen = new Set(), opts = [];
+    for (const s of [...cands, c.slice(1), [...c, ...SEG_KEYS.filter(k => !uni.includes(k)).slice(1, 2)]]) { const k = setKey(s); if (s.length && !seen.has(k) && opts.length < 4) { seen.add(k); opts.push(s); } }
+    return { q: 'איזה ריבוע מתאים למקום של סימן השאלה? (קוראים כל שורה מימין לשמאל)', fig: matrixFig(cells, true), o: opts.map(s => cellSvg(linesCell(s))),
+        e: xor ? 'בכל שורה (מימין לשמאל) מחברים את הקווים של הריבוע הראשון והשני, אבל קו שמופיע <b>בשניהם</b> נעלם. קו שמופיע רק באחד מהם נשאר. בודקים קו אחרי קו.'
+               : 'בכל שורה (מימין לשמאל), הריבוע השלישי הוא הקווים של הריבוע הראשון ועוד הקווים של הריבוע השני, יחד.' };
+}
+
+// ---- קיפול נייר וחירור ----
+const HOLE = i => 12.5 + 25 * i;
+function paperFig(holes, size, part = 'full', dashed = '') {          // part: full / left / top / quarter
+    const W = part === 'left' || part === 'quarter' ? 50 : 100, H = part === 'top' || part === 'quarter' ? 50 : 100;
+    let out = `<rect x="2" y="2" width="${W}" height="${H}" fill="#fffde7" stroke="${INK}" stroke-width="2.5"/>`;
+    if (dashed.includes('v')) out += `<line x1="${2 + W / 2}" y1="2" x2="${2 + W / 2}" y2="${2 + H}" stroke="#e53935" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+    if (dashed.includes('h')) out += `<line x1="2" y1="${2 + H / 2}" x2="${2 + W}" y2="${2 + H / 2}" stroke="#e53935" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+    for (const [c, r] of holes) out += `<circle cx="${2 + HOLE(c)}" cy="${2 + HOLE(r)}" r="7" fill="${INK}"/>`;
+    return `<svg viewBox="0 0 104 104" width="${size}" height="${size}">${out}</svg>`;
+}
+function stepsFig(panels) {          // [{svg, label}] – מימין לשמאל
+    return `<div style="display:flex;gap:10px;justify-content:center;align-items:flex-start;flex-wrap:wrap">` +
+        panels.map((p, i) => `<div style="text-align:center;font-size:0.8em;color:#546e7a">${p.svg}<div>${i + 1}. ${p.label}</div></div>`).join('<div style="align-self:center;font-size:1.4em;color:#90a4ae">←</div>') + `</div>`;
+}
+function foldQ(level) {
+    const holeSet = hs => { const k = new Set(); return hs.filter(([c, r]) => !k.has(c + ',' + r) && k.add(c + ',' + r)); };
+    if (level < 3) {
+        const vert = level === 1 || Math.random() < 0.5, n = level === 1 ? 1 : 2;
+        let hs; do { hs = Array.from({ length: n }, () => vert ? [rnd(0, 1), rnd(0, 3)] : [rnd(0, 3), rnd(0, 1)]); } while (holeSet(hs).length < n);
+        const mir = ([c, r]) => vert ? [3 - c, r] : [c, 3 - r], shift = ([c, r]) => vert ? [c + 2, r] : [c, r + 2], other = ([c, r]) => vert ? [c, 3 - r] : [3 - c, r];
+        const fig = stepsFig([{ svg: paperFig([], 80, 'full', vert ? 'v' : 'h'), label: vert ? 'מקפלים את הצד הימני שמאלה' : 'מקפלים את החלק התחתון למעלה' },
+                              { svg: paperFig(hs, 80, vert ? 'left' : 'top'), label: 'מחוררים' }]);
+        const opts = [[...hs, ...hs.map(mir)], [...hs, ...hs.map(shift)], hs, [...hs, ...hs.map(other)]];
+        return { q: 'מקפלים דף נייר לאורך הקו האדום, ומחוררים אותו כשהוא מקופל. איך ייראה הדף כשפותחים אותו?', fig, o: opts.map(h => paperFig(h, 70)),
+            e: 'החור עובר דרך שתי השכבות. כשפותחים, כל חור מופיע פעמיים: במקום שלו, ובמקום ההפוך לו מעבר לקו הקיפול, כמו <b>במראה</b>. חור קרוב לקו הקיפול יופיע גם בצד השני קרוב לקו.' };
+    }
+    const h = [rnd(0, 1), rnd(0, 1)], [c, r] = h;
+    const fig = stepsFig([{ svg: paperFig([], 70, 'full', 'v'), label: 'מקפלים ימין על שמאל' }, { svg: paperFig([], 70, 'left', 'h'), label: 'מקפלים למטה על למעלה' }, { svg: paperFig([h], 70, 'quarter'), label: 'מחוררים' }]);
+    const ok = [[c, r], [3 - c, r], [c, 3 - r], [3 - c, 3 - r]];
+    const opts = [ok, [[c, r], [c + 2, r], [c, r + 2], [c + 2, r + 2]], [[c, r], [3 - c, r]], [[c, r], [3 - c, 3 - r], [3 - c, r], [c, r + 2]]];
+    return { q: 'מקפלים דף נייר פעמיים, לפי הסדר, ומחוררים חור אחד. איך ייראה הדף כשפותחים אותו?', fig, o: opts.map(x => paperFig(x, 70)),
+        e: 'אחרי שני קיפולים יש 4 שכבות, ולכן יהיו <b>4 חורים</b>. פותחים קיפול אחרי קיפול: כל פתיחה משקפת את החורים מעבר לקו, כמו במראה. התוצאה סימטרית גם מימין לשמאל וגם מלמעלה למטה.' };
+}
+
+// ---- מראה וסיבוב של ציור על משבצות ----
+function gridFig(cells, n, size, mirror = '') {
+    const s = 100 / n; let out = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) out += `<rect x="${2 + c * s}" y="${2 + r * s}" width="${s}" height="${s}" fill="${cells.some(([cc, rr]) => cc === c && rr === r) ? '#5c6bc0' : 'white'}" stroke="#b0bec5" stroke-width="1.5"/>`;
+    let W = 104, H = 104;
+    if (mirror === 'v') { out += `<line x1="112" y1="0" x2="112" y2="104" stroke="#29b6f6" stroke-width="6"/>`; W = 118; }
+    if (mirror === 'h') { out += `<line x1="0" y1="112" x2="104" y2="112" stroke="#29b6f6" stroke-width="6"/>`; H = 118; }
+    return `<svg viewBox="0 0 ${W} ${H}" width="${size * W / 104}" height="${size * H / 104}">${out}</svg>`;
+}
+function mirrorQ(level) {
+    const n = level === 1 ? 3 : 4, k = level === 1 ? 4 : rnd(5, 6);
+    const T = { lr: ([c, r]) => [n - 1 - c, r], ud: ([c, r]) => [c, n - 1 - r], r180: ([c, r]) => [n - 1 - c, n - 1 - r], cw: ([c, r]) => [n - 1 - r, c], ccw: ([c, r]) => [r, n - 1 - c], id: x => x };
+    const key = cs => cs.map(([c, r]) => r * n + c).sort((a, b) => a - b).join(',');
+    const kind = level === 3 ? pick(['ud', 'cw']) : 'lr';
+    const plan = { lr: ['lr', 'id', 'ud', 'r180'], ud: ['ud', 'id', 'lr', 'r180'], cw: ['cw', 'ccw', 'lr', 'id'] }[kind];
+    let cells, sets;
+    do { cells = shuffle(Array.from({ length: n * n }, (_, i) => [i % n, Math.floor(i / n)])).slice(0, k); sets = plan.map(t => cells.map(T[t])); } while (new Set(sets.map(key)).size < 4);
+    const q = kind === 'cw' ? 'איך ייראה הציור אחרי <b>רבע סיבוב</b> עם כיוון השעון?' : `הקו הכחול הוא מראה. איך ייראה הציור <b>במראה</b>?`;
+    const e = kind === 'cw' ? 'ברבע סיבוב עם כיוון השעון, השורה העליונה הופכת לעמודה הימנית. טיפ: עוקבים אחרי משבצת אחת בפינה ובודקים לאן היא זזה.'
+        : kind === 'ud' ? 'המראה מתחת לציור: מה שלמעלה עובר למטה, ומה שלמטה עובר למעלה. ימין ושמאל לא משתנים.'
+        : 'המראה מימין לציור: מה שבצד ימין עובר לצד שמאל, ולהפך. למעלה ולמטה לא משתנים. טיפ: בודקים כל שורה בנפרד.';
+    return { q, fig: gridFig(cells, n, 100, kind === 'cw' ? '' : kind === 'lr' ? 'v' : 'h'), o: sets.map(s => gridFig(s, n, 72)), e };
+}
+
+// ---- כמה צורות יש בציור ----
+const COUNT_FIGS = [
+    // [רמה, ציור, מה סופרים, תשובה, חלקים קטנים, הסבר]
+    [1, 'tri1', 'משולשים', 3, 2, 'יש 2 משולשים קטנים, ועוד המשולש הגדול שכולל את שניהם: 2 + 1 = 3.'],
+    [1, 'strip3', 'מלבנים', 6, 3, 'מלבנים של חלק אחד: 3. של שני חלקים צמודים: 2. של שלושה: 1. ביחד 3 + 2 + 1 = 6.'],
+    [1, 'grid2', 'ריבועים', 5, 4, '4 ריבועים קטנים, ועוד הריבוע הגדול: 4 + 1 = 5.'],
+    [2, 'tri2', 'משולשים', 6, 3, 'סופרים לפי גודל: 3 משולשים קטנים, 2 משולשים של שני חלקים, ומשולש גדול אחד: 3 + 2 + 1 = 6.'],
+    [2, 'tri1h', 'משולשים', 6, 2, 'בחלק העליון: 2 קטנים ועוד 1 שמחבר אותם = 3. אותו דבר עם המשולשים הגדולים עד הבסיס: עוד 3. ביחד 6. (החלקים התחתונים הם לא משולשים!)'],
+    [2, 'strip4', 'מלבנים', 10, 4, 'של חלק אחד: 4. של שניים: 3. של שלושה: 2. של ארבעה: 1. ביחד 4 + 3 + 2 + 1 = 10.'],
+    [2, 'grid2', 'מלבנים (גם ריבוע הוא מלבן)', 9, 4, '4 קטנים, 2 מלבנים שוכבים, 2 עומדים, והגדול: 4 + 2 + 2 + 1 = 9.'],
+    [3, 'tri3', 'משולשים', 10, 4, 'לפי גודל: 4 של חלק אחד, 3 של שני חלקים, 2 של שלושה, ו-1 גדול: 4 + 3 + 2 + 1 = 10.'],
+    [3, 'tri2h', 'משולשים', 12, 3, 'בחלק העליון: 3 + 2 + 1 = 6 משולשים. אותו דבר עם הגדולים שמגיעים עד הבסיס: עוד 6. ביחד 12.'],
+    [3, 'grid3', 'ריבועים', 14, 9, 'ריבועים קטנים: 9. ריבועים של 2 על 2: 4. הריבוע הגדול: 1. ביחד 9 + 4 + 1 = 14.'],
+    [3, 'grid23', 'מלבנים (גם ריבוע הוא מלבן)', 18, 6, 'בכל שורה לבד: 3 + 2 + 1 = 6 מלבנים, ובשתי שורות 12. מלבנים שתופסים את שתי השורות: עוד 6. ביחד 18.']
+];
+function countFig(kind) {
+    const st = `stroke="${INK}" stroke-width="3" fill="none" stroke-linejoin="round"`;
+    const L = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${st}/>`;
+    let o = '';
+    if (kind.startsWith('tri')) {
+        const k = +kind[3], A = [80, 8], B = [8, 132], C = [152, 132];
+        o += `<polygon points="${A} ${B} ${C}" ${st}/>`;
+        for (let i = 1; i <= k; i++) { const x = 8 + 144 * i / (k + 1); o += L(80, 8, x, 132); }
+        if (kind.endsWith('h')) o += L(44, 70, 116, 70);
+        return svgBox(160, 140, o);
+    }
+    if (kind.startsWith('strip')) { const n = +kind[5], w = 150 / n; o += `<rect x="5" y="20" width="150" height="50" ${st}/>`; for (let i = 1; i < n; i++) o += L(5 + w * i, 20, 5 + w * i, 70); return svgBox(160, 90, o); }
+    const [rows, cols] = kind === 'grid23' ? [2, 3] : kind === 'grid3' ? [3, 3] : [2, 2], s = 40;
+    o += `<rect x="5" y="5" width="${cols * s}" height="${rows * s}" ${st}/>`;
+    for (let i = 1; i < cols; i++) o += L(5 + s * i, 5, 5 + s * i, 5 + rows * s);
+    for (let i = 1; i < rows; i++) o += L(5, 5 + s * i, 5 + cols * s, 5 + s * i);
+    return svgBox(cols * s + 10, rows * s + 10, o);
+}
+function countQ(level) {
+    const [, kind, what, ans, pieces, e] = pick(COUNT_FIGS.filter(x => x[0] === level));
+    return { q: `כמה <b>${what}</b> יש בציור? (סופרים גם צורות שמורכבות מכמה חלקים)`, fig: countFig(kind), o: uniqueNums(ans, [pieces, ans - 1, ans + 1, ans + 2, ans - 2]).map(String), e, key: 'count-' + kind + what };
+}
+
+// ---- מספר חסר בצורה ----
+function triNums(top, left, right, mid) {          // משולש עם מספרים בפינות ובמרכז
+    const t = (x, y, v, s = 17) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" font-family="Rubik" fill="${v === '?' ? '#7e57c2' : INK}">${v}</text>`.replace('font-size="17" font-weight="700" font-family="Rubik" fill="#7e57c2"', 'font-size="22" font-weight="800" font-family="Rubik" fill="#7e57c2"');
+    return `<svg viewBox="0 0 110 100" width="96" height="87">` + (`<polygon points="55,22 14,84 96,84" fill="#e3f2fd" stroke="${INK}" stroke-width="2.5"/>` + t(55, 15, top) + t(10, 98, left) + t(100, 98, right) + t(55, 70, mid, 19)) + '</svg>';
+}
+function numShapeQ(level) {
+    const rules = level === 1 ? ['sum'] : level === 2 ? ['topTimes', 'sumMinus'] : ['prodMissing', 'sumMissing'];
+    const rule = pick(rules);
+    const make = () => {
+        if (rule === 'topTimes') { const a = rnd(2, 4), b = rnd(1, 5), c = rnd(1, 5); return [a, b, c, a * (b + c)]; }
+        if (rule === 'prodMissing') { const a = rnd(2, 4), b = rnd(2, 4), c = rnd(2, 5); return [a, b, c, a * b * c]; }
+        if (rule === 'sumMinus') { const a = rnd(10, 20), b = rnd(2, 9), c = rnd(1, 9); return [a, b, c, a - b + c]; }   // עליון פחות שמאל ועוד ימין
+        const a = rnd(2, 12), b = rnd(2, 12), c = rnd(2, 12); return [a, b, c, a + b + c];
+    };
+    let tris; do { tris = [make(), make(), make()]; } while (new Set(tris.map(t => t[3])).size < 3 || tris.some(([a, b, c, m]) => rule !== 'prodMissing' && a * b * c === m));
+    const [a, b, c, m] = tris[2], missCorner = rule.endsWith('Missing');
+    const ans = missCorner ? b : m;
+    const last = missCorner ? triNums(a, '?', c, m) : triNums(a, b, c, '?');
+    const fig = `<div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;direction:rtl">${triNums(...tris[0])}${triNums(...tris[1])}${last}</div>`;
+    const cands = { sum: [m - 1, m + 1, a * b + c, m + 10], topTimes: [a * b + c, a + b + c, a * b * c, m + a], sumMinus: [a + b + c, a - b - c, m + 2, m - 2], prodMissing: [m - a - c, b + 1, b - 1, b * 2], sumMissing: [b + 1, b - 1, m - a, m + a + c] }[rule];
+    const E = { sum: 'המספר באמצע הוא <b>סכום</b> שלושת המספרים בפינות. בודקים במשולש הראשון, מוודאים בשני, ואז פותרים את השלישי.',
+        topTimes: 'המספר באמצע = המספר העליון <b>כפול</b> הסכום של שני המספרים התחתונים. כשחיבור לבד לא עובד, מנסים כפל.',
+        sumMinus: 'המספר באמצע = המספר העליון, <b>פחות</b> המספר שמשמאל, <b>ועוד</b> המספר שמימין. כשהמספר באמצע קטן מהעליון, כנראה יש חיסור.',
+        prodMissing: 'המספר באמצע הוא <b>מכפלת</b> שלושת המספרים בפינות. במשולש האחרון חסרה פינה: מחלקים את המספר שבאמצע בשני המספרים הידועים.',
+        sumMissing: 'המספר באמצע הוא <b>סכום</b> הפינות. במשולש האחרון חסרה פינה: מורידים מהמספר שבאמצע את שתי הפינות הידועות.' }[rule];
+    return { q: 'בכל המשולשים יש אותו חוק. איזה מספר חסר במקום סימן השאלה?', fig, o: uniqueNums(ans, cands.filter(x => x > 0)).map(String), e: E };
 }
 
 function mathQ(level) {
@@ -567,13 +726,13 @@ const DOMAINS = [
     { id: 'analogy', icon: '🔗', color: '#5e35b1', title: 'אנלוגיות', desc: 'מה הקשר בין הזוג הראשון – ואיזו מילה יוצרת אותו קשר',
       gen: lv => { const it = fromList(ANALOGIES, lv); it.q = `השלימי את האנלוגיה:<br><b>${it.q}</b>`; it.list = false; return it; } },
     { id: 'series', icon: '🔢', color: '#1e88e5', title: 'סדרות', desc: 'סדרות של מספרים ושל צורות – מה החוק?',
-      gen: lv => Math.random() < 0.55 ? numSeries(lv) : shapeSeries(lv) },
+      gen: lv => { const r = Math.random(); return r < 0.45 ? numSeries(lv) : r < 0.78 ? shapeSeries(lv) : numShapeQ(lv); } },
     { id: 'logic', icon: '🧩', color: '#00897b', title: 'הגיון', desc: 'הסקת מסקנות, סידור לפי רמזים וחידות',
       gen: lv => { const r = Math.random(); return r < 0.25 ? orderQ(lv) : r < 0.35 ? daysQ(lv) : fromList(LOGIC, lv); } },
     { id: 'math', icon: '➗', color: '#ef6c00', title: 'בעיות בחשבון', desc: 'בעיות מילוליות קצרות וחשיבה כמותית',
       gen: lv => mathQ(lv) },
-    { id: 'shapes', icon: '🔷', color: '#6d4c41', title: 'צורות', desc: 'מטריצות, סיבוב ושיקוף, יוצא דופן',
-      gen: lv => Math.random() < 0.7 ? shapesQ(lv) : rotateQ(lv) }
+    { id: 'shapes', icon: '🔷', color: '#6d4c41', title: 'צורות', desc: 'מטריצות, סיבוב ומראה, קיפול נייר, ספירת צורות',
+      gen: lv => pick([shapesQ, shapesQ, rotateQ, overlayQ, foldQ, mirrorQ, countQ])(lv) }
 ];
 const LEVEL_NAMES = ['', 'קל', 'בינוני', 'מאתגר'];
 const TIPS = [
