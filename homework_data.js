@@ -7,11 +7,11 @@ const homeworkData = [
         "date": "15/12"
     },
     {
-        "id": "3335",
+        "id": "4507",
         "grade": 4,
         "subject": "אנגלית",
-        "task": "p. 76-77",
-        "date": "19/11"
+        "task": "p. 86, new words",
+        "date": "20/12"
     },
     {
         "id": "3456",
@@ -98,6 +98,13 @@ const homeworkData = [
         "date": "15/12"
     },
     {
+        "id": "4467",
+        "grade": 4,
+        "subject": "מתמטיקה",
+        "task": "עמ' 53-57",
+        "date": "20/12"
+    },
+    {
         "id": "4395",
         "grade": 4,
         "subject": "תרבות ישראל",
@@ -124,6 +131,13 @@ const homeworkData = [
         "subject": "אנגלית",
         "task": "w. b. p. 50-52",
         "date": "15/12"
+    },
+    {
+        "id": "4503",
+        "grade": 6,
+        "subject": "אנגלית",
+        "task": "p. 61, ex. 2, 3  in notebooks",
+        "date": "20/12"
     },
     {
         "id": "3818",
