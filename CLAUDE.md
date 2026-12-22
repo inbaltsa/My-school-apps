@@ -39,7 +39,7 @@ ai-usage.js             # רישום כל בדיקת AI ל-ai_usage/{uid} ב-Rea
 usage-report.html       # דוח שימוש בבדיקה החכמה: לפי יום, אפליקציה, משתמש ומודל
 homework_data.js        # נוצר אוטומטית מהמשו"ב – לא לערוך ידנית
 homework_manual.js      # משימות ידניות
-apps/<subject>/         # האפליקציות: bible, english, generators, geography, hebrew, math, reading, science
+apps/<subject>/         # האפליקציות: bible, english, generators, geography, gifted, hebrew, literature, math, reading, science
 assets/ data/ letters/  # תמונות, JSON, קבצי שמע
 old/                    # ארכיון – לא לגעת
 ```
