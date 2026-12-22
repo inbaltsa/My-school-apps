@@ -239,6 +239,23 @@
         }
         .match-status { text-align: center; margin: 10px 0 0; color: #636e72; font-size: 0.95em; min-height: 1.4em; }
 
+        /* מבחן הקלדה */
+        .type-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .type-input {
+            flex: 1 1 160px;
+            font-family: inherit;
+            font-size: 1.15em;
+            padding: 12px 14px;
+            border: 2px solid #d1c4e9;
+            border-radius: 14px;
+            outline: none;
+            direction: rtl;
+        }
+        .type-input:focus { border-color: #5e35b1; }
+        .type-input.ok { border-color: #43a047; background: #e8f5e9; }
+        .type-input.bad { border-color: #e53935; background: #ffebee; }
+        .type-hint { color: #6a1b9a; font-size: 0.95em; margin-top: 8px; min-height: 1.3em; }
+
         @media (max-width: 480px) {
             .app-header h1 { font-size: 1.3em; }
             .compare { grid-template-columns: 1fr; }
@@ -332,9 +349,6 @@ const CONCEPT_QS = [
     { q: 'מה זו מיתולוגיה?',
       o: ['אוסף האגדות והסיפורים של עם קדום על האלים והגיבורים שלו', 'מדע שחוקר כוכבים', 'ספר החוקים של יוון', 'שפה עתיקה'],
       e: 'מיתולוגיה היא אוסף האגדות וסיפורי הפלאות של עמים קדומים, בעיקר על אלים וגיבורים.' },
-    { q: 'מי היה האל החזק ביותר וראש האלים?',
-      o: ['זאוס', 'ארס', 'פוסידון', 'הרמס'],
-      e: 'זאוס – "אבי האלים והאנשים", החזק שבאלים וראש האלים.' },
     { q: 'איזה אל הוא "היחיד שאינו יפה תואר" מבין האלים?',
       o: ['הפאיסטוס', 'אפולו', 'הרמס', 'זאוס'],
       e: 'הפאיסטוס תואר כמכוער וצולע (פיסח).' },
@@ -350,6 +364,84 @@ const CONCEPT_QS = [
     { q: 'ארס הוא הבן של...',
       o: ['זאוס והרה', 'פוסידון ודמטר', 'האדס ואתנה', 'הרמס ואפרודיטה'],
       e: 'האל ארס הוא בנם של זאוס והרה.' },
+    { q: 'איזה דבר יש רק לאלים, ואין לבני האדם?',
+      o: ['חיי נצח', 'רגשות כמו אהבה וכעס', 'משפחה', 'צורך לאכול ולשתות'],
+      e: 'אהבה, כעס, משפחה, אוכל ושתייה – יש גם לאלים וגם לבני האדם. רק חיי הנצח (אלמוות) שייכים לאלים בלבד.' },
+    { q: 'איך נראו החיים של האלים על הר האולימפוס?',
+      o: ['דומים מאוד לחיי בני האדם', 'שקטים, בלי ריבים ובלי רגשות', 'הם רק ישנו כל הזמן', 'הם חיו לבד, כל אל בהר אחר'],
+      e: 'בחומר: "חייהם של האלים דומים מאוד לחיי בני האדם".' },
+    { q: 'מה מיוחד ביחס של היוונים לאלים שלהם?',
+      o: ['האלים היו "אנושיים", ולא היה פחד מאל נעלם וכל יכול', 'היוונים לא ידעו כלום על האלים', 'אסור היה לדבר על האלים', 'היוונים חשבו שהאלים לא קיימים'],
+      e: 'המיתולוגיה היוונית היא "עולם אנושי": בני האדם ידעו מה האלים עושים, אוכלים ושותים, ולא הייתה תחושה של פחד מאל נעלם וכל יכול.' },
+    { q: 'מה קורה לפי המיתולוגיה היוונית כשאל כועס?',
+      o: ['הכעס שלו מסוכן, ובני האדם צריכים להיזהר', 'שום דבר – לאלים אין רגשות', 'האל מת', 'האל הופך לבן אדם'],
+      e: 'לאלים יש רגשות כמו לבני אדם. כש"חמתם בוערת", בני האדם צריכים להיזהר.' },
+    { q: 'איך היה העולם בהתחלה, לפי המיתולוגיה היוונית?',
+      o: ['שחור, שקט וריק – בלי חיים', 'מלא אלים ובני אדם', 'מלא מים בלבד', 'מואר ויפה'],
+      e: 'בהתחלה העולם היה שחור, שקט וריק, ולא היו בו חיים בכלל.' },
+    { q: 'מה נולד ראשון מתוך החושך והריקנות?',
+      o: ['האהבה', 'זאוס', 'הים', 'המפלצות'],
+      e: 'מתוך החושך נולדה האהבה, ומהאהבה נולד האור והופיע היופי. רק אז נבראו השמיים והארץ.' },
+    { q: 'מי היו ההורים הראשונים בעולם?',
+      o: ['אמא ארץ (גאיה) ואבא שמיים (אורנוס)', 'זאוס והרה', 'דמטר ופרספונה', 'אפולו וארטמיס'],
+      e: 'גאיה (הארץ) ואורנוס (השמיים) היו ההורים הראשונים, והילדים שלהם היו טיטאנים ומפלצות.' },
+    { q: 'מי היו הילדים של גאיה ואורנוס?',
+      o: ['טיטאנים ומפלצות', 'בני האדם', 'האלים האולימפיים', 'חיות הבר'],
+      e: 'ילדיהם של אמא ארץ ואבא שמיים היו הטיטאנים והמפלצות. אחרי תקופת המפלצות התחילה תקופת האלים.' },
+    { q: 'מה בא אחרי תקופת המפלצות?',
+      o: ['תקופת האלים', 'תקופת בני האדם', 'בריאת העולם', 'תקופת החושך'],
+      e: 'בחומר: "אחרי תקופת המפלצות החלה תקופת האלים".' },
+    { q: 'מי הם הקיקלופים?',
+      o: ['מפלצות ענקיות עם עין אחת באמצע המצח', 'אלים אולימפיים', 'גיבורים יוונים', 'כוהנים במקדש'],
+      e: 'הקיקלופים הם סוג של מפלצות: יצורים ענקים בעלי עין אחת באמצע המצח.' },
+    { q: 'מאיפה אנחנו יודעים היום על המיתולוגיה היוונית?',
+      o: ['ממקורות כתובים וממצאים ארכיאולוגיים', 'רק מסרטים', 'מהאלים עצמם', 'אין לנו שום מידע'],
+      e: 'יש שני סוגי מקורות: כתובים (שירה, דרמה, היסטוריה) וממצאים שנמצאו בחפירות ארכיאולוגיות.' },
+    { q: 'מה מהבאים הוא מאפיין של המיתוס?',
+      o: ['התוכן שלו במקור הוא דתי', 'הוא נכתב בשנה שעברה', 'אין בו דמיון', 'הוא תמיד מצחיק'],
+      e: 'מאפייני המיתוס: שייך לתולדות התרבות, התוכן שלו במקור דתי, והוא הסביר לאנשים את העולם וכיוון את חייהם.' },
+    { q: 'כמה אלים מרכזיים היו במשפחה האולימפית?',
+      o: ['12', '3', '7', '100'],
+      e: 'שנים עשר האלים הראשיים היו בני המשפחה האולימפית, והם גרו על הר האולימפוס.' },
+    { q: 'איך חילקו זאוס ואחיו את העולם ביניהם?',
+      o: ['בהגרלה', 'במלחמה', 'לפי הגיל', 'בני האדם בחרו'],
+      e: 'זאוס, פוסידון והאדס חילקו את העולם בהגרלה. האדס קיבל את העולם שמתחת לאדמה.' },
+    { q: 'מי ההורים של אפולו?',
+      o: ['זאוס ולטו', 'זאוס והרה', 'פוסידון ודמטר', 'האדס ואפרודיטה'],
+      e: 'אפולו הוא בנם של זאוס ולטו, ואחיה של ארטמיס.' },
+    { q: 'מי היא פרספונה?',
+      o: ['הבת של דמטר', 'אשתו של פוסידון', 'אחותו של הרמס', 'מפלצת עם 50 ראשים'],
+      e: 'פרספונה היא הבת של דמטר. השליט של השאול לקח אותה לממלכה שלו לארבעה חודשים בכל שנה.' },
+    { q: 'מי הנער עם קשת חיצי האהבה שמלווה את אפרודיטה?',
+      o: ['קופידון', 'הרמס', 'אפולו', 'הפאיסטוס'],
+      e: 'קופידון, הנער בעל קשת חיצי האהבה, מלווה את אפרודיטה, אלת האהבה.' },
+    { q: 'למה זאוס נקרא "אבי האלים והאנשים"?',
+      o: ['כי הוא החזק שבאלים ואבא של רוב האלים', 'כי הוא ברא את העולם', 'כי הוא הכי מבוגר מכל האלים', 'כי הוא בן אדם'],
+      e: 'זאוס הוא החזק שבאלים, אביהם של רוב האלים ומנהיגם. הוא לא ברא את העולם, אלא כבש אותו מדור האלים שלפניו.' },
+    { q: 'האם זאוס ברא את העולם?',
+      o: ['לא, הוא כבש אותו מדור האלים שקדם לו', 'כן, הוא ברא הכול לבד', 'כן, יחד עם הרה', 'לא, הוא נולד אחרי בני האדם'],
+      e: 'למרות שזאוס הוא אל עתיק, הוא לא ברא את העולם – הוא כבש אותו מהאלים שלפניו ודיכא מרידות נגדו.' },
+    { q: 'למה האדס נקרא גם "פלוטון" – העשיר?',
+      o: ['כי כל מה שמתחת לאדמה, כמו אבנים יקרות, שייך לו', 'כי הוא מכר דברים בשוק', 'כי הוא גר בארמון זהב על האולימפוס', 'כי בני האדם נתנו לו כסף'],
+      e: 'כל עולם המתים ומה שבתוכו – והאבנים היקרות והמחצבים שמתחת לאדמה – רכושו של האדס, ולכן הוא נחשב לעשיר.' },
+    { q: 'איך הפאיסטוס נעשה צולע, לפי אחת הגרסאות?',
+      o: ['הוא נזרק מהר האולימפוס ושבר את רגליו', 'הוא נפל לים', 'מפלצת נשכה אותו', 'הוא נולד כך ולא קרה לו כלום'],
+      e: 'לפי גרסה אחת הרה זרקה אותו מהאולימפוס כי היה מכוער, ולפי גרסה אחרת זאוס זרק אותו. כך נשברו רגליו.' },
+    { q: 'איזה תפקיד נוסף יש להרמס, חוץ מלהיות שליח האלים?',
+      o: ['הוא מוביל את נשמות המתים אל השאול', 'הוא מוריד גשם', 'הוא מצמיח את התבואה', 'הוא שומר על היולדות'],
+      e: 'הרמס, אל המסחר ושליח האלים, מגן על ההולכים בדרכים ומוביל את נשמות המתים אל השאול.' },
+    { q: 'למה הינשוף קשור לאלה אתנה?',
+      o: ['הוא סמל העיר אתונה, שאתנה מגינה עליה', 'כי היא אלת הלילה', 'כי הוא הכי חזק מכל החיות', 'כי זאוס הפך אותה לינשוף'],
+      e: 'אתנה היא אלת המגן של אתונה, והינשוף הוא סמל העיר. חיה נוספת שקדושה לה היא הנחש.' },
+    { q: 'למה הפר הפראי קשור לפוסידון?',
+      o: ['הגעייה שלו מזכירה את רעש האדמה ואת שאגת הים', 'כי פוסידון גר בחווה', 'כי הוא אוכל דגים', 'כי הוא סמל האהבה'],
+      e: 'פוסידון הוא אל הים ורעידות האדמה. הגעייה של הפר מזכירה את רעש האדמה ושאגת הים, והסוס הוא סמל לכוח.' },
+    { q: 'מה פירוש השם של הסטייה, ולמה זה מתאים לה?',
+      o: ['"אח" – האש שבכל בית, והיא אלת הבית', '"ים" – כי היא אלת הים', '"גברת" – כי היא אלת הנשים', '"הזוהר" – כי היא אלת האור'],
+      e: 'הסטייה פירושו "אח" (כירה) – האש שהייתה בכל בית יווני. לכן היא סמל הבית ותפקידה להגן עליו.' },
+    { q: 'מה הניגוד המיוחד אצל ארטמיס?',
+      o: ['היא עוזרת ליולדות, אבל גם יכולה להמית בחצים שלה', 'היא גם אלת הים וגם אלת המדבר', 'היא גם אלה וגם בת אדם', 'היא גם יפה וגם מכוערת'],
+      e: 'ארטמיס עוזרת בשעת הלידה ושומרת על היולדות, אבל כשהיא כועסת היא יכולה לירות את חצי הכסף שלה ולגרום למוות.' },
     { q: 'מה ההבדל בין אתנה לארס, ששניהם קשורים למלחמה?',
       o: ['אתנה – הצד החכם והמאורגן, ארס – הצד האכזרי והפראי', 'אתנה – ים, ארס – יבשה', 'אין הבדל', 'אתנה – רק שלום, ארס – רק שלום'],
       e: 'אתנה קשורה לצד הטכני והארגוני של המלחמה, וארס לשיגעון הקרב, להרג ולמוות.' }
@@ -384,6 +476,7 @@ function show(html) { screen.innerHTML = html; window.scrollTo({ top: 0, behavio
 function renderMenu() {
     const bq = getBest('quiz');
     const bm = getBest('match');
+    const bt = getBest('typing');
     show(`
         <div class="topics-note">
             <h2>📌 מה צריך לדעת לבוחן (28.12)</h2>
@@ -405,8 +498,14 @@ function renderMenu() {
             <button class="menu-card" style="--c:#e53935" onclick="startQuiz()">
                 <span class="m-icon">📝</span>
                 <span class="m-title">מבחן תרגול</span>
-                <span class="m-meta">20 שאלות אמריקאיות עם הסבר אחרי כל תשובה</span>
+                <span class="m-meta">20 שאלות אמריקאיות: אלים מול בני אדם, קשרי משפחה ומושגים</span>
                 ${bq ? `<span class="m-best">שיא: ${bq.text}</span>` : ''}
+            </button>
+            <button class="menu-card" style="--c:#43a047" onclick="startTyping()">
+                <span class="m-icon">⌨️</span>
+                <span class="m-title">מי האל? מקלידים את השם</span>
+                <span class="m-meta">רואים את התחום וכותבים את שם האל או האלה</span>
+                ${bt ? `<span class="m-best">שיא: ${bt.text}</span>` : ''}
             </button>
         </div>
     `);
@@ -471,6 +570,7 @@ function renderSummary() {
             <div class="actions">
                 <button class="btn btn-orange" onclick="startMatch('role')">🧩 למשחק ההתאמה</button>
                 <button class="btn btn-primary" onclick="startQuiz()">📝 למבחן התרגול</button>
+                <button class="btn btn-green" onclick="startTyping()">⌨️ מקלידים את שם האל</button>
                 <button class="btn btn-light" onclick="renderMenu()">🏠 לתפריט</button>
             </div>
         </div>
@@ -565,6 +665,7 @@ function finishMatch() {
             <div class="actions">
                 <button class="btn btn-orange" onclick="startMatch('${M.mode}')">🔁 לשחק שוב</button>
                 ${M.mode === 'role' ? `<button class="btn btn-light" onclick="startMatch('roman')">🏛️ התאמה לשמות הרומיים</button>` : ''}
+                <button class="btn btn-green" onclick="startTyping()">⌨️ מקלידים את שם האל</button>
                 <button class="btn btn-primary" onclick="startQuiz()">📝 למבחן התרגול</button>
                 <button class="btn btn-light" onclick="renderMenu()">🏠 לתפריט</button>
             </div>
@@ -574,46 +675,14 @@ function finishMatch() {
 
 // ====== מבחן ======
 const GODDESSES = ['הרה', 'דמטר', 'אתנה', 'אפרודיטה', 'ארטמיס', 'הסטייה'];
-function godQuestions() {
-    const qs = [];
-    GODS.forEach(g => {
-        const others = GODS.filter(x => x !== g);
-        // מי האל של התחום?
-        qs.push({
-            q: `מי ${GODDESSES.includes(g.name) ? 'האלה' : 'האל'}: ${g.short}?`,
-            o: [g.name, ...pick(others, 3).map(x => x.name)],
-            e: `${g.icon} ${g.name}: ${g.short}. ${g.more}`
-        });
-        // מה התחום של האל?
-        qs.push({
-            q: `על מה ${GODDESSES.includes(g.name) ? 'אחראית האלה' : 'אחראי האל'} ${g.name}?`,
-            o: [g.short, ...pick(others, 3).map(x => x.short)],
-            e: `${g.icon} ${g.name}: ${g.short}.`
-        });
-    });
-    return qs;
-}
-function romanQuestions() {
-    const withRoman = GODS.filter(g => g.roman);
-    return withRoman.map(g => ({
-        q: `מה השם הרומי של ${g.name}?`,
-        o: [g.roman, ...pick(withRoman.filter(x => x !== g), 3).map(x => x.roman)],
-        e: `${g.name} ${GODDESSES.includes(g.name) ? 'נקראת' : 'נקרא'} אצל הרומאים ${g.roman}.`
-    }));
-}
-
 let Q = null;
 function startQuiz(list) {
     let questions;
     if (list) {
         questions = list;
     } else {
-        // 8 על מושגים + 10 על אלים ותחומים + 2 על שמות רומיים
-        questions = shuffle([
-            ...pick(CONCEPT_QS, 8),
-            ...pick(godQuestions(), 10),
-            ...pick(romanQuestions(), 2)
-        ]);
+        // 20 שאלות מתוך מאגר המושגים וקשרי המשפחה (את "מי האל" מתרגלים בהתאמה ובהקלדה)
+        questions = pick(CONCEPT_QS, 20);
     }
     Q = { list: questions, i: 0, score: 0, wrong: [], retry: !!list };
     renderQuestion();
@@ -687,6 +756,191 @@ function finishQuiz() {
                 ${Q.wrong.length ? `<button class="btn btn-orange" onclick="startQuiz(window._lastWrong)">🔁 לתרגל שוב את הטעויות</button>` : ''}
                 <button class="btn btn-primary" onclick="startQuiz()">📝 מבחן חדש</button>
                 <button class="btn btn-light" onclick="renderSummary()">📖 לסיכום</button>
+                <button class="btn btn-light" onclick="renderMenu()">🏠 לתפריט</button>
+            </div>
+        </div>
+    `);
+}
+
+// ====== מבחן הקלדה: רואים תחום ומקלידים את שם האל ======
+// כתיבים נוספים שמקבלים (בנוסף לסליחה על אות אחת בשמות ארוכים)
+const NAME_VARIANTS = {
+    'אפולו': ['אפולון'],
+    'האדס': ['הדס'],
+    'הסטייה': ['הסטיה', 'הסטיא'],
+    'הפאיסטוס': ['הפייסטוס', 'הפיסטוס', 'הפאסטוס', 'היפאיסטוס'],
+    'אפרודיטה': ['אפרודיטי', 'אפרודיתה'],
+    'פוסידון': ['פוסיידון', 'פוסאידון'],
+    'דמטר': ['דימטר', 'דמיטר', 'דמטרה'],
+    'ארטמיס': ['ארתמיס'],
+    'אתנה': ['אתינה', 'אטנה'],
+    'זאוס': ['זיאוס', 'זאוז']
+};
+
+function normName(s) {
+    return String(s)
+        .replace(/[\u0591-\u05C7]/g, '')          // ניקוד
+        .replace(/[\s'"`׳״\-–.!?,]/g, '')
+        .replace(/ך/g, 'כ').replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ף/g, 'פ').replace(/ץ/g, 'צ')
+        .replace(/יי/g, 'י').replace(/וו/g, 'ו');
+}
+function stripTitle(s) {
+    // "האל זאוס" / "האלה אתנה" → השם בלבד
+    return s.replace(/^(האלה|האל)\s+/, '').trim();
+}
+function editDistance(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++)
+        for (let j = 1; j <= b.length; j++)
+            d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+}
+// מחזיר 'exact' / 'close' / 'roman' / null
+function judgeName(god, typed) {
+    const t = normName(stripTitle(typed.trim()));
+    if (!t) return null;
+    const forms = [god.name, ...(NAME_VARIANTS[god.name] || [])].map(normName);
+    if (t === normName(god.name)) return 'exact';
+    if (forms.includes(t)) return 'close';
+    if (t.length >= 4 && forms.some(f => f.length >= 4 && editDistance(t, f) <= 1)) {
+        // לא לקבל שם של אל אחר בטעות
+        const other = GODS.find(g => g !== god && normName(g.name) === t);
+        if (!other) return 'close';
+    }
+    if (god.roman && t === normName(god.roman)) return 'roman';
+    return null;
+}
+
+let T = null;
+function startTyping(list) {
+    T = { list: list || shuffle(GODS), i: 0, score: 0, wrong: [], hint: false, retry: !!list, answered: false };
+    renderTyping();
+}
+
+function renderTyping() {
+    const g = T.list[T.i];
+    T.hint = false; T.answered = false;
+    const pct = Math.round(T.i / T.list.length * 100);
+    const word = GODDESSES.includes(g.name) ? 'האלה' : 'האל';
+    show(`
+        <div class="panel">
+            <div class="q-meta"><span>${T.retry ? '🔁 תרגול טעויות · ' : ''}⌨️ ${T.i + 1} מתוך ${T.list.length}</span><span>✅ ${T.score}</span></div>
+            <div class="progress-container"><div class="progress-bar" style="width:${pct}%"></div></div>
+            <div class="question-text">מי ${word}?<br><span style="color:#4527a0">${escapeHTML(g.short)}</span></div>
+            <div class="type-row">
+                <input class="type-input" id="tInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כתבי את השם כאן..." onkeydown="if(event.key==='Enter'){event.preventDefault();typingEnter();}">
+                <button class="btn btn-primary" id="tCheck" onclick="checkTyping()">בדיקה</button>
+            </div>
+            <div class="type-hint" id="tHint"></div>
+            <div class="explain" id="explain"></div>
+            <div class="actions" id="tActions">
+                <button class="btn btn-light" id="tHintBtn" onclick="typingHint()">💡 רמז</button>
+                <button class="btn btn-light" onclick="typingGiveUp()">🤷 לא יודעת</button>
+            </div>
+            <div class="actions" id="nextWrap" style="display:none">
+                <button class="btn btn-primary" onclick="nextTyping()">${T.i + 1 < T.list.length ? 'לשאלה הבאה ←' : 'לסיום ←'}</button>
+            </div>
+        </div>
+    `);
+    setTimeout(() => { const el = document.getElementById('tInput'); if (el) el.focus({ preventScroll: true }); }, 50);
+}
+
+function typingEnter() {
+    if (T.answered) nextTyping(); else checkTyping();
+}
+
+function typingHint() {
+    const g = T.list[T.i];
+    T.hint = true;
+    const letters = g.name.length;
+    document.getElementById('tHint').textContent = `💡 השם מתחיל באות "${g.name[0]}" ויש בו ${letters} אותיות.`;
+    document.getElementById('tHintBtn').disabled = true;
+}
+
+function checkTyping() {
+    if (T.answered) return;
+    const g = T.list[T.i];
+    const input = document.getElementById('tInput');
+    const typed = input.value;
+    if (!typed.trim()) { document.getElementById('tHint').textContent = 'צריך לכתוב שם 🙂'; return; }
+    const res = judgeName(g, typed);
+    const hintEl = document.getElementById('tHint');
+    if (res === 'roman') {
+        hintEl.textContent = `${typed.trim()} הוא השם הרומי. מה השם היווני?`;
+        input.select();
+        return;
+    }
+    if (res === 'exact' || res === 'close') {
+        T.score++;
+        input.classList.add('ok');
+        finishTypingItem(true, res === 'close' ? `כותבים: ${g.name}` : '');
+    } else {
+        // ניסיון שני לפני שמגלים
+        if (!T.secondTry) {
+            T.secondTry = true;
+            input.classList.add('bad');
+            hintEl.textContent = '❌ לא נכון. נסי עוד פעם' + (T.hint ? `. 💡 השם מתחיל באות "${g.name[0]}" ויש בו ${g.name.length} אותיות.` : ', או בקשי רמז.');
+            input.select();
+            return;
+        }
+        input.classList.remove('ok'); input.classList.add('bad');
+        T.wrong.push(g);
+        finishTypingItem(false);
+    }
+}
+
+function typingGiveUp() {
+    if (T.answered) return;
+    T.wrong.push(T.list[T.i]);
+    finishTypingItem(false);
+}
+
+function finishTypingItem(ok, note) {
+    const g = T.list[T.i];
+    T.answered = true;
+    T.secondTry = false;
+    document.getElementById('tInput').readOnly = true;
+    document.getElementById('tCheck').disabled = true;
+    document.getElementById('tActions').style.display = 'none';
+    document.getElementById('tHint').textContent = '';
+    const ex = document.getElementById('explain');
+    if (ok) {
+        ex.className = 'explain ok';
+        ex.innerHTML = `✅ <b>נכון! ${g.icon} ${escapeHTML(g.name)}</b>${note ? ' (' + escapeHTML(note) + ')' : ''}<br>${escapeHTML(g.more)}`;
+    } else {
+        ex.className = 'explain bad';
+        ex.innerHTML = `<b>התשובה: ${g.icon} ${escapeHTML(g.name)}</b>${g.roman ? ' (ברומית: ' + escapeHTML(g.roman) + ')' : ''}<br>${escapeHTML(g.more)}`;
+    }
+    document.getElementById('nextWrap').style.display = 'flex';
+    const btn = document.querySelector('#nextWrap button');
+    if (btn) btn.focus({ preventScroll: true });
+}
+
+function nextTyping() {
+    T.i++;
+    T.secondTry = false;
+    if (T.i < T.list.length) renderTyping();
+    else finishTyping();
+}
+
+function finishTyping() {
+    const total = T.list.length;
+    const pct = Math.round(T.score / total * 100);
+    if (!T.retry) setBest('typing', { pct, text: `${T.score}/${total}` });
+    const msg = pct === 100 ? 'מושלם! את מכירה את כל האלים 🌟' : pct >= 80 ? 'כל הכבוד! 👏' : 'יפה! כדאי לתרגל שוב את מי ששכחת 💪';
+    const mistakes = T.wrong.map(g => `<li>${g.icon} <b>${escapeHTML(g.name)}</b> – ${escapeHTML(g.short)}</li>`).join('');
+    window._lastWrongTyping = T.wrong;
+    show(`
+        <div class="panel">
+            <h2>⌨️ סיום ${T.retry ? 'תרגול הטעויות' : 'מבחן ההקלדה'}</h2>
+            <div class="result-big">${T.score}/${total}</div>
+            <div class="result-msg">${msg}</div>
+            ${T.wrong.length ? `<h3>כדאי לזכור:</h3><ul class="mistake-list">${mistakes}</ul>` : ''}
+            <div class="actions">
+                ${T.wrong.length ? `<button class="btn btn-orange" onclick="startTyping(window._lastWrongTyping)">🔁 לתרגל שוב את הטעויות</button>` : ''}
+                <button class="btn btn-green" onclick="startTyping()">⌨️ שוב מההתחלה</button>
+                <button class="btn btn-primary" onclick="startQuiz()">📝 למבחן התרגול</button>
                 <button class="btn btn-light" onclick="renderMenu()">🏠 לתפריט</button>
             </div>
         </div>
