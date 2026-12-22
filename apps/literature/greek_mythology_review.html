@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מיתולוגיה יוונית – חזרה לבוחן בספרות</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #fff8e1 0%, #f3e5f5 55%, #e3f2fd 100%);
+            min-height: 100vh;
+            padding: 12px;
+            color: #2d3436;
+        }
+
+        .app-container { max-width: 760px; margin: 0 auto; }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #6a1b9a;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .app-header {
+            text-align: center;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, #5e35b1, #c49000);
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(94,53,177,0.3);
+        }
+        .app-header h1 { font-size: 1.6em; font-weight: 800; }
+        .app-header p { font-size: 0.95em; opacity: 0.92; margin-top: 5px; }
+
+        .btn {
+            font-family: inherit;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: #5e35b1; color: white; box-shadow: 0 3px 10px rgba(94,53,177,0.3); }
+        .btn-green { background: #43a047; color: white; box-shadow: 0 3px 10px rgba(67,160,71,0.3); }
+        .btn-orange { background: #fb8c00; color: white; box-shadow: 0 3px 10px rgba(251,140,0,0.3); }
+        .btn-light { background: white; color: #2d3436; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 12px;
+        }
+        .menu-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            cursor: pointer;
+            border-right: 6px solid var(--c, #5e35b1);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: transform 0.15s, box-shadow 0.15s;
+            font-family: inherit;
+            text-align: right;
+            border-top: none; border-bottom: none; border-left: none;
+        }
+        .menu-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+        .menu-card .m-icon { font-size: 1.9em; }
+        .menu-card .m-title { font-weight: 700; font-size: 1.1em; }
+        .menu-card .m-meta { font-size: 0.88em; color: #636e72; }
+        .menu-card .m-best { font-size: 0.85em; font-weight: 600; color: #43a047; }
+
+        .topics-note {
+            background: white;
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-top: 5px solid #e53935;
+            line-height: 1.7;
+        }
+        .topics-note h2 { font-size: 1.1em; margin-bottom: 4px; }
+
+        .panel {
+            background: white;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+        }
+        .panel h2 { margin-bottom: 12px; font-size: 1.3em; color: #4527a0; }
+        .panel h3 { margin: 16px 0 8px; font-size: 1.1em; color: #6a1b9a; }
+        .panel p { line-height: 1.7; margin-bottom: 8px; }
+
+        .summary-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .summary-list li {
+            background: #f6f2ff;
+            border-radius: 12px;
+            padding: 10px 14px;
+            line-height: 1.6;
+            border-right: 4px solid #7e57c2;
+        }
+        .summary-list b { color: #4527a0; }
+
+        .compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .compare div {
+            border-radius: 12px;
+            padding: 10px 12px;
+            line-height: 1.6;
+        }
+        .compare .same { background: #e8f5e9; border-right: 4px solid #43a047; }
+        .compare .diff { background: #fff3e0; border-right: 4px solid #fb8c00; }
+        .compare h4 { margin-bottom: 4px; }
+
+        .gods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+        }
+        .god-card {
+            background: #fffdf5;
+            border: 2px solid #f0e2b6;
+            border-radius: 14px;
+            padding: 12px;
+            line-height: 1.55;
+        }
+        .god-card .g-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .god-card .g-icon { font-size: 1.7em; }
+        .god-card .g-name { font-weight: 800; font-size: 1.1em; }
+        .god-card .g-roman { font-size: 0.82em; color: #7b6f4a; }
+        .god-card .g-role { font-weight: 600; color: #4527a0; }
+        .god-card .g-more { font-size: 0.9em; color: #555; margin-top: 4px; }
+        .god-card .g-tag {
+            display: inline-block;
+            font-size: 0.75em;
+            border-radius: 8px;
+            padding: 1px 7px;
+            margin-top: 6px;
+            background: #ede7f6;
+            color: #4527a0;
+        }
+        .god-card .g-tag.cht { background: #efebe9; color: #5d4037; }
+
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+
+        /* מבחן */
+        .progress-container {
+            background: #e0e0e0;
+            border-radius: 20px;
+            height: 12px;
+            margin: 6px 0 14px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #7e57c2, #ffb300);
+            border-radius: 20px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+        .q-meta { display: flex; justify-content: space-between; font-size: 0.9em; color: #636e72; }
+        .question-text { font-size: 1.2em; font-weight: 700; margin: 6px 0 14px; line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            font-family: inherit;
+            font-size: 1.05em;
+            text-align: right;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            color: #2d3436;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #7e57c2; background: #f3eefc; }
+        .option-btn.correct { background: #e8f5e9; border-color: #43a047; font-weight: 700; }
+        .option-btn.wrong { background: #ffebee; border-color: #e53935; }
+        .option-btn:disabled { cursor: default; }
+        .explain {
+            margin-top: 14px;
+            border-radius: 12px;
+            padding: 12px 14px;
+            line-height: 1.6;
+            display: none;
+        }
+        .explain.ok { background: #e8f5e9; display: block; }
+        .explain.bad { background: #fff3e0; display: block; }
+
+        .result-big { font-size: 3em; font-weight: 800; text-align: center; color: #4527a0; }
+        .result-msg { text-align: center; font-size: 1.15em; margin: 6px 0 12px; }
+        .mistake-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .mistake-list li { background: #fff8e1; border-radius: 10px; padding: 8px 12px; line-height: 1.5; font-size: 0.95em; }
+
+        /* משחק התאמה */
+        .match-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+        .match-tabs .btn { padding: 8px 14px; font-size: 0.95em; }
+        .match-tabs .btn.active { background: #5e35b1; color: white; }
+        .match-board { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 10px; }
+        .match-col { display: flex; flex-direction: column; gap: 8px; }
+        .match-item {
+            font-family: inherit;
+            font-size: 0.98em;
+            text-align: center;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 10px 8px;
+            cursor: pointer;
+            min-height: 52px;
+            line-height: 1.35;
+            color: #2d3436;
+            transition: background 0.15s, border-color 0.15s, opacity 0.3s;
+        }
+        .match-item.god { font-weight: 700; }
+        .match-item.selected { border-color: #5e35b1; background: #ede7f6; }
+        .match-item.done { background: #e8f5e9; border-color: #43a047; cursor: default; opacity: 0.6; }
+        .match-item.shake { animation: shake 0.4s; border-color: #e53935; background: #ffebee; }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .match-status { text-align: center; margin: 10px 0 0; color: #636e72; font-size: 0.95em; min-height: 1.4em; }
+
+        @media (max-width: 480px) {
+            .app-header h1 { font-size: 1.3em; }
+            .compare { grid-template-columns: 1fr; }
+            .panel { padding: 15px; }
+            .question-text { font-size: 1.1em; }
+            .match-item { font-size: 0.9em; padding: 8px 6px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+
+    <div class="app-header">
+        <h1>🏛️ מיתולוגיה יוונית</h1>
+        <p>חזרה לבוחן בספרות: האלים ובני האדם, שמות האלים ותחום האחריות שלהם</p>
+    </div>
+
+    <div id="screen"></div>
+</div>
+
+<script>
+// ====== הנתונים (מתוך דפי החומר של הכיתה) ======
+const APP_ID = 'greek-mythology-review';
+
+// tag: 'אולימפי' / 'כתוני'
+const GODS = [
+    { name: 'זאוס', roman: 'יופיטר', icon: '⚡', short: 'ראש האלים, אל השמיים, הברקים והרעמים',
+      more: '"אבי האדם והאלים". מוריד גשם ולכן גם אל הפריון. אחראי על הצדק, המשפט וסדרי העיר (הפוליס). הוא לא ברא את העולם – הוא כבש אותו מדור האלים שקדם לו, והוא קובע בסוף בענייני אלים ובני אדם.', tag: 'אולימפי' },
+    { name: 'הרה', roman: 'יונו', icon: '👑', short: 'אלת הנשים הנשואות',
+      more: 'שמה פירושו "גברת". שולטת בחיי הנשים לאורך כל החיים: נערות, נשים נשואות ואלמנות. נשים פנו אליה בשעת מצוקה. אשתו של זאוס.', tag: 'אולימפי' },
+    { name: 'פוסידון', roman: 'נפטון', icon: '🔱', short: 'אל הים, רעידות האדמה וכל המים',
+      more: 'פירוש שמו "אדון האדמה". אחיהם של זאוס והאדס. קשור גם לרעידות אדמה ולהיווצרות הרים. החיות שלו: הפר הפראי (רעש האדמה ושאגת הים) והסוס (סמל לכוח).', tag: 'אולימפי' },
+    { name: 'האדס', roman: 'פלוטו', icon: '💀', short: 'אל השאול – עולם המתים',
+      more: 'אחיהם של זאוס ופוסידון. קיבל בהגרלה את העולם שמתחת לאדמה: המתים, החיות שבמחילות והאבנים היקרות. נקרא גם פלוטון ("העשיר"), כי כל מה שמתחת לאדמה שלו. כמעט לא עולה אל פני האדמה.', tag: 'כתוני' },
+    { name: 'דמטר', roman: '', icon: '🌾', short: 'אלת התבואה והצמיחה – "אמא אדמה"',
+      more: 'הכוח שמחייה ומצמיח את התבואה בכל שנה מחדש. בתה פרספונה נלקחת לשאול ל־4 חודשים בשנה – אז התבואה "נעלמת", וכשהיא חוזרת הכול פורח מחדש. היא אלה כתונית, אבל נחשבת גם לאולימפית.', tag: 'כתוני' },
+    { name: 'אתנה', roman: 'מינרווה', icon: '🦉', short: 'אלת החוכמה והידע, ואלת המלחמה החכמה',
+      more: 'אלת המגן של העיר אתונה. לימדה נשים תפירה ועבודת קדרות. במלחמה היא קשורה לצד הטכני והמאורגן. החיות שלה: הינשוף (סמל העיר אתונה) והנחש.', tag: 'אולימפי' },
+    { name: 'אפרודיטה', roman: 'ונוס', icon: '💖', short: 'אלת היופי והאהבה',
+      more: 'קשורה לאי קפריסין ולכן מכונה גם "קיפריס". קופידון, הנער עם קשת חיצי האהבה, מלווה אותה.', tag: 'אולימפי' },
+    { name: 'ארטמיס', roman: 'דיאנה', icon: '🏹', short: 'אלת הציד וחיות הבר',
+      more: 'שומרת על חיות הבר, עוזרת בלידה ושומרת על היולדות. יש לה ניגודים: היא גם יכולה להמית בחצי הכסף שלה. אחותו של אפולו.', tag: 'אולימפי' },
+    { name: 'אפולו', roman: '', icon: '🎵', short: 'אל האור, המוזיקה, ההיגיון והאמת',
+      more: 'בנם של זאוס ולטו ואחיה של ארטמיס. שמו פירושו "הזוהר". מנגן על נבל זהב, אל החץ והקשת, מרפא ומטהר מחטאים. שומר על החוק והסדר.', tag: 'אולימפי' },
+    { name: 'ארס', roman: 'מארס', icon: '⚔️', short: 'אל המלחמה (הצד האכזרי שלה)',
+      more: 'בנם של זאוס והרה. ממונה על הצד הרע והפראי של המלחמה: שיגעון הקרב, ההרג והמוות. קשור גם למוות לא טבעי: מגפות, מחלות ורצח.', tag: 'אולימפי' },
+    { name: 'הפאיסטוס', roman: 'וולקן', icon: '🔥', short: 'אל האש, נפח וחרש ברזל',
+      more: 'האל היחיד שאינו יפה – מכוער וצולע. נזרק מהר האולימפוס ושבר את רגליו. בנה לאלים ולבני האדם כלים, בתים ונשק.', tag: 'אולימפי' },
+    { name: 'הרמס', roman: 'מרקיוריס', icon: '👟', short: 'שליח האלים ואל המסחר',
+      more: 'מגן על ההולכים בדרכים. מוביל את נשמות המתים אל השאול. תמיד מעורב בענייני בני האדם.', tag: 'אולימפי' },
+    { name: 'הסטייה', roman: 'וסטה', icon: '🏠', short: 'אלת הבית והמשפחה',
+      more: 'שמה פירושו "אח" (כירה) – האש שהייתה בכל בית. האח הייתה מרכז חיי הדת במשפחה, ולכן הסטייה היא סמל הבית ותפקידה להגן עליו.', tag: 'אולימפי' }
+];
+
+// שאלות על מושגים (התשובה הנכונה תמיד ב-o[0])
+const CONCEPT_QS = [
+    { q: 'במה האלים היווניים היו שונים מבני האדם?',
+      o: ['הם היו בני־אלמוות – לא מתו', 'הם לא אכלו ולא שתו', 'לא היו להם רגשות', 'הם היו בלתי נראים'],
+      e: 'לפי החומר: "הם נבדלו מבני האדם רק בכך שהיו בני־אלמוות".' },
+    { q: 'איך נראו והתנהגו האלים היווניים?',
+      o: ['כמו בני אדם – אכלו, שתו, אהבו ושנאו', 'כמו חיות', 'כמו אור בלי גוף', 'כמו מפלצות ענקיות'],
+      e: 'האלים היווניים נראו והתנהגו כמו בני אדם, ולכן היה אפשר "להבין אותם".' },
+    { q: 'מה מהמשפטים הבאים נכון לגבי האלים היווניים?',
+      o: ['גם הם כעסו, קינאו ואהבו, בדיוק כמו בני אדם', 'הם תמיד היו מושלמים ולא טעו', 'היה רק אל אחד', 'הם לא התעניינו בבני האדם בכלל'],
+      e: 'לאלים היו תכונות אנושיות: אהבה, שנאה, כעס וקנאה. ההבדל הוא שהם חיים לנצח.' },
+    { q: 'למה בני האדם פחדו מהאלים?',
+      o: ['כי כשהאלים כעסו, הכעס שלהם היה מסוכן', 'כי האלים היו בלתי נראים', 'כי האלים לא דיברו', 'כי האלים גרו בבתים של בני האדם'],
+      e: 'כתוב בחומר: "כמובן, שיש לפחד מן האלים, כי כשחמתם בוערת יש להיזהר".' },
+    { q: 'למה היוונים הקריבו קורבנות לאלים?',
+      o: ['כדי לקבל מהאל משהו בתמורה', 'כי האלים היו רעבים', 'כדי שהאלים ימותו', 'כי כך הם הענישו את האלים'],
+      e: 'היוונים התייחסו לאלים כמו לאצילים שאפשר "לסחור" איתם: נותנים קורבן ומצפים לתמורה.' },
+    { q: 'למה היוונים הקדומים המציאו אלים?',
+      o: ['כדי להסביר דברים בטבע שלא הבינו', 'כדי לשחק משחקים', 'כי אלים כתבו להם ספרים', 'כדי להחליף את המלך'],
+      e: 'בעזרת הדמיון הם המציאו אלים שאחראים לכל מה שקורה בטבע, למשל גשם, ים ורעידות אדמה.' },
+    { q: 'מה פירוש המילה "פוליתאיסטים"?',
+      o: ['אנשים שמאמינים באלים רבים', 'אנשים שמאמינים באל אחד', 'אנשים שלא מאמינים באלים', 'כוהנים במקדש'],
+      e: 'היוונים, כמו רוב העולם העתיק, האמינו באלים רבים.' },
+    { q: 'כל אל יווני היה אחראי על...',
+      o: ['תחום משלו (ים, אהבה, מלחמה, בית...)', 'כל העולם ביחד', 'עיר אחת בלבד', 'שום דבר'],
+      e: 'חברת האלים הייתה מסודרת כמו מדינה: לכל אל יש תחום שהוא אחראי עליו.' },
+    { q: 'איפה גרו האלים האולימפיים?',
+      o: ['על הר האולימפוס', 'מתחת לאדמה', 'בתוך הים', 'בעיר אתונה'],
+      e: 'האלים האולימפיים גרו על הר האולימפוס, שראשו נוגע בעננים.' },
+    { q: 'האלים הכתוניים קשורים ל...',
+      o: ['אדמה ולעולם המתים שמתחתיה', 'שמיים ולעננים', 'ים', 'אש'],
+      e: '"כתון" ביוונית פירושו אדמה. האלים הכתוניים קשורים לאדמה, לצמיחה ולמוות.' },
+    { q: 'מה ההבדל בין המפלצות לבני האדם?',
+      o: ['המפלצות דמו לבני אדם, אבל לא היו אנושיות והיה להן כוח עצום', 'המפלצות היו קטנות וחלשות', 'אין שום הבדל', 'המפלצות היו האלים האולימפיים'],
+      e: 'בחומר: "המפלצות דמו לבני האדם, אך בכל זאת לא היו אנושיות. לכולן היה כוח עצום".' },
+    { q: 'מה זו מיתולוגיה?',
+      o: ['אוסף האגדות והסיפורים של עם קדום על האלים והגיבורים שלו', 'מדע שחוקר כוכבים', 'ספר החוקים של יוון', 'שפה עתיקה'],
+      e: 'מיתולוגיה היא אוסף האגדות וסיפורי הפלאות של עמים קדומים, בעיקר על אלים וגיבורים.' },
+    { q: 'מי היה האל החזק ביותר וראש האלים?',
+      o: ['זאוס', 'ארס', 'פוסידון', 'הרמס'],
+      e: 'זאוס – "אבי האלים והאנשים", החזק שבאלים וראש האלים.' },
+    { q: 'איזה אל הוא "היחיד שאינו יפה תואר" מבין האלים?',
+      o: ['הפאיסטוס', 'אפולו', 'הרמס', 'זאוס'],
+      e: 'הפאיסטוס תואר כמכוער וצולע (פיסח).' },
+    { q: 'מה קורה לתבואה כשפרספונה, הבת של דמטר, נמצאת בשאול?',
+      o: ['התבואה "נעלמת" באדמה', 'התבואה גדלה במיוחד', 'יורד שלג תמיד', 'הים גואה'],
+      e: 'פרספונה מסמלת את התבואה: כשהיא בשאול התבואה נעלמת, וכשהיא חוזרת הכול צומח.' },
+    { q: 'זאוס, פוסידון והאדס הם...',
+      o: ['אחים', 'אב ושני בנים', 'שלושה בני אדם', 'מפלצות'],
+      e: 'שלושתם אחים, והם חילקו ביניהם את העולם בהגרלה: שמיים, ים ושאול.' },
+    { q: 'ארטמיס ואפולו הם...',
+      o: ['אח ואחות', 'בעל ואישה', 'אמא ובן', 'אויבים'],
+      e: 'אפולו הוא בנם של זאוס ולטו, ואחיה של ארטמיס.' },
+    { q: 'ארס הוא הבן של...',
+      o: ['זאוס והרה', 'פוסידון ודמטר', 'האדס ואתנה', 'הרמס ואפרודיטה'],
+      e: 'האל ארס הוא בנם של זאוס והרה.' },
+    { q: 'מה ההבדל בין אתנה לארס, ששניהם קשורים למלחמה?',
+      o: ['אתנה – הצד החכם והמאורגן, ארס – הצד האכזרי והפראי', 'אתנה – ים, ארס – יבשה', 'אין הבדל', 'אתנה – רק שלום, ארס – רק שלום'],
+      e: 'אתנה קשורה לצד הטכני והארגוני של המלחמה, וארס לשיגעון הקרב, להרג ולמוות.' }
+];
+
+// ====== כלים ======
+function shuffle(a) {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+}
+function pick(arr, n) { return shuffle(arr).slice(0, n); }
+function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function getBest(key) {
+    try { return JSON.parse(localStorage.getItem('gm_best_' + key) || 'null'); } catch (e) { return null; }
+}
+function setBest(key, val) {
+    try {
+        const prev = getBest(key);
+        if (!prev || val.pct > prev.pct) localStorage.setItem('gm_best_' + key, JSON.stringify(val));
+    } catch (e) {}
+}
+const screen = document.getElementById('screen');
+function show(html) { screen.innerHTML = html; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// ====== תפריט ======
+function renderMenu() {
+    const bq = getBest('quiz');
+    const bm = getBest('match');
+    show(`
+        <div class="topics-note">
+            <h2>📌 מה צריך לדעת לבוחן (28.12)</h2>
+            • ההבדל בין האלים לבני האדם<br>
+            • האלים – השמות שלהם ותחום האחריות שלהם
+        </div>
+        <div class="menu-grid">
+            <button class="menu-card" style="--c:#7e57c2" onclick="renderSummary()">
+                <span class="m-icon">📖</span>
+                <span class="m-title">סיכום</span>
+                <span class="m-meta">אלים מול בני אדם, ו־13 האלים עם התחום של כל אחד</span>
+            </button>
+            <button class="menu-card" style="--c:#ffb300" onclick="startMatch('role')">
+                <span class="m-icon">🧩</span>
+                <span class="m-title">משחק התאמה</span>
+                <span class="m-meta">מחברים כל אל לתחום שלו</span>
+                ${bm ? `<span class="m-best">שיא: ${bm.text}</span>` : ''}
+            </button>
+            <button class="menu-card" style="--c:#e53935" onclick="startQuiz()">
+                <span class="m-icon">📝</span>
+                <span class="m-title">מבחן תרגול</span>
+                <span class="m-meta">20 שאלות אמריקאיות עם הסבר אחרי כל תשובה</span>
+                ${bq ? `<span class="m-best">שיא: ${bq.text}</span>` : ''}
+            </button>
+        </div>
+    `);
+}
+
+// ====== סיכום ======
+function renderSummary() {
+    const cards = GODS.map(g => `
+        <div class="god-card">
+            <div class="g-head">
+                <span class="g-icon">${g.icon}</span>
+                <div>
+                    <div class="g-name">${g.name}</div>
+                    ${g.roman ? `<div class="g-roman">בשם הרומי: ${g.roman}</div>` : ''}
+                </div>
+            </div>
+            <div class="g-role">${g.short}</div>
+            <div class="g-more">${g.more}</div>
+            <span class="g-tag ${g.tag === 'כתוני' ? 'cht' : ''}">${g.tag === 'כתוני' ? 'אל כתוני (אדמה)' : 'אל אולימפי'}</span>
+        </div>`).join('');
+
+    show(`
+        <div class="panel">
+            <h2>📖 סיכום: מיתולוגיה יוונית</h2>
+
+            <h3>מה זה מיתוס ומיתולוגיה?</h3>
+            <ul class="summary-list">
+                <li><b>מיתוס</b> – אגדה קדומה, מלאה דמיון ומעשי פלא, שקשורה לדת של העולם הקדום.</li>
+                <li><b>מיתולוגיה</b> – אוסף האגדות של עם קדום, בעיקר על האלים והגיבורים שלו.</li>
+                <li>בעזרת <b>הדמיון</b> היוונים המציאו אלים כדי להסביר את מה שקורה בטבע: איך נברא העולם, למה הר געש מתפרץ ועוד.</li>
+                <li>היוונים היו <b>פוליתאיסטים</b> – האמינו באלים רבים.</li>
+            </ul>
+
+            <h3>⭐ ההבדל בין האלים לבני האדם</h3>
+            <div class="compare">
+                <div class="same">
+                    <h4>✅ במה הם דומים</h4>
+                    האלים <b>נראו והתנהגו כמו בני אדם</b>: אכלו, שתו, אהבו, שנאו, כעסו וקינאו. לכן היה אפשר להבין אותם.
+                    חייהם דומים מאוד לחיי בני האדם, והם תמיד מעורבים בענייני בני האדם.
+                </div>
+                <div class="diff">
+                    <h4>❗ במה הם שונים</h4>
+                    <b>האלים הם בני־אלמוות</b> – הם לא מתים. "הם נבדלו מבני האדם <b>רק</b> בכך שהיו בני־אלמוות".
+                    בנוסף, לכל אל יש כוח ותחום שהוא אחראי עליו בטבע או בחיים.
+                </div>
+            </div>
+            <ul class="summary-list" style="margin-top:10px">
+                <li>בני האדם <b>פחדו</b> מהאלים, כי כשהאלים כועסים צריך להיזהר.</li>
+                <li>היוונים התייחסו לאלים כמו לאצילים שאפשר "לסחור" איתם: הקריבו <b>קורבנות</b> וציפו לקבל משהו בתמורה.</li>
+                <li><b>המפלצות</b> (כמו הקיקלופים – ענקים עם עין אחת) דמו לבני האדם, אבל לא היו אנושיות והיה להן כוח עצום.</li>
+            </ul>
+
+            <h3>שתי קבוצות של אלים</h3>
+            <ul class="summary-list">
+                <li><b>אלים כתוניים</b> – "כתון" ביוונית = אדמה. קשורים לאדמה ולעולם המתים: דמטר והאדס.</li>
+                <li><b>אלים אולימפיים</b> – גרים על <b>הר האולימפוס</b>. חברת האלים מסודרת כמו מדינה: <b>לכל אל יש תחום שהוא אחראי עליו</b>, וזאוס עומד בראש.</li>
+            </ul>
+
+            <h3>🏛️ האלים ותחום האחריות שלהם</h3>
+            <div class="gods-grid">${cards}</div>
+
+            <div class="actions">
+                <button class="btn btn-orange" onclick="startMatch('role')">🧩 למשחק ההתאמה</button>
+                <button class="btn btn-primary" onclick="startQuiz()">📝 למבחן התרגול</button>
+                <button class="btn btn-light" onclick="renderMenu()">🏠 לתפריט</button>
+            </div>
+        </div>
+    `);
+}
+
+// ====== משחק התאמה ======
+const MATCH_MODES = {
+    role: { label: 'אל ← תחום', right: g => g.short, gods: () => GODS },
+    roman: { label: 'אל ← שם רומי', right: g => g.roman, gods: () => GODS.filter(g => g.roman) }
+};
+let M = null;
+
+function startMatch(mode) {
+    const gods = shuffle(MATCH_MODES[mode].gods());
+    // סבבים של 4–5 אלים
+    const rounds = [];
+    const size = Math.ceil(gods.length / Math.ceil(gods.length / 5));
+    for (let i = 0; i < gods.length; i += size) rounds.push(gods.slice(i, i + size));
+    M = { mode, rounds, round: 0, mistakes: 0, selGod: null, selRight: null, done: 0 };
+    renderMatchRound();
+}
+
+function renderMatchRound() {
+    const mode = MATCH_MODES[M.mode];
+    const gods = M.rounds[M.round];
+    M.done = 0; M.selGod = null; M.selRight = null;
+    const left = shuffle(gods).map(g => `<button class="match-item god" data-name="${g.name}" onclick="matchClick(this,'god')">${g.icon} ${g.name}</button>`).join('');
+    const right = shuffle(gods).map(g => `<button class="match-item" data-name="${g.name}" onclick="matchClick(this,'right')">${mode.right(g)}</button>`).join('');
+    const tabs = Object.entries(MATCH_MODES).map(([k, v]) =>
+        `<button class="btn btn-light ${k === M.mode ? 'active' : ''}" onclick="startMatch('${k}')">${v.label}</button>`).join('');
+    show(`
+        <div class="panel">
+            <h2>🧩 משחק התאמה</h2>
+            <div class="match-tabs">${tabs}</div>
+            <div class="q-meta"><span>סבב ${M.round + 1} מתוך ${M.rounds.length}</span><span>טעויות: <b id="mErr">${M.mistakes}</b></span></div>
+            <p style="text-align:center; margin:8px 0 12px; color:#555">לוחצים על אל, ואחר כך על ${M.mode === 'role' ? 'התחום שלו' : 'השם הרומי שלו'}.</p>
+            <div class="match-board">
+                <div class="match-col">${left}</div>
+                <div class="match-col">${right}</div>
+            </div>
+            <div class="match-status" id="mStatus"></div>
+            <div class="actions"><button class="btn btn-light" onclick="renderMenu()">🏠 לתפריט</button></div>
+        </div>
+    `);
+}
+
+function matchClick(el, side) {
+    if (el.classList.contains('done')) return;
+    const key = side === 'god' ? 'selGod' : 'selRight';
+    if (M[key]) M[key].classList.remove('selected');
+    M[key] = el;
+    el.classList.add('selected');
+    if (!M.selGod || !M.selRight) return;
+
+    const a = M.selGod, b = M.selRight;
+    M.selGod = null; M.selRight = null;
+    a.classList.remove('selected'); b.classList.remove('selected');
+    const status = document.getElementById('mStatus');
+
+    if (a.dataset.name === b.dataset.name) {
+        a.classList.add('done'); b.classList.add('done');
+        a.disabled = true; b.disabled = true;
+        M.done++;
+        status.textContent = '✅ נכון!';
+        if (M.done === M.rounds[M.round].length) {
+            setTimeout(() => {
+                M.round++;
+                if (M.round < M.rounds.length) renderMatchRound();
+                else finishMatch();
+            }, 700);
+        }
+    } else {
+        M.mistakes++;
+        document.getElementById('mErr').textContent = M.mistakes;
+        const g = GODS.find(x => x.name === a.dataset.name);
+        status.textContent = '❌ לא מתאים. נסי שוב!';
+        [a, b].forEach(x => { x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake'); });
+        setTimeout(() => [a, b].forEach(x => x.classList.remove('shake')), 450);
+    }
+}
+
+function finishMatch() {
+    const total = M.rounds.reduce((s, r) => s + r.length, 0);
+    const msg = M.mistakes === 0 ? 'מושלם! בלי אף טעות 🌟' : M.mistakes <= 3 ? 'כל הכבוד! כמעט בלי טעויות 👏' : 'יפה! עוד סיבוב אחד ותזכרי הכול 💪';
+    if (M.mode === 'role') setBest('match', { pct: 1 - M.mistakes / (total * 2), text: M.mistakes === 0 ? 'בלי טעויות' : M.mistakes + ' טעויות' });
+    show(`
+        <div class="panel">
+            <h2>🧩 סיימת את משחק ההתאמה!</h2>
+            <div class="result-big">${M.mistakes}</div>
+            <div class="result-msg">טעויות · ${msg}</div>
+            <div class="actions">
+                <button class="btn btn-orange" onclick="startMatch('${M.mode}')">🔁 לשחק שוב</button>
+                ${M.mode === 'role' ? `<button class="btn btn-light" onclick="startMatch('roman')">🏛️ התאמה לשמות הרומיים</button>` : ''}
+                <button class="btn btn-primary" onclick="startQuiz()">📝 למבחן התרגול</button>
+                <button class="btn btn-light" onclick="renderMenu()">🏠 לתפריט</button>
+            </div>
+        </div>
+    `);
+}
+
+// ====== מבחן ======
+const GODDESSES = ['הרה', 'דמטר', 'אתנה', 'אפרודיטה', 'ארטמיס', 'הסטייה'];
+function godQuestions() {
+    const qs = [];
+    GODS.forEach(g => {
+        const others = GODS.filter(x => x !== g);
+        // מי האל של התחום?
+        qs.push({
+            q: `מי ${GODDESSES.includes(g.name) ? 'האלה' : 'האל'}: ${g.short}?`,
+            o: [g.name, ...pick(others, 3).map(x => x.name)],
+            e: `${g.icon} ${g.name}: ${g.short}. ${g.more}`
+        });
+        // מה התחום של האל?
+        qs.push({
+            q: `על מה ${GODDESSES.includes(g.name) ? 'אחראית האלה' : 'אחראי האל'} ${g.name}?`,
+            o: [g.short, ...pick(others, 3).map(x => x.short)],
+            e: `${g.icon} ${g.name}: ${g.short}.`
+        });
+    });
+    return qs;
+}
+function romanQuestions() {
+    const withRoman = GODS.filter(g => g.roman);
+    return withRoman.map(g => ({
+        q: `מה השם הרומי של ${g.name}?`,
+        o: [g.roman, ...pick(withRoman.filter(x => x !== g), 3).map(x => x.roman)],
+        e: `${g.name} ${GODDESSES.includes(g.name) ? 'נקראת' : 'נקרא'} אצל הרומאים ${g.roman}.`
+    }));
+}
+
+let Q = null;
+function startQuiz(list) {
+    let questions;
+    if (list) {
+        questions = list;
+    } else {
+        // 8 על מושגים + 10 על אלים ותחומים + 2 על שמות רומיים
+        questions = shuffle([
+            ...pick(CONCEPT_QS, 8),
+            ...pick(godQuestions(), 10),
+            ...pick(romanQuestions(), 2)
+        ]);
+    }
+    Q = { list: questions, i: 0, score: 0, wrong: [], retry: !!list };
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const item = Q.list[Q.i];
+    const opts = shuffle(item.o.map((t, idx) => ({ t, ok: idx === 0 })));
+    Q.opts = opts;
+    const pct = Math.round(Q.i / Q.list.length * 100);
+    show(`
+        <div class="panel">
+            <div class="q-meta"><span>${Q.retry ? '🔁 תרגול טעויות · ' : ''}שאלה ${Q.i + 1} מתוך ${Q.list.length}</span><span>✅ ${Q.score}</span></div>
+            <div class="progress-container"><div class="progress-bar" style="width:${pct}%"></div></div>
+            <div class="question-text">${escapeHTML(item.q)}</div>
+            <div class="options">
+                ${opts.map((o, k) => `<button class="option-btn" onclick="answer(${k})">${escapeHTML(o.t)}</button>`).join('')}
+            </div>
+            <div class="explain" id="explain"></div>
+            <div class="actions" id="nextWrap" style="display:none">
+                <button class="btn btn-primary" onclick="nextQuestion()">${Q.i + 1 < Q.list.length ? 'לשאלה הבאה ←' : 'לסיום ←'}</button>
+            </div>
+        </div>
+    `);
+}
+
+function answer(k) {
+    const item = Q.list[Q.i];
+    const btns = document.querySelectorAll('.option-btn');
+    btns.forEach((b, idx) => {
+        b.disabled = true;
+        if (Q.opts[idx].ok) b.classList.add('correct');
+    });
+    const ex = document.getElementById('explain');
+    if (Q.opts[k].ok) {
+        Q.score++;
+        ex.className = 'explain ok';
+        ex.innerHTML = '✅ <b>נכון!</b> ' + escapeHTML(item.e);
+    } else {
+        btns[k].classList.add('wrong');
+        Q.wrong.push(item);
+        ex.className = 'explain bad';
+        ex.innerHTML = '❌ <b>התשובה הנכונה: ' + escapeHTML(item.o[0]) + '</b><br>' + escapeHTML(item.e);
+    }
+    document.getElementById('nextWrap').style.display = 'flex';
+}
+
+function nextQuestion() {
+    Q.i++;
+    if (Q.i < Q.list.length) renderQuestion();
+    else finishQuiz();
+}
+
+function finishQuiz() {
+    const total = Q.list.length;
+    const pct = Math.round(Q.score / total * 100);
+    if (!Q.retry) {
+        setBest('quiz', { pct, text: `${Q.score}/${total}` });
+        if (typeof saveAppScore === 'function') saveAppScore(APP_ID, Q.score, total);
+    }
+    const msg = pct === 100 ? 'מושלם! את מוכנה לבוחן 🌟' : pct >= 80 ? 'כל הכבוד! 👏' : pct >= 60 ? 'יפה! כדאי לתרגל את הטעויות 💪' : 'כדאי לקרוא שוב את הסיכום ולנסות שוב 📖';
+    const mistakes = Q.wrong.map(w => `<li><b>${escapeHTML(w.q)}</b><br>✔️ ${escapeHTML(w.o[0])}</li>`).join('');
+    window._lastWrong = Q.wrong;
+    show(`
+        <div class="panel">
+            <h2>📝 סיום ${Q.retry ? 'תרגול הטעויות' : 'המבחן'}</h2>
+            <div class="result-big">${Q.score}/${total}</div>
+            <div class="result-msg">${msg}</div>
+            ${Q.wrong.length ? `<h3>מה כדאי לזכור:</h3><ul class="mistake-list">${mistakes}</ul>` : ''}
+            <div class="actions">
+                ${Q.wrong.length ? `<button class="btn btn-orange" onclick="startQuiz(window._lastWrong)">🔁 לתרגל שוב את הטעויות</button>` : ''}
+                <button class="btn btn-primary" onclick="startQuiz()">📝 מבחן חדש</button>
+                <button class="btn btn-light" onclick="renderSummary()">📖 לסיכום</button>
+                <button class="btn btn-light" onclick="renderMenu()">🏠 לתפריט</button>
+            </div>
+        </div>
+    `);
+}
+
+renderMenu();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
