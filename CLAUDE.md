@@ -312,7 +312,8 @@ curl -sS -X POST "https://firebasevertexai.googleapis.com/v1beta/projects/homewo
 - **המאגר והאתר ציבוריים.** שום מידע משפחתי (שמות, חוגים, טיפולים, הסעות) לא נכתב בקוד. הכול נשמר ב-Realtime Database תחת `family/`.
 - גישה רק למי שיש לו `parents/{uid}: true` במסד (נוסף ידנית בקונסולה). משתמש אחר רואה "אין הרשאה" ואת ה-uid שלו.
 - הכללים: `"parents": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": false } }`, ו-`family` עם `.read` ו-`.write` רק להורים. כדי לראות "עשיתי" של הבנות, ל-`users` ול-`done` יש `.read` להורים.
-- מבנה: `family/kids/{1|4|6}` שמות, `family/schedule/{id}` (day 0-6, start, end, kid, kind, place, dropoff, pickup, notes), `family/tasks/{id}` (title, kid, day, who, once=weekKey או null), `family/checks/{weekKey}/{taskId}` (by, at), `family/members/{uid}`. `weekKey` = תאריך יום ראשון של השבוע.
+- מבנה: `family/kids/{1|4|6}` שמות, `family/schedule/{id}` (day 0-6, start, end, kid, kind, place, driver = מסיע קבוע, from/until = YYYY-MM-DD, once = weekKey לאירוע חד-פעמי, notes), `family/overrides/{weekKey}/{eventId}` (driver, cancelled, note, by) = שינוי לשבוע אחד, `family/tasks/{id}` (title, kid, day, who, repeat = weekly/monthly/once, once=weekKey), `family/checks/{weekKey}/{taskId}` ו-`family/checks_month/{YYYY-MM}/{taskId}` (by, at), `family/members/{uid}`. `weekKey` = תאריך יום ראשון של השבוע.
+- ייבוא לוח חוגים: בהגדרות מדביקים טבלת markdown (יום | שעה | מי | חוג | הסעה | מתאריך | עד תאריך). הלוח האמיתי של ענבל נמצא בריפו הפרטי שלה, לא כאן.
 - מבחנים נקראים בזמן ריצה מעמודי הכיתות (`data-exam-date`), ושיעורי בית מ-`homework_data.js` ו-`homework_manual.js`. אין צורך לעדכן את הלוח כשמוסיפים מבחן.
 - בדיקה מקומית: מגישים את התיקייה ב-`python3 -m http.server` (צריך `fetch` לעמודי הכיתות) ומחליפים את מודולי Firebase ב-Playwright (`page.route`) במודול דמה עם מסד בזיכרון.
 

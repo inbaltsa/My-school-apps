@@ -135,6 +135,18 @@
     .ev-ride .need { color: #c62828; font-weight: 700; }
     .ev-actions { margin-top: 4px; display: flex; gap: 4px; }
 
+    .ev.cancelled .ev-title, .ev.cancelled .ev-time { text-decoration: line-through; color: var(--soft); }
+    .ev.changed { background: #fff6e0; }
+    .ov-tag { display: inline-block; background: #F4A259; color: #fff; font-size: .75rem; font-weight: 700; border-radius: 8px; padding: 0 7px; }
+    .ov-tag.cancel { background: #c62828; }
+    .week-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .week-nav .wk-title { font-weight: 700; text-align: center; flex: 1; }
+    .day h3 .d-date { font-weight: 400; color: var(--soft); font-size: .85rem; margin-right: 6px; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 14px; }
+    .overlay[hidden] { display: none; }
+    .overlay .box { width: 100%; max-width: 440px; margin: 0; }
+
     /* טפסים */
     form.edit { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; align-items: end; }
     form.edit label { display: flex; flex-direction: column; gap: 3px; font-size: .85rem; color: var(--soft); }
@@ -274,8 +286,15 @@
                         <label>משעה <input type="time" name="start" required></label>
                         <label>עד שעה <input type="time" name="end"></label>
                         <label>מקום <input name="place" maxlength="80"></label>
-                        <label>🚗 מסיע/ה לשם <input name="dropoff" maxlength="40" list="people-list" placeholder="מי לוקח?"></label>
-                        <label>🏠 אוסף/ת <input name="pickup" maxlength="40" list="people-list" placeholder="מי מחזיר?"></label>
+                        <label>🚗 מסיע קבוע <input name="driver" maxlength="40" list="people-list" placeholder="למשל: אני, מתחלקים, עצמאית"></label>
+                        <label>חוזר?
+                            <select name="repeat">
+                                <option value="weekly">כל שבוע</option>
+                                <option value="once">רק בשבוע המוצג</option>
+                            </select>
+                        </label>
+                        <label>מתאריך (לא חובה) <input type="date" name="from"></label>
+                        <label>עד תאריך (לא חובה) <input type="date" name="until"></label>
                         <label class="wide">הערות <textarea name="notes" maxlength="300"></textarea></label>
                         <div class="form-buttons">
                             <button class="primary" type="submit">שמירה</button>
@@ -284,8 +303,14 @@
                     </form>
                 </details>
             </div>
+            <div class="week-nav">
+                <button id="wk-prev" aria-label="שבוע קודם">→</button>
+                <div class="wk-title"><div id="wk-title"></div><button class="small ghost" id="wk-today" hidden>חזרה לשבוע הזה</button></div>
+                <button id="wk-next" aria-label="שבוע הבא">←</button>
+            </div>
             <div class="filter" id="week-filter"></div>
             <div class="week" id="week-grid"></div>
+            <p class="note">"שינוי השבוע" משנה רק את השבוע המוצג (מסיע אחר, ביטול או הערה). בשבוע שאחריו חוזר המסיע הקבוע.</p>
         </section>
 
         <!-- משימות השבוע -->
@@ -295,7 +320,12 @@
                 <div class="progress"><div id="tasks-progress"></div></div>
                 <div class="muted" id="tasks-count"></div>
                 <div id="tasks-list"></div>
-                <p class="note">משימה קבועה חוזרת כל שבוע, והסימון שלה מתאפס ביום ראשון. משימה "רק השבוע" נעלמת בשבוע הבא.</p>
+                <p class="note">משימה שבועית מתאפסת בכל יום ראשון. משימה חודשית מופיעה כל החודש ומתאפסת ב-1 לחודש. משימה "רק השבוע" נעלמת בשבוע הבא.</p>
+            </div>
+            <div class="box">
+                <h2>📚 שיעורי הבית מהשבוע האחרון</h2>
+                <div class="muted" id="tasks-hw-count"></div>
+                <div id="tasks-homework"></div>
             </div>
             <div class="box">
                 <details class="adder" id="task-adder">
@@ -317,6 +347,7 @@
                         <label>חוזרת?
                             <select name="repeat">
                                 <option value="weekly">כל שבוע</option>
+                                <option value="monthly">פעם בחודש</option>
                                 <option value="once">רק השבוע</option>
                             </select>
                         </label>
@@ -342,12 +373,42 @@
                 </form>
             </div>
             <div class="box">
+                <h2>ייבוא לוח חוגים</h2>
+                <p class="muted">מדביקים כאן טבלה (שורות שמתחילות ב-|) עם העמודות: יום | שעה | מי | חוג | הסעה | מתאריך | עד תאריך.
+                   "מי" מותאם לשמות הבנות שלמעלה, אז כדאי לשמור קודם את השמות.</p>
+                <textarea id="import-text" style="min-height:140px;direction:rtl"></textarea>
+                <label style="display:flex;gap:8px;align-items:center;margin:8px 0">
+                    <input type="checkbox" id="import-replace" style="width:auto"> למחוק קודם את כל החוגים שכבר בלוח
+                </label>
+                <button class="primary" id="import-btn">ייבוא</button>
+                <div class="note" id="import-result"></div>
+            </div>
+            <div class="box">
                 <h2>מי נכנס ללוח</h2>
                 <div id="members-list"></div>
             </div>
         </section>
 
         <datalist id="people-list"></datalist>
+
+        <div class="overlay" id="ov-overlay" hidden>
+            <div class="box">
+                <h2>שינוי לשבוע הזה</h2>
+                <div class="muted" id="ov-what"></div>
+                <form class="edit" id="ov-form" autocomplete="off" style="margin-top:10px">
+                    <label class="wide">🚗 מי מסיע השבוע <input name="driver" maxlength="40" list="people-list"></label>
+                    <label class="wide" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)">
+                        <input type="checkbox" name="cancelled" style="width:auto"> ❌ בוטל השבוע
+                    </label>
+                    <label class="wide">הערה <input name="note" maxlength="120" placeholder="למשל: מתחיל באיחור, להביא בגד ים"></label>
+                    <div class="form-buttons">
+                        <button class="primary" type="submit">שמירה</button>
+                        <button type="button" id="ov-reset">חזרה לקבוע</button>
+                        <button type="button" id="ov-close">סגירה</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </main>
 </div>
 
@@ -403,6 +464,9 @@ function ymd(d) {
 function weekKey(d = new Date()) {           // תאריך יום ראשון של השבוע
     const s = startOfDay(d); s.setDate(s.getDate() - s.getDay()); return ymd(s);
 }
+function monthKey(d = new Date()) { return ymd(d).slice(0, 7); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function weekStart(offset = 0) { return addDays(new Date(weekKey() + 'T00:00:00'), 7 * offset); }
 function shortDate(d) { return d.getDate() + '.' + (d.getMonth() + 1); }
 function daysUntil(d) { return Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); }
 function whenText(d) {
@@ -430,6 +494,9 @@ let kidNames = {};           // { '1': 'שם', ... }
 let schedule = {};           // family/schedule
 let tasks = {};              // family/tasks
 let checks = {};             // family/checks/{weekKey}
+let mchecks = {};            // family/checks_month/{YYYY-MM}
+let overrides = {};          // family/overrides/{weekKey}/{eventId}
+let weekOffset = 0;          // 0 = השבוע הנוכחי בלוח השבועי
 let members = {};            // family/members
 let exams = [];              // מבחנים מעמודי הכיתות
 let doneByGrade = null;      // { '4': Set(taskIds) } או null אם אין הרשאה
@@ -466,6 +533,7 @@ $('#switch-btn').onclick = async () => { await signOut(auth); login(); };
 onAuthStateChanged(auth, async (user) => {
     while (unsub.length) { try { unsub.pop()(); } catch (e) {} }
     if (checksUnsub) { checksUnsub(); checksUnsub = null; }
+    if (mchecksUnsub) { mchecksUnsub(); mchecksUnsub = null; }
     if (!user) { me = null; show('state-login'); return; }
     me = { uid: user.uid, name: user.displayName || (user.email || '').split('@')[0], email: user.email || '' };
     $('#user-name').textContent = me.name;
@@ -494,7 +562,8 @@ function startApp() {
     update(ref(db, 'family/members/' + me.uid), { name: me.name, lastSeen: new Date().toISOString() }).catch(() => {});
     listen('family/kids', v => { kidNames = v; fillKidForms(); renderAll(); });
     listen('family/members', v => { members = v; renderPeople(); });
-    listen('family/schedule', v => { schedule = v; renderWeek(); renderToday(); });
+    listen('family/schedule', v => { schedule = v; renderWeek(); renderToday(); renderPeople(); });
+    listen('family/overrides', v => { overrides = v; renderWeek(); renderToday(); });
     listen('family/tasks', v => { tasks = v; renderTasks(); renderToday(); });
     listenChecks();
     loadExams();
@@ -527,7 +596,7 @@ async function loadExams() {
         } catch (e) { console.warn('exams', g.page, e.message); }
     }));
     exams = all.sort((a, b) => a.date - b.date);
-    renderSchool(); renderToday();
+    renderSchool(); renderTasksHomework(); renderToday();
 }
 
 // "עשיתי" של הבנות: done/{uid} + users/{uid}/grade (צריך הרשאת קריאה להורים)
@@ -548,7 +617,7 @@ async function loadDone() {
         doneByGrade = null;
         $('#done-error').textContent = 'לא הצלחתי לקרוא את הסימונים של הבנות: ' + (e.message || e);
     }
-    renderSchool(); renderToday();
+    renderSchool(); renderTasksHomework(); renderToday();
 }
 
 function homeworkList() {
@@ -562,7 +631,7 @@ function homeworkList() {
 function isHwDone(h) { return !!(doneByGrade && doneByGrade[h.grade] && doneByGrade[h.grade].has(String(h.id))); }
 
 // ---------- ציור ----------
-function renderAll() { renderSchool(); renderWeek(); renderTasks(); renderToday(); renderPeople(); }
+function renderAll() { renderTasksHomework(); renderSchool(); renderWeek(); renderTasks(); renderToday(); renderPeople(); }
 
 function filterButtons(container, current, onPick) {
     const opts = [['all', 'כולן']].concat(GRADES.map(g => [g.key, kidLabel(g.key)]));
@@ -589,9 +658,11 @@ function upcomingExams(kid) {
 function renderSchool() {
     filterButtons($('#school-filter'), schoolFilter, k => { schoolFilter = k; renderSchool(); });
     $('#school-exams').innerHTML = examsHTML(upcomingExams(schoolFilter));
-    const hw = homeworkList().filter(h => schoolFilter === 'all' || h.grade === schoolFilter);
-    if (!hw.length) { $('#school-homework').innerHTML = '<div class="empty">אין שיעורי בית מהשבוע האחרון.</div>'; return; }
-    $('#school-homework').innerHTML = '<ul class="list">' + hw.map(h => {
+    $('#school-homework').innerHTML = homeworkHTML(homeworkList().filter(h => schoolFilter === 'all' || h.grade === schoolFilter));
+}
+function homeworkHTML(hw) {
+    if (!hw.length) return '<div class="empty">אין שיעורי בית מהשבוע האחרון.</div>';
+    return '<ul class="list">' + hw.map(h => {
         const done = isHwDone(h);
         const status = doneByGrade == null ? '' : done ? '<span class="done-tag">✔ עשתה</span>'
                      : (daysUntil(h.when) < 0 ? '<span class="late">עוד לא</span>' : '<span class="muted">עוד לא</span>');
@@ -601,47 +672,110 @@ function renderSchool() {
         </div><div>${status}</div></li>`;
     }).join('') + '</ul>';
 }
+function renderTasksHomework() {
+    const el = $('#tasks-homework'); if (!el) return;
+    const hw = homeworkList();
+    const open = doneByGrade == null ? null : hw.filter(h => !isHwDone(h)).length;
+    $('#tasks-hw-count').textContent = open == null ? '' : open ? `${open} עוד לא סומנו "עשיתי"` : 'הכול סומן "עשיתי" 👏';
+    el.innerHTML = homeworkHTML(hw);
+}
 
-function eventsForDay(day, kid = 'all') {
+function eventsForDate(date, kid = 'all') {
+    const day = date.getDay(), d = ymd(date), wk = weekKey(date);
     return Object.entries(schedule)
-        .map(([id, e]) => ({ id, ...e }))
+        .map(([id, e]) => ({ id, ...e, wk, ov: (overrides[wk] || {})[id] || null }))
         .filter(e => +e.day === day && (kid === 'all' || e.kid === kid || e.kid === 'all'))
+        .filter(e => (!e.from || e.from <= d) && (!e.until || e.until >= d) && (!e.once || e.once === wk))
         .sort((a, b) => String(a.start).localeCompare(String(b.start)));
 }
-function rideHTML(label, v) {
-    return `${label} ${v && v.trim() ? escapeHTML(v) : '<span class="need">עוד לא נקבע</span>'}`;
-}
+function dmText(iso) { const [y, m, d] = String(iso).split('-').map(Number); return d + '.' + m; }
 function eventHTML(e, withActions) {
     const time = escapeHTML(e.start || '') + (e.end ? '–' + escapeHTML(e.end) : '');
-    const cls = ['1', '4', '6'].includes(String(e.kid)) ? ' k' + e.kid : '';
+    const ov = e.ov || {};
+    const base = (e.driver ?? e.dropoff ?? '').trim();
+    const cls = (['1', '4', '6'].includes(String(e.kid)) ? ' k' + e.kid : '') + (ov.cancelled ? ' cancelled' : '') +
+                ((ov.driver || ov.note) && !ov.cancelled ? ' changed' : '');
+    let ride;
+    if (ov.cancelled) ride = '<span class="ov-tag cancel">❌ בוטל השבוע</span>';
+    else if (ov.driver) ride = `🚗 <b>${escapeHTML(ov.driver)}</b> <span class="ov-tag">השבוע</span>${base ? ` <span class="muted">(בדרך כלל: ${escapeHTML(base)})</span>` : ''}`;
+    else ride = base ? '🚗 ' + escapeHTML(base) : '🚗 <span class="need">עוד לא נקבע</span>';
+    const range = [e.from ? 'מ-' + dmText(e.from) : '', e.until ? 'עד ' + dmText(e.until) : '', e.once ? 'רק השבוע' : ''].filter(Boolean).join(' · ');
     return `<div class="ev${cls}">
         <div><span class="ev-time">${time}</span> · <span class="ev-title">${escapeHTML(e.title)}</span></div>
-        <div class="ev-meta">${kidBadge(e.kid)} ${escapeHTML(e.kind || '')}${e.place ? ' · 📍 ' + escapeHTML(e.place) : ''}</div>
-        <div class="ev-ride">${rideHTML('🚗', e.dropoff)} · ${rideHTML('🏠', e.pickup)}</div>
+        <div class="ev-meta">${kidBadge(e.kid)} ${escapeHTML(e.kind || '')}${e.place ? ' · 📍 ' + escapeHTML(e.place) : ''}${range ? ' · ' + range : ''}</div>
+        <div class="ev-ride">${ride}</div>
+        ${ov.note ? `<div class="ev-ride">📌 ${escapeHTML(ov.note)} <span class="ov-tag">השבוע</span></div>` : ''}
         ${e.notes ? `<div class="ev-meta">${escapeHTML(e.notes)}</div>` : ''}
-        ${withActions ? `<div class="ev-actions">
-            <button class="small" data-edit-ev="${escapeHTML(e.id)}">עריכה</button>
-            <button class="small" data-del-ev="${escapeHTML(e.id)}">מחיקה</button></div>` : ''}
+        <div class="ev-actions">
+            <button class="small" data-ov="${escapeHTML(e.id)}" data-wk="${e.wk}">🔁 שינוי השבוע</button>
+            ${withActions ? `<button class="small" data-edit-ev="${escapeHTML(e.id)}">עריכה</button>
+            <button class="small" data-del-ev="${escapeHTML(e.id)}">מחיקה</button>` : ''}
+        </div>
     </div>`;
+}
+function bindEventButtons(root) {
+    $$('[data-ov]', root).forEach(b => b.onclick = () => openOverride(b.dataset.ov, b.dataset.wk));
+    $$('[data-edit-ev]', root).forEach(b => b.onclick = () => editEvent(b.dataset.editEv));
+    $$('[data-del-ev]', root).forEach(b => b.onclick = () => {
+        const e = schedule[b.dataset.delEv];
+        if (e && confirm('למחוק את "' + e.title + '" מהלוח הקבוע?')) remove(ref(db, 'family/schedule/' + b.dataset.delEv)).catch(showWriteError);
+    });
 }
 
 function renderWeek() {
     filterButtons($('#week-filter'), weekFilter, k => { weekFilter = k; renderWeek(); });
-    const today = new Date().getDay();
+    const sun = weekStart(weekOffset), todayStr = ymd(new Date());
+    $('#wk-title').textContent = (weekOffset === 0 ? 'השבוע' : weekOffset === 1 ? 'שבוע הבא' : weekOffset === -1 ? 'שבוע שעבר' : 'שבוע') +
+        ` (${shortDate(sun)} עד ${shortDate(addDays(sun, 6))})`;
+    $('#wk-today').hidden = weekOffset === 0;
     $('#week-grid').innerHTML = DAYS.map((name, i) => {
-        const evs = eventsForDay(i, weekFilter);
-        return `<div class="day${i === today ? ' today' : ''}${evs.length ? '' : ' empty-day'}">
-            <h3>יום ${name}${i === today ? '<span class="today-tag">היום</span>' : ''}</h3>
+        const date = addDays(sun, i), isToday = ymd(date) === todayStr;
+        const evs = eventsForDate(date, weekFilter);
+        return `<div class="day${isToday ? ' today' : ''}${evs.length ? '' : ' empty-day'}">
+            <h3><span>יום ${name}<span class="d-date">${shortDate(date)}</span></span>${isToday ? '<span class="today-tag">היום</span>' : ''}</h3>
             ${evs.map(e => eventHTML(e, true)).join('')}
         </div>`;
     }).join('');
-    $$('[data-edit-ev]').forEach(b => b.onclick = () => editEvent(b.dataset.editEv));
-    $$('[data-del-ev]').forEach(b => b.onclick = () => {
-        const e = schedule[b.dataset.delEv];
-        if (e && confirm('למחוק את "' + e.title + '"?')) remove(ref(db, 'family/schedule/' + b.dataset.delEv)).catch(showWriteError);
-    });
+    bindEventButtons($('#week-grid'));
 }
+$('#wk-prev').onclick = () => { weekOffset--; renderWeek(); };
+$('#wk-next').onclick = () => { weekOffset++; renderWeek(); };
+$('#wk-today').onclick = () => { weekOffset = 0; renderWeek(); };
 
+// חלון "שינוי השבוע"
+let ovTarget = null;
+function openOverride(id, wk) {
+    const e = schedule[id]; if (!e) return;
+    ovTarget = { id, wk };
+    const ov = (overrides[wk] || {})[id] || {};
+    const date = addDays(new Date(wk + 'T00:00:00'), +e.day);
+    $('#ov-what').textContent = `${e.title} · ${kidLabel(e.kid)} · יום ${DAYS[+e.day]} ${shortDate(date)}` +
+        ((e.driver || e.dropoff) ? ` · מסיע קבוע: ${e.driver || e.dropoff}` : '');
+    const f = $('#ov-form');
+    f.elements.driver.value = ov.driver || '';
+    f.elements.cancelled.checked = !!ov.cancelled;
+    f.elements.note.value = ov.note || '';
+    $('#ov-overlay').hidden = false;
+}
+function closeOverride() { $('#ov-overlay').hidden = true; ovTarget = null; }
+$('#ov-close').onclick = closeOverride;
+$('#ov-overlay').onclick = (ev) => { if (ev.target.id === 'ov-overlay') closeOverride(); };
+$('#ov-form').onsubmit = (ev) => {
+    ev.preventDefault();
+    if (!ovTarget) return;
+    const f = ev.target, path = `family/overrides/${ovTarget.wk}/${ovTarget.id}`;
+    const data = { driver: f.elements.driver.value.trim(), cancelled: f.elements.cancelled.checked,
+                   note: f.elements.note.value.trim(), by: me.name, at: new Date().toISOString() };
+    const p = (!data.driver && !data.cancelled && !data.note) ? remove(ref(db, path)) : set(ref(db, path), data);
+    p.then(closeOverride).catch(showWriteError);
+};
+$('#ov-reset').onclick = () => {
+    if (!ovTarget) return;
+    remove(ref(db, `family/overrides/${ovTarget.wk}/${ovTarget.id}`)).then(closeOverride).catch(showWriteError);
+};
+
+function isMonthly(t) { return t.repeat === 'monthly'; }
+function taskCheck(t) { return isMonthly(t) ? mchecks[t.id] : checks[t.id]; }
 function weekTasks() {
     const wk = weekKey();
     return Object.entries(tasks).map(([id, t]) => ({ id, ...t }))
@@ -649,9 +783,9 @@ function weekTasks() {
         .sort((a, b) => ((+a.day < 0 ? 9 : +a.day) - (+b.day < 0 ? 9 : +b.day)) || String(a.title).localeCompare(String(b.title), 'he'));
 }
 function taskHTML(t, withActions) {
-    const c = checks[t.id];
+    const c = taskCheck(t);
     const bits = [kidBadge(t.kid)];
-    bits.push(+t.day >= 0 ? 'יום ' + DAYS[+t.day] : 'בכל השבוע');
+    bits.push(isMonthly(t) ? '📆 פעם בחודש' : +t.day >= 0 ? 'יום ' + DAYS[+t.day] : 'בכל השבוע');
     if (t.who) bits.push('אחראי/ת: ' + escapeHTML(t.who));
     if (t.once) bits.push('רק השבוע');
     return `<li class="${c ? 'is-done' : ''}">
@@ -667,8 +801,9 @@ function taskHTML(t, withActions) {
 }
 function bindTaskButtons(root) {
     $$('[data-check]', root).forEach(b => b.onclick = () => {
-        const id = b.dataset.check, path = 'family/checks/' + weekKey() + '/' + id;
-        (checks[id] ? remove(ref(db, path)) : set(ref(db, path), { by: me.name, uid: me.uid, at: new Date().toISOString() }))
+        const id = b.dataset.check, t = tasks[id] || {};
+        const path = isMonthly(t) ? 'family/checks_month/' + monthKey() + '/' + id : 'family/checks/' + weekKey() + '/' + id;
+        (taskCheck({ id, ...t }) ? remove(ref(db, path)) : set(ref(db, path), { by: me.name, uid: me.uid, at: new Date().toISOString() }))
             .catch(showWriteError);
     });
     $$('[data-edit-task]', root).forEach(b => b.onclick = () => editTask(b.dataset.editTask));
@@ -680,7 +815,7 @@ function bindTaskButtons(root) {
 
 function renderTasks() {
     const list = weekTasks();
-    const done = list.filter(t => checks[t.id]).length;
+    const done = list.filter(t => taskCheck(t)).length;
     const sun = new Date(weekKey() + 'T00:00:00'), sat = new Date(sun); sat.setDate(sat.getDate() + 6);
     $('#tasks-week-title').textContent = `משימות השבוע (${shortDate(sun)} עד ${shortDate(sat)})`;
     $('#tasks-progress').style.width = list.length ? (100 * done / list.length) + '%' : '0';
@@ -691,12 +826,13 @@ function renderTasks() {
 }
 
 function renderToday() {
-    const now = new Date(), d = now.getDay(), t = (d + 1) % 7;
+    const now = new Date(), d = now.getDay();
     $('#today-title').textContent = `היום, יום ${DAYS[d]} ${shortDate(now)}`;
-    const evToday = eventsForDay(d), evTom = eventsForDay(t);
+    const evToday = eventsForDate(now), evTom = eventsForDate(addDays(now, 1));
     $('#today-schedule').innerHTML = evToday.length ? evToday.map(e => eventHTML(e)).join('') : '<div class="empty">אין חוגים או טיפולים היום.</div>';
     $('#tomorrow-schedule').innerHTML = evTom.length ? evTom.map(e => eventHTML(e)).join('') : '<div class="empty">אין חוגים או טיפולים מחר.</div>';
-    const open = weekTasks().filter(x => !checks[x.id] && (+x.day < 0 || +x.day <= d));
+    bindEventButtons($('#today-schedule')); bindEventButtons($('#tomorrow-schedule'));
+    const open = weekTasks().filter(x => !taskCheck(x) && (isMonthly(x) || +x.day < 0 || +x.day <= d));
     $('#today-tasks').innerHTML = open.length ? '<ul class="list">' + open.map(x => taskHTML(x)).join('') + '</ul>'
         : '<div class="empty">אין משימות פתוחות להיום 👏</div>';
     bindTaskButtons($('#today-tasks'));
@@ -705,7 +841,8 @@ function renderToday() {
 
 function renderPeople() {
     const names = new Set(Object.values(members).map(m => m && m.name).filter(Boolean));
-    ['הסעה', 'לבד'].forEach(n => names.add(n));
+    for (const e of Object.values(schedule)) if (e && (e.driver || '').trim()) names.add(e.driver.trim());
+    ['אני', 'מתחלקים', 'עצמאית', 'הסעה'].forEach(n => names.add(n));
     $('#people-list').innerHTML = [...names].map(n => `<option value="${escapeHTML(n)}">`).join('');
     const rows = Object.values(members).filter(Boolean);
     $('#members-list').innerHTML = rows.length ? '<ul class="list">' + rows.map(m =>
@@ -737,10 +874,12 @@ const evForm = $('#ev-form'), evAdder = $('#ev-adder');
 evForm.onsubmit = (ev) => {
     ev.preventDefault();
     const f = evForm, data = {};
-    for (const k of ['title', 'kind', 'kid', 'start', 'end', 'place', 'dropoff', 'pickup', 'notes']) data[k] = f.elements[k].value.trim();
+    for (const k of ['title', 'kind', 'kid', 'start', 'end', 'place', 'driver', 'from', 'until', 'notes']) data[k] = f.elements[k].value.trim();
     data.day = +f.day.value;
+    data.once = f.elements.repeat.value === 'once' ? weekKey(weekStart(weekOffset)) : null;
+    data.dropoff = null; data.pickup = null;   // שדות ישנים
     data.updatedBy = me.name;
-    const p = f.elements.eid.value ? set(ref(db, 'family/schedule/' + f.elements.eid.value), data) : push(ref(db, 'family/schedule'), data);
+    const p = f.elements.eid.value ? update(ref(db, 'family/schedule/' + f.elements.eid.value), data) : push(ref(db, 'family/schedule'), data);
     p.then(() => resetForm(f, evAdder)).catch(showWriteError);
 };
 evForm.querySelector('.cancel').onclick = () => resetForm(evForm, evAdder);
@@ -748,7 +887,9 @@ function editEvent(id) {
     const e = schedule[id]; if (!e) return;
     const f = evForm;
     f.elements.eid.value = id;
-    for (const k of ['title', 'kind', 'kid', 'start', 'end', 'place', 'dropoff', 'pickup', 'notes']) f.elements[k].value = e[k] || '';
+    for (const k of ['title', 'kind', 'kid', 'start', 'end', 'place', 'driver', 'from', 'until', 'notes']) f.elements[k].value = e[k] || '';
+    if (!e.driver && e.dropoff) f.elements.driver.value = e.dropoff;
+    f.elements.repeat.value = e.once ? 'once' : 'weekly';
     f.day.value = String(e.day);
     evAdder.open = true;
     evAdder.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -759,7 +900,7 @@ taskForm.onsubmit = (ev) => {
     ev.preventDefault();
     const f = taskForm;
     const data = { title: f.elements.title.value.trim(), kid: f.kid.value, day: +f.day.value, who: f.who.value.trim(),
-                   once: f.repeat.value === 'once' ? weekKey() : null, updatedBy: me.name };
+                   repeat: f.repeat.value, once: f.repeat.value === 'once' ? weekKey() : null, updatedBy: me.name };
     const p = f.elements.eid.value ? set(ref(db, 'family/tasks/' + f.elements.eid.value), data) : push(ref(db, 'family/tasks'), data);
     p.then(() => resetForm(f, taskAdder)).catch(showWriteError);
 };
@@ -768,7 +909,7 @@ function editTask(id) {
     const t = tasks[id]; if (!t) return;
     const f = taskForm;
     f.elements.eid.value = id; f.elements.title.value = t.title || ''; f.kid.value = t.kid || 'all';
-    f.day.value = String(t.day ?? -1); f.who.value = t.who || ''; f.repeat.value = t.once ? 'once' : 'weekly';
+    f.day.value = String(t.day ?? -1); f.who.value = t.who || ''; f.repeat.value = t.once ? 'once' : (t.repeat || 'weekly');
     taskAdder.open = true;
     taskAdder.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -780,6 +921,57 @@ $('#kids-form').onsubmit = (ev) => {
     set(ref(db, 'family/kids'), data).then(() => f.querySelector('button').blur()).catch(showWriteError);
 };
 
+// ---------- ייבוא לוח חוגים מטבלה ----------
+// | יום | שעה | מי | חוג | הסעה | מתאריך | עד תאריך |   (שורה בלי יום = אותו יום כמו השורה הקודמת)
+function cleanCell(c) { return String(c || '').replace(/\*\*/g, '').replace(/[⏱️⚠️]/g, '').replace(/\s+/g, ' ').trim(); }
+function parseDateCell(c) {
+    const m = cleanCell(c).match(/(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?/);
+    if (!m) return '';
+    let d;
+    if (m[3]) d = new Date((m[3].length === 2 ? 2000 : 0) + +m[3], +m[2] - 1, +m[1]);
+    else d = parseDM(m[1] + '/' + m[2]);
+    return d ? ymd(d) : '';
+}
+function matchKid(c) {
+    const t = cleanCell(c);
+    for (const g of GRADES) { const n = (kidNames[g.key] || '').trim(); if (n && t.includes(n)) return g.key; }
+    for (const g of GRADES) if (t.includes(g.label) || t === g.key) return g.key;
+    return 'all';
+}
+function parseScheduleTable(text) {
+    const out = []; let day = -1;
+    for (const line of String(text).split('\n')) {
+        if (!line.trim().startsWith('|')) continue;
+        const cells = line.trim().replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(cleanCell);
+        if (cells.every(c => /^:?-*:?$/.test(c))) continue;               // שורת הפרדה
+        if (cells[0] === 'יום' || cells[1] === 'שעה') continue;            // כותרת
+        const di = DAYS.findIndex(n => cells[0].replace(/^יום\s*/, '').startsWith(n));
+        if (di >= 0) day = di;
+        const times = (cells[1] || '').match(/\d{1,2}:\d{2}/g) || [];
+        if (day < 0 || !times.length || !cells[3]) continue;
+        const title = cells[3];
+        out.push({ day, start: times[0].padStart(5, '0'), end: times[1] ? times[1].padStart(5, '0') : '',
+                   kid: matchKid(cells[2]), title, kind: /טיפול/.test(title) ? 'טיפול' : 'חוג',
+                   driver: cells[4] || '', from: parseDateCell(cells[5]), until: parseDateCell(cells[6]),
+                   place: '', notes: '', updatedBy: me ? me.name : '' });
+    }
+    return out;
+}
+$('#import-btn').onclick = async () => {
+    const rows = parseScheduleTable($('#import-text').value);
+    const res = $('#import-result');
+    if (!rows.length) { res.textContent = 'לא מצאתי שורות בטבלה. צריך שורות שמתחילות ב-| עם יום ושעה.'; return; }
+    const replace = $('#import-replace').checked;
+    if (!confirm(`לייבא ${rows.length} חוגים${replace ? ' ולמחוק את מה שכבר בלוח' : ''}?`)) return;
+    try {
+        if (replace) await remove(ref(db, 'family/schedule'));
+        for (const r of rows) await push(ref(db, 'family/schedule'), r);
+        const noKid = rows.filter(r => r.kid === 'all').length;
+        res.textContent = `יובאו ${rows.length} חוגים ✔` + (noKid ? ` (${noKid} בלי ילדה מזוהה, מסומנים "כולן". אפשר לתקן בעריכה)` : '');
+        $('#import-text').value = '';
+    } catch (e) { res.textContent = 'הייבוא נכשל: ' + (e.message || e); }
+};
+
 // ---------- לשוניות ----------
 $$('#tabs button').forEach(b => b.onclick = () => {
     $$('#tabs button').forEach(x => x.classList.toggle('active', x === b));
@@ -787,19 +979,22 @@ $$('#tabs button').forEach(b => b.onclick = () => {
 });
 
 // סימוני הצ'קליסט נשמרים לפי שבוע (יום ראשון), ולכן בשבוע חדש הכול מתחיל ריק
-let checksUnsub = null, lastWeek = weekKey(), lastDay = new Date().getDate();
+let checksUnsub = null, mchecksUnsub = null, lastWeek = weekKey(), lastMonth = monthKey(), lastDay = new Date().getDate();
 function listenChecks() {
     if (checksUnsub) checksUnsub();
-    checks = {};
-    lastWeek = weekKey();
+    if (mchecksUnsub) mchecksUnsub();
+    checks = {}; mchecks = {};
+    lastWeek = weekKey(); lastMonth = monthKey();
     checksUnsub = onValue(ref(db, 'family/checks/' + lastWeek), snap => { checks = snap.val() || {}; renderTasks(); renderToday(); },
                           err => console.warn('checks', err.message));
+    mchecksUnsub = onValue(ref(db, 'family/checks_month/' + lastMonth), snap => { mchecks = snap.val() || {}; renderTasks(); renderToday(); },
+                           err => console.warn('checks_month', err.message));
 }
 // אם הלוח נשאר פתוח אחרי חצות: מציירים מחדש, ובתחילת שבוע מחליפים את הצ'קליסט
 setInterval(() => {
     if (!me || $('#app').hidden || new Date().getDate() === lastDay) return;
     lastDay = new Date().getDate();
-    if (weekKey() !== lastWeek) listenChecks();
+    if (weekKey() !== lastWeek || monthKey() !== lastMonth) listenChecks();
     renderAll();
 }, 60000);
 </script>
