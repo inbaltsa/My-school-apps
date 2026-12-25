@@ -37,6 +37,7 @@ exam-manager.js         # באנרים ותגיות "למבחן" לפי data-exa
 ai-access.js            # מי מקבל בדיקת AI: רק משתמשים ב-ai_users/{uid} = true במסד; השאר בדיקה עצמית
 ai-usage.js             # רישום כל בדיקת AI ל-ai_usage/{uid} ב-Realtime Database (לדוח השימוש)
 usage-report.html       # דוח שימוש בבדיקה החכמה: לפי יום, אפליקציה, משתמש ומודל
+parents.html            # לוח הורים (רק parents/{uid}=true): שיעורי בית ומבחנים, חוגים/טיפולים/הסעות, משימות שבועיות
 homework_data.js        # נוצר אוטומטית מהמשו"ב – לא לערוך ידנית
 homework_manual.js      # משימות ידניות
 apps/<subject>/         # האפליקציות: bible, english, generators, geography, gifted, hebrew, literature, math, reading, science
@@ -306,6 +307,15 @@ curl -sS -X POST "https://firebasevertexai.googleapis.com/v1beta/projects/homewo
 
 ---
 
-## 8. בעיות ידועות / TODO
+## 8. לוח ההורים (`parents.html`)
+
+- **המאגר והאתר ציבוריים.** שום מידע משפחתי (שמות, חוגים, טיפולים, הסעות) לא נכתב בקוד. הכול נשמר ב-Realtime Database תחת `family/`.
+- גישה רק למי שיש לו `parents/{uid}: true` במסד (נוסף ידנית בקונסולה). משתמש אחר רואה "אין הרשאה" ואת ה-uid שלו.
+- הכללים: `"parents": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": false } }`, ו-`family` עם `.read` ו-`.write` רק להורים. כדי לראות "עשיתי" של הבנות, ל-`users` ול-`done` יש `.read` להורים.
+- מבנה: `family/kids/{1|4|6}` שמות, `family/schedule/{id}` (day 0-6, start, end, kid, kind, place, dropoff, pickup, notes), `family/tasks/{id}` (title, kid, day, who, once=weekKey או null), `family/checks/{weekKey}/{taskId}` (by, at), `family/members/{uid}`. `weekKey` = תאריך יום ראשון של השבוע.
+- מבחנים נקראים בזמן ריצה מעמודי הכיתות (`data-exam-date`), ושיעורי בית מ-`homework_data.js` ו-`homework_manual.js`. אין צורך לעדכן את הלוח כשמוסיפים מבחן.
+- בדיקה מקומית: מגישים את התיקייה ב-`python3 -m http.server` (צריך `fetch` לעמודי הכיתות) ומחליפים את מודולי Firebase ב-Playwright (`page.route`) במודול דמה עם מסד בזיכרון.
+
+## 9. בעיות ידועות / TODO
 
 - אין כרגע.
