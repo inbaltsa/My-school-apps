@@ -521,6 +521,8 @@ const LETTER_AUDIO = {
 };
 const ALL_LETTERS = Object.keys(LETTER_AUDIO);
 </script>
+<!-- ?set=my: רק האותיות שההורים בחרו בלוח ההורים -->
+<script src="../reading/chosen-letters.js"></script>
 <script id="words-script">
 // --- בנק המילים: מילה, אות פותחת, קובץ שמע, ואיור SVG חמוד ---
 const S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"';
@@ -935,9 +937,29 @@ function beginStage() {
     document.getElementById('progress-wrap').style.display = 'block';
     round = 0;
     combo = 0;
-    stageWords = shuffle(WORDS).slice(0, ROUNDS_PER_STAGE);
+    stageWords = buildStageWords();
     startLoop();
     nextRound();
+}
+
+// האותיות שבחרנו: רק מילים שמתחילות באותיות שנבחרו (חוזרות כמה פעמים, לא פעמיים ברצף)
+let chosen = (window.ChosenLetters && ChosenLetters.active()) ? ChosenLetters.get() : [];
+if (window.ChosenLetters && ChosenLetters.active()) ChosenLetters.refresh().then(l => { chosen = l; });
+function chosenWords() {
+    const pool = WORDS.filter(w => chosen.includes(w.letter));
+    return pool.length >= 2 ? pool : null;
+}
+function buildStageWords() {
+    const pool = chosenWords();
+    if (!pool) return shuffle(WORDS).slice(0, ROUNDS_PER_STAGE);
+    const out = [];
+    while (out.length < ROUNDS_PER_STAGE) {
+        for (const w of shuffle(pool)) {
+            if (out.length && out[out.length - 1] === w) continue;
+            if (out.length < ROUNDS_PER_STAGE) out.push(w);
+        }
+    }
+    return out;
 }
 
 function nextRound() {
@@ -995,8 +1017,10 @@ function bubbleTints() {
 }
 
 function pickDistractors(n, correct) {
-    const pool = shuffle(ALL_LETTERS.filter(l => l !== correct));
-    return pool.slice(0, n);
+    // קודם האותיות שבחרנו, ורק אם חסר — אותיות אחרות
+    const mine = chosenWords() ? shuffle(chosen.filter(l => l !== correct && ALL_LETTERS.includes(l))) : [];
+    const rest = shuffle(ALL_LETTERS.filter(l => l !== correct && !mine.includes(l)));
+    return mine.concat(rest).slice(0, n);
 }
 
 function spawnBubbles() {

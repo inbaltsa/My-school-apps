@@ -78,6 +78,7 @@
     <button type="button" id="play-again" onclick="location.reload()">🔄 לשחק שוב</button>
     <p id="instructions">מזיזים את הדמות עם האצבע, עם הכפתורים או עם החצים במקלדת</p>
 
+<script src="../reading/chosen-letters.js"></script>
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -158,8 +159,30 @@
             { emoji: "🐊", letter: "ת", word: "תנין", audio: "taf_1.mp3" }
         ];
         
+        // ?set=my: רק מילים ואותיות מהאותיות שההורים בחרו בלוח ההורים
+        let wordPool = gameData;
+        let letterPool = "אבגדהוזחטיכלמנסעפצקרשת".split("");
+        function applyChosen(chosen) {
+            const words = gameData.filter(w => chosen.includes(w.letter));
+            if (words.length < 2) return;
+            wordPool = words;
+            availableWords = [...wordPool];
+            // נופלות בעיקר האותיות שבחרנו; אם בחרו מעט, מוסיפים כמה אחרות כדי שיהיה מה לסנן
+            const others = "אבגדהוזחטיכלמנסעפצקרשת".split("").filter(l => !chosen.includes(l))
+                .sort(() => Math.random() - 0.5).slice(0, Math.max(0, 4 - chosen.length));
+            letterPool = chosen.concat(others);
+        }
+
         // "חפיסת הקלפים" שלנו - שכפול של מאגר המילים
         let availableWords = [...gameData];
+        if (window.ChosenLetters && ChosenLetters.active()) {
+            applyChosen(ChosenLetters.get());
+            ChosenLetters.refresh().then(l => {
+                const before = wordPool;
+                applyChosen(l);
+                if (wordPool !== before && currentTarget && !wordPool.includes(currentTarget)) pickNewTarget();
+            });
+        }
 
         const levelsConfig = [
             { avatar: "🐱", bgColor: "#e1f5fe", decor: ["☁️", "☁️"], decorPos: [[80,120], [450,160]] }, 
@@ -197,7 +220,7 @@
         function pickNewTarget() {
             // אם במקרה נגמרו המילים (לא יקרה במשחק של 30 שלבים, אבל ליתר ביטחון)
             if (availableWords.length === 0) {
-                availableWords = [...gameData];
+                availableWords = [...wordPool];
             }
 
             // בחירת מילה אקראית מתוך מה שנשאר במאגר הזמין
@@ -217,7 +240,7 @@
             if (isCorrectLetter && currentTarget) {
                 letterToSpawn = currentTarget.letter;
             } else {
-                letterToSpawn = allLetters[Math.floor(Math.random() * allLetters.length)];
+                letterToSpawn = letterPool[Math.floor(Math.random() * letterPool.length)];
             }
 
             fallingLetters.push({
