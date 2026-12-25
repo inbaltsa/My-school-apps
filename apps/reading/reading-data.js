@@ -344,6 +344,27 @@ const GRADE1_SETS = {
         ] },
 };
 
+// "האותיות שבחרנו": ההורים בוחרים אותיות בלוח ההורים (parents.html) → Firebase grade1_letters.
+// grade1.html?set=my מושך את הבחירה ושומר אותה ב-localStorage, וכל המשחקים קוראים משם (בלי Firebase).
+const G1_CHOSEN_KEY = 'g1-chosen-letters';
+function grade1ChosenLetters() {
+  try {
+    const a = JSON.parse(localStorage.getItem(G1_CHOSEN_KEY) || '[]');
+    return Array.isArray(a) ? GRADE1_SETS.mix.letters.filter(l => a.includes(l)) : [];
+  } catch (e) { return []; }
+}
+(function () {
+  const chosen = grade1ChosenLetters();
+  GRADE1_SETS.my = { id: 'my', label: chosen.join(' '), prefix: 'g1h_', chosen: true, empty: chosen.length < 2,
+        letters: chosen.length >= 2 ? chosen : GRADE1_SETS.ae.letters,
+        back: '../grade1.html?set=my',
+        tracks: [
+          { id: 't1', name: 'מכירים את האותיות', emoji: '🌱', types: ['meet', 'hunt', 'hear'] },
+          { id: 't2', name: 'משחקים ומתרגלים',   emoji: '🎨', types: ['sound', 'memory', 'letterpair', 'write'] },
+          { id: 't3', name: 'אלופי האותיות',     emoji: '🏆', types: ['quiz', 'shop'] },
+        ] };
+})();
+
 // תאימות לאחור: GRADE1_TRACKS = המסלולים של א–ה
 const GRADE1_TRACKS = GRADE1_SETS.ae.tracks;
 
@@ -405,6 +426,7 @@ window.lettersUpToStation = lettersUpToStation;
 window.GRADE1_LETTERS = GRADE1_LETTERS;
 window.GRADE1_TRACKS = GRADE1_TRACKS;
 window.GRADE1_SETS = GRADE1_SETS;
+window.G1_CHOSEN_KEY = G1_CHOSEN_KEY;
 window.GRADE1_STATIONS = GRADE1_STATIONS;
 window.getStationById = id =>
   READING_STATIONS.find(s => s.id === id) ||
