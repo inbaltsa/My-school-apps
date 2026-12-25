@@ -177,6 +177,10 @@
     .note { font-size: .85rem; color: var(--soft); margin-top: 6px; }
     .error-line { font-size: .8rem; color: #999; margin-top: 6px; direction: ltr; text-align: right; }
 
+    .letters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; direction: rtl; }
+    .letters-grid button { font-size: 1.6rem; font-weight: 700; padding: 6px 0; border-radius: 12px; }
+    .letters-grid button.on { background: var(--g1); border-color: var(--g1); color: #fff; }
+
     @media (max-width: 520px) {
         header.top h1 { font-size: 1.5rem; }
         .grid { grid-template-columns: 1fr; }
@@ -220,6 +224,7 @@
             <button data-tab="school">📚 שיעורי בית ומבחנים</button>
             <button data-tab="week">🗓️ לוח שבועי</button>
             <button data-tab="tasks">✅ משימות השבוע</button>
+            <button data-tab="letters">🔤 אותיות לכיתה א'</button>
             <button data-tab="settings">⚙️ הגדרות</button>
         </nav>
 
@@ -357,6 +362,20 @@
                         </div>
                     </form>
                 </details>
+            </div>
+        </section>
+
+        <!-- אותיות למשחקי כיתה א' -->
+        <section class="panel" id="panel-letters">
+            <div class="box">
+                <h2>🔤 אילו אותיות יהיו במשחקים?</h2>
+                <p class="muted">לוחצים על אותיות כדי לבחור (2 לפחות, מומלץ 4–6) ושומרים. בעמוד של כיתה א' יש קופסה "🎯 האותיות שבחרנו", והמשחקים שם ישתמשו רק באותיות האלה.</p>
+                <div class="letters-grid" id="letters-grid"></div>
+                <div class="form-buttons" style="margin-top:12px">
+                    <button class="primary" id="letters-save">שמירה</button>
+                    <button id="letters-clear">ניקוי</button>
+                </div>
+                <div class="note" id="letters-status"></div>
             </div>
         </section>
 
@@ -564,6 +583,8 @@ function startApp() {
     listen('family/members', v => { members = v; renderPeople(); });
     listen('family/schedule', v => { schedule = v; renderWeek(); renderToday(); renderPeople(); });
     listen('family/overrides', v => { overrides = v; renderWeek(); renderToday(); });
+    listen('grade1_letters', v => { savedLetters = Array.isArray(v.letters) ? v.letters : []; lettersMeta = v;
+                                    if (!lettersDirty) pickedLetters = new Set(savedLetters); renderLetters(); });
     listen('family/tasks', v => { tasks = v; renderTasks(); renderToday(); });
     listenChecks();
     loadExams();
@@ -971,6 +992,32 @@ $('#import-btn').onclick = async () => {
         $('#import-text').value = '';
     } catch (e) { res.textContent = 'הייבוא נכשל: ' + (e.message || e); }
 };
+
+// ---------- אותיות למשחקי כיתה א' (grade1_letters: קריאה לכולם, כתיבה רק להורים) ----------
+const ALL_LETTERS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר', 'ש', 'ת'];
+let savedLetters = [], lettersMeta = {}, pickedLetters = new Set(), lettersDirty = false;
+function renderLetters() {
+    $('#letters-grid').innerHTML = ALL_LETTERS.map(l =>
+        `<button class="${pickedLetters.has(l) ? 'on' : ''}" data-letter="${l}">${l}</button>`).join('');
+    $$('#letters-grid [data-letter]').forEach(b => b.onclick = () => {
+        const l = b.dataset.letter;
+        if (pickedLetters.has(l)) pickedLetters.delete(l); else pickedLetters.add(l);
+        lettersDirty = true; renderLetters();
+    });
+    const picked = ALL_LETTERS.filter(l => pickedLetters.has(l));
+    let status = picked.length ? 'נבחרו: ' + picked.join(' ') : 'לא נבחרו אותיות';
+    if (lettersDirty) status += ' · עוד לא נשמר';
+    else if (savedLetters.length) status += ` · נשמר${lettersMeta.by ? ' ע"י ' + lettersMeta.by : ''}${lettersMeta.at ? ' ב-' + new Date(lettersMeta.at).toLocaleDateString('he-IL') : ''}`;
+    $('#letters-status').textContent = status;
+}
+$('#letters-clear').onclick = () => { pickedLetters = new Set(); lettersDirty = true; renderLetters(); };
+$('#letters-save').onclick = () => {
+    const letters = ALL_LETTERS.filter(l => pickedLetters.has(l));
+    if (letters.length === 1) { alert('צריך לבחור לפחות 2 אותיות.'); return; }
+    set(ref(db, 'grade1_letters'), { letters, by: me.name, at: new Date().toISOString() })
+        .then(() => { lettersDirty = false; renderLetters(); }).catch(showWriteError);
+};
+renderLetters();
 
 // ---------- לשוניות ----------
 $$('#tabs button').forEach(b => b.onclick = () => {

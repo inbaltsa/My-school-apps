@@ -335,6 +335,17 @@ function addGrade1PhonoSet(g) {
   addGrade1PhonoSet({ setId: 'mix', pre: 'g1p4_', sounds, rhymes: true });
 })();
 
+// "האותיות שבחרנו" (set=my): הצלילים של האותיות שההורים בחרו, לפי האוזן (כּ→ק, ע→א, ת→ט, כ→ח)
+(function () {
+  let letters = [];
+  try { letters = JSON.parse(localStorage.getItem('g1-chosen-letters') || '[]'); } catch (e) {}
+  if (!Array.isArray(letters)) letters = [];
+  const BY_EAR = { 'כ': 'ק', 'ע': 'א', 'ת': 'ט' };
+  const sounds = [...new Set(letters.map(l => BY_EAR[l] || l))]
+    .filter(s => PHONO_SOUNDS[s] && PHONO_WORDS.filter(w => w.init === s).length >= 3);
+  if (sounds.length >= 2) addGrade1PhonoSet({ setId: 'my', pre: 'g1p7_', sounds });
+})();
+
 function getPhonoStationById(id) {
   return PHONO_STATIONS.find(s => s.id === id) ||
          GRADE1_PHONO_STATIONS.find(s => s.id === id) || null;

@@ -117,12 +117,12 @@
   <div class="tracks" id="tracks"></div>
   <p class="footnote" id="footnote">אותו סט משחקים כמו במסע הגדול — רק עם חמש האותיות הראשונות 💛</p>
 
-  <script src="reading-data.js?v=27"></script>
+  <script src="reading-data.js?v=28"></script>
   <script src="reading-progress.js?v=16"></script>
   <script src="reading-profile.js?v=16"></script>
   <script src="reading-voices.js?v=19"></script>
   <script src="reading-engine.js?v=20"></script>
-  <script src="phono-data.js?v=31"></script>
+  <script src="phono-data.js?v=32"></script>
   <script>
     document.getElementById('logo').innerHTML = RG.unicorn(32);
     document.getElementById('heroUni').innerHTML = RG.unicorn(80);
@@ -145,13 +145,35 @@
     const stations = GRADE1_STATIONS.filter(s => s.setId === SET.id);
     const phonoStations = (window.GRADE1_PHONO_STATIONS || []).filter(s => s.setId === SET.id);
 
-    document.title = (SET.random ? 'כל האותיות' : 'אותיות ' + SET.label) + " · כיתה א' 🌱";
-    document.getElementById('setTitle').textContent = SET.random ? 'כל האותיות' : 'אותיות ' + SET.label;
+    // האותיות שבחרנו: מושכים את הבחירה העדכנית מ-Firebase (קריאה ציבורית, בלי SDK).
+    // אם היא השתנתה — שומרים ומרעננים פעם אחת, כדי שכל התחנות ייבנו מחדש עם האותיות החדשות.
+    if (SET.chosen) {
+      fetch('https://homework-barad-default-rtdb.europe-west1.firebasedatabase.app/grade1_letters.json', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(v => {
+          const fresh = v && Array.isArray(v.letters) ? v.letters : null;
+          if (!fresh) return;
+          let old = null;
+          try { old = localStorage.getItem(G1_CHOSEN_KEY); } catch (e) {}
+          const now = JSON.stringify(fresh);
+          if (old !== now) {
+            try { localStorage.setItem(G1_CHOSEN_KEY, now); } catch (e) { return; }
+            location.reload();
+          }
+        })
+        .catch(() => {});
+    }
+
+    document.title = (SET.chosen ? 'האותיות שבחרנו' : SET.random ? 'כל האותיות' : 'אותיות ' + SET.label) + " · כיתה א' 🌱";
+    document.getElementById('setTitle').textContent = SET.chosen ? 'האותיות שבחרנו' : SET.random ? 'כל האותיות' : 'אותיות ' + SET.label;
     document.getElementById('abc').textContent = SET.random ? 'א ב ג … ת 🎲' : SET.letters.join(' ');
     document.querySelector('.hero h1').textContent =
+      SET.chosen ? (SET.empty ? 'עוד לא בחרו אותיות 🙂' : 'משחקים עם האותיות שבחרנו') :
       SET.random ? 'משחקים עם כל האותיות' :
       SET.review ? 'חוזרים על כל האותיות א–י' : "האותיות של כיתה א'";
     document.getElementById('footnote').textContent =
+      SET.chosen ? (SET.empty ? 'בינתיים משחקים עם א–ה. כשאמא או אבא יבחרו אותיות, הן יופיעו כאן 💛'
+                              : 'האותיות שאמא ואבא בחרו: ' + SET.letters.join(' ') + ' 💛') :
       SET.random ? 'בכל פעם שפותחים משחק מוגרלות 5–6 אותיות חדשות 🎲' :
       SET.review ? 'כל עשר האותיות מתערבבות — בכל משחק מגרילים אותיות אחרות 💛'
       : 'אותו סט משחקים כמו במסע הגדול — רק עם האותיות ' + SET.letters.join(' ') + ' 💛';
