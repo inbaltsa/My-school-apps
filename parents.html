@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FEFBF2">
+<title>לוח הורים – ראש פתוח</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--
+    לוח הורים: שיעורי בית ומבחנים, לוח שבועי (חוגים, טיפולים, הסעות) ומשימות שבועיות.
+    המאגר והאתר ציבוריים, ולכן אין כאן שום מידע משפחתי בקוד.
+    כל המידע נשמר ב-Realtime Database תחת family/, ורק משתמשים ב-parents/{uid} = true יכולים לקרוא ולכתוב אותו.
+-->
+<style>
+    :root {
+        --paper: #FEFBF2;
+        --ink: #2B2A33;
+        --soft: #6B6875;
+        --line: #EDE6D6;
+        --accent: #E8667F;
+        --primary: #5c6bc0;
+        --ok: #2e7d32;
+        --g1: #F4A259;
+        --g4: #5BBA6F;
+        --g6: #5c6bc0;
+        --all: #9C7AC9;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: 'Rubik', Arial, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        line-height: 1.5;
+        overflow-x: hidden;
+    }
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("assets/images/doodles-bg.svg");
+        background-size: 420px 420px;
+        opacity: .12;
+    }
+    .wrap { position: relative; max-width: 1000px; margin: 0 auto; padding: 16px 14px 60px; }
+
+    header.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    header.top h1 { margin: 0; font-size: 1.9rem; font-weight: 900; flex: 1; }
+    header.top h1 .open { color: var(--accent); }
+    .user-chip { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--soft); }
+    .user-chip button { font-size: .85rem; }
+
+    button, .btn {
+        font-family: inherit; font-size: 1rem; cursor: pointer;
+        border: 2px solid var(--line); background: #fff; color: var(--ink);
+        border-radius: 12px; padding: 8px 14px;
+    }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
+    button.ghost { background: transparent; }
+    button.small { padding: 3px 9px; font-size: .85rem; border-radius: 9px; }
+    button:disabled { opacity: .5; cursor: default; }
+
+    .center-box {
+        background: #fff; border: 2px solid var(--line); border-radius: 18px;
+        padding: 28px 20px; text-align: center; margin: 40px auto; max-width: 460px;
+    }
+    .center-box p { color: var(--soft); }
+
+    nav.tabs { display: flex; gap: 6px; margin: 16px 0 14px; overflow-x: auto; padding-bottom: 2px; }
+    nav.tabs button { white-space: nowrap; border-radius: 999px; }
+    nav.tabs button.active { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .box {
+        background: #fff; border: 2px solid var(--line); border-radius: 16px;
+        padding: 14px 16px; margin-bottom: 14px;
+    }
+    .box h2 { margin: 0 0 10px; font-size: 1.2rem; }
+    .box h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .muted { color: var(--soft); font-size: .9rem; }
+    .empty { color: var(--soft); font-size: .95rem; padding: 4px 0; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+
+    .kid {
+        display: inline-block; font-size: .78rem; font-weight: 700; color: #fff;
+        padding: 1px 9px; border-radius: 999px; background: var(--all); white-space: nowrap;
+    }
+    .kid.k1 { background: var(--g1); }
+    .kid.k4 { background: var(--g4); }
+    .kid.k6 { background: var(--g6); }
+
+    ul.list { list-style: none; margin: 0; padding: 0; }
+    ul.list li {
+        display: flex; align-items: flex-start; gap: 10px;
+        padding: 9px 0; border-bottom: 1px dashed var(--line);
+    }
+    ul.list li:last-child { border-bottom: none; }
+    .li-main { flex: 1; min-width: 0; }
+    .li-title { font-weight: 500; }
+    .li-sub { color: var(--soft); font-size: .85rem; }
+    .li-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .done-tag { color: var(--ok); font-weight: 700; font-size: .85rem; }
+    .late { color: #c62828; font-weight: 700; }
+    li.is-done .li-title { text-decoration: line-through; color: var(--soft); }
+
+    .exam-date {
+        display: inline-block; background: #e53935; color: #fff; font-weight: 700;
+        border-radius: 10px; padding: 2px 9px; font-size: .85rem; white-space: nowrap;
+    }
+    .exam-date.soon { background: #b71c1c; }
+
+    /* לוח שבועי */
+    .week { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .day { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+    .day.empty-day { padding: 6px 12px; }
+    .day.empty-day h3 { margin: 0; color: var(--soft); font-weight: 500; }
+    .day.today { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,102,127,.15); }
+    .day h3 { margin: 0 0 6px; font-size: 1.05rem; display: flex; justify-content: space-between; }
+    .day h3 .today-tag { font-size: .75rem; color: var(--accent); }
+    .ev { border-right: 4px solid var(--all); padding: 6px 8px; margin: 6px 0; background: #faf8f3; border-radius: 8px; }
+    .ev.k1 { border-right-color: var(--g1); }
+    .ev.k4 { border-right-color: var(--g4); }
+    .ev.k6 { border-right-color: var(--g6); }
+    .ev-time { font-weight: 700; font-size: .9rem; direction: ltr; unicode-bidi: isolate; }
+    .ev-title { font-weight: 500; }
+    .ev-meta { font-size: .82rem; color: var(--soft); }
+    .ev-ride { font-size: .85rem; margin-top: 2px; }
+    .ev-ride .need { color: #c62828; font-weight: 700; }
+    .ev-actions { margin-top: 4px; display: flex; gap: 4px; }
+
+    /* טפסים */
+    form.edit { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+    form.edit label { display: flex; flex-direction: column; gap: 3px; font-size: .85rem; color: var(--soft); }
+    form.edit .wide { grid-column: 1 / -1; }
+    input, select, textarea {
+        font-family: inherit; font-size: 1rem; border: 2px solid var(--line);
+        border-radius: 10px; padding: 7px 9px; background: #fff; color: var(--ink); width: 100%;
+    }
+    textarea { min-height: 50px; resize: vertical; }
+    .form-buttons { display: flex; gap: 8px; grid-column: 1 / -1; }
+    details.adder > summary { cursor: pointer; font-weight: 700; color: var(--primary); list-style: none; }
+    details.adder > summary::-webkit-details-marker { display: none; }
+    details.adder[open] > summary { margin-bottom: 12px; }
+
+    .check {
+        width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px; border: 2px solid #bbb;
+        background: #fff; cursor: pointer; padding: 0; font-size: 1rem; line-height: 1; color: #fff;
+    }
+    .check.on { background: var(--ok); border-color: var(--ok); }
+
+    .progress { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 4px 0 10px; }
+    .progress > div { height: 100%; background: var(--ok); width: 0; transition: width .3s; }
+
+    .filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter button { border-radius: 999px; font-size: .9rem; padding: 4px 12px; }
+    .filter button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .note { font-size: .85rem; color: var(--soft); margin-top: 6px; }
+    .error-line { font-size: .8rem; color: #999; margin-top: 6px; direction: ltr; text-align: right; }
+
+    @media (max-width: 520px) {
+        header.top h1 { font-size: 1.5rem; }
+        .grid { grid-template-columns: 1fr; }
+        .week { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header class="top">
+        <h1>לוח <span class="open">הורים</span> 👨‍👩‍👧‍👧</h1>
+        <div class="user-chip" id="user-chip" hidden>
+            <span id="user-name"></span>
+            <button class="small ghost" id="logout-btn">התנתקות</button>
+        </div>
+    </header>
+
+    <!-- מצבי כניסה -->
+    <div class="center-box" id="state-loading">
+        <p>טוען…</p>
+        <div class="error-line" id="load-error"></div>
+    </div>
+    <div class="center-box" id="state-login" hidden>
+        <h2>כניסה ללוח ההורים</h2>
+        <p>הלוח פתוח רק להורים. צריך להתחבר עם חשבון Google.</p>
+        <button class="primary" id="login-btn">התחברות עם Google</button>
+        <div class="error-line" id="login-error"></div>
+    </div>
+    <div class="center-box" id="state-denied" hidden>
+        <h2>🔒 אין הרשאה</h2>
+        <p>החשבון <b id="denied-email"></b> לא נמצא ברשימת ההורים.</p>
+        <p class="muted">אם זה החשבון שלך, צריך להוסיף אותו ב-Firebase. זה המזהה שלו:</p>
+        <p><code id="denied-uid" style="direction:ltr;display:inline-block;user-select:all"></code></p>
+        <button id="switch-btn">להתחבר עם חשבון אחר</button>
+    </div>
+
+    <!-- הלוח עצמו -->
+    <main id="app" hidden>
+        <nav class="tabs" id="tabs">
+            <button data-tab="today" class="active">📅 היום</button>
+            <button data-tab="school">📚 שיעורי בית ומבחנים</button>
+            <button data-tab="week">🗓️ לוח שבועי</button>
+            <button data-tab="tasks">✅ משימות השבוע</button>
+            <button data-tab="settings">⚙️ הגדרות</button>
+        </nav>
+
+        <!-- היום -->
+        <section class="panel active" id="panel-today">
+            <div class="grid">
+                <div class="box">
+                    <h2 id="today-title">היום</h2>
+                    <div id="today-schedule"></div>
+                </div>
+                <div class="box">
+                    <h2>מחר</h2>
+                    <div id="tomorrow-schedule"></div>
+                </div>
+                <div class="box">
+                    <h2>✅ משימות פתוחות השבוע</h2>
+                    <div id="today-tasks"></div>
+                </div>
+                <div class="box">
+                    <h2>📝 מבחנים קרובים</h2>
+                    <div id="today-exams"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- שיעורי בית ומבחנים -->
+        <section class="panel" id="panel-school">
+            <div class="filter" id="school-filter"></div>
+            <div class="box">
+                <h2>📝 מבחנים קרובים</h2>
+                <div id="school-exams"></div>
+            </div>
+            <div class="box">
+                <h2>📚 שיעורי בית</h2>
+                <p class="muted">מהמשו"ב ומהמשימות הידניות באתר, משבוע שעבר והלאה. ✔ = הילדה סימנה "עשיתי" באתר.</p>
+                <div id="school-homework"></div>
+                <div class="error-line" id="done-error"></div>
+            </div>
+        </section>
+
+        <!-- לוח שבועי -->
+        <section class="panel" id="panel-week">
+            <div class="box">
+                <details class="adder" id="ev-adder">
+                    <summary>➕ הוספת חוג / טיפול / פעילות</summary>
+                    <form class="edit" id="ev-form" autocomplete="off">
+                        <input type="hidden" name="eid">
+                        <label class="wide">מה זה?
+                            <input name="title" required maxlength="80" placeholder="למשל: חוג התעמלות, ריפוי בעיסוק">
+                        </label>
+                        <label>סוג
+                            <select name="kind">
+                                <option value="חוג">חוג</option>
+                                <option value="טיפול">טיפול</option>
+                                <option value="אחר">אחר</option>
+                            </select>
+                        </label>
+                        <label>מי
+                            <select name="kid" class="kid-select"></select>
+                        </label>
+                        <label>יום
+                            <select name="day" class="day-select"></select>
+                        </label>
+                        <label>משעה <input type="time" name="start" required></label>
+                        <label>עד שעה <input type="time" name="end"></label>
+                        <label>מקום <input name="place" maxlength="80"></label>
+                        <label>🚗 מסיע/ה לשם <input name="dropoff" maxlength="40" list="people-list" placeholder="מי לוקח?"></label>
+                        <label>🏠 אוסף/ת <input name="pickup" maxlength="40" list="people-list" placeholder="מי מחזיר?"></label>
+                        <label class="wide">הערות <textarea name="notes" maxlength="300"></textarea></label>
+                        <div class="form-buttons">
+                            <button class="primary" type="submit">שמירה</button>
+                            <button type="button" class="cancel">ביטול</button>
+                        </div>
+                    </form>
+                </details>
+            </div>
+            <div class="filter" id="week-filter"></div>
+            <div class="week" id="week-grid"></div>
+        </section>
+
+        <!-- משימות השבוע -->
+        <section class="panel" id="panel-tasks">
+            <div class="box">
+                <h2 id="tasks-week-title">משימות השבוע</h2>
+                <div class="progress"><div id="tasks-progress"></div></div>
+                <div class="muted" id="tasks-count"></div>
+                <div id="tasks-list"></div>
+                <p class="note">משימה קבועה חוזרת כל שבוע, והסימון שלה מתאפס ביום ראשון. משימה "רק השבוע" נעלמת בשבוע הבא.</p>
+            </div>
+            <div class="box">
+                <details class="adder" id="task-adder">
+                    <summary>➕ הוספת משימה</summary>
+                    <form class="edit" id="task-form" autocomplete="off">
+                        <input type="hidden" name="eid">
+                        <label class="wide">משימה
+                            <input name="title" required maxlength="100" placeholder="למשל: לחתום על יומן, לשלם לחוג">
+                        </label>
+                        <label>בשביל מי
+                            <select name="kid" class="kid-select"></select>
+                        </label>
+                        <label>באיזה יום
+                            <select name="day">
+                                <option value="-1">בכל השבוע</option>
+                            </select>
+                        </label>
+                        <label>אחראי/ת <input name="who" maxlength="40" list="people-list" placeholder="(לא חובה)"></label>
+                        <label>חוזרת?
+                            <select name="repeat">
+                                <option value="weekly">כל שבוע</option>
+                                <option value="once">רק השבוע</option>
+                            </select>
+                        </label>
+                        <div class="form-buttons">
+                            <button class="primary" type="submit">שמירה</button>
+                            <button type="button" class="cancel">ביטול</button>
+                        </div>
+                    </form>
+                </details>
+            </div>
+        </section>
+
+        <!-- הגדרות -->
+        <section class="panel" id="panel-settings">
+            <div class="box">
+                <h2>שמות הבנות</h2>
+                <p class="muted">השמות נשמרים רק במסד המוגן, לא בקוד של האתר.</p>
+                <form class="edit" id="kids-form" autocomplete="off">
+                    <label>כיתה א' <input name="k1" maxlength="20"></label>
+                    <label>כיתה ד' <input name="k4" maxlength="20"></label>
+                    <label>כיתה ו' <input name="k6" maxlength="20"></label>
+                    <div class="form-buttons"><button class="primary" type="submit">שמירה</button></div>
+                </form>
+            </div>
+            <div class="box">
+                <h2>מי נכנס ללוח</h2>
+                <div id="members-list"></div>
+            </div>
+        </section>
+
+        <datalist id="people-list"></datalist>
+    </main>
+</div>
+
+<!-- שיעורי הבית של האתר (קבצים ציבוריים שכבר קיימים) -->
+<script src="homework_data.js"></script>
+<script src="homework_manual.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js";
+import { getDatabase, ref, get, set, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAi0YrEfLEr7GK2VRjJ9FOuhz4066_7T5M",
+    authDomain: "homework-barad.firebaseapp.com",
+    databaseURL: "https://homework-barad-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "homework-barad",
+    storageBucket: "homework-barad.firebasestorage.app",
+    messagingSenderId: "324035760311",
+    appId: "1:324035760311:web:2b9793e3924cc2840a3d32"
+};
+
+const app = initializeApp(firebaseConfig, "parents-app");
+try {
+    initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider('6Lc3ybEsAAAAAJpdWESSOGNXCqW764S9qIpsbc0k'),
+        isTokenAutoRefreshEnabled: true
+    });
+} catch (e) { console.warn('App Check:', e.message); }
+
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+// ---------- עזרים ----------
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+function escapeHTML(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const GRADES = [
+    { key: '1', label: "כיתה א'", page: 'grade-1.html' },
+    { key: '4', label: "כיתה ד'", page: 'grade-4.html' },
+    { key: '6', label: "כיתה ו'", page: 'grade-6.html' }
+];
+
+function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+function ymd(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function weekKey(d = new Date()) {           // תאריך יום ראשון של השבוע
+    const s = startOfDay(d); s.setDate(s.getDate() - s.getDay()); return ymd(s);
+}
+function shortDate(d) { return d.getDate() + '.' + (d.getMonth() + 1); }
+function daysUntil(d) { return Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); }
+function whenText(d) {
+    const n = daysUntil(d);
+    if (n === 0) return 'היום';
+    if (n === 1) return 'מחר';
+    if (n === -1) return 'אתמול';
+    if (n > 1) return 'בעוד ' + n + ' ימים';
+    return 'לפני ' + (-n) + ' ימים';
+}
+// "15/12" ← תאריך מלא. השנה נקבעת לפי הקרבה להיום.
+function parseDM(s) {
+    const m = String(s || '').match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})/);
+    if (!m) return null;
+    const today = startOfDay(new Date());
+    let d = new Date(today.getFullYear(), +m[2] - 1, +m[1]);
+    if (d - today > 180 * 86400000) d.setFullYear(d.getFullYear() - 1);
+    else if (today - d > 180 * 86400000) d.setFullYear(d.getFullYear() + 1);
+    return d;
+}
+
+// ---------- מצב ----------
+let me = null;               // { uid, name, email }
+let kidNames = {};           // { '1': 'שם', ... }
+let schedule = {};           // family/schedule
+let tasks = {};              // family/tasks
+let checks = {};             // family/checks/{weekKey}
+let members = {};            // family/members
+let exams = [];              // מבחנים מעמודי הכיתות
+let doneByGrade = null;      // { '4': Set(taskIds) } או null אם אין הרשאה
+let schoolFilter = 'all';
+let weekFilter = 'all';
+const unsub = [];
+
+function kidLabel(k) {
+    if (k === 'all' || !k) return 'כולן';
+    const g = GRADES.find(g => g.key === String(k));
+    return (kidNames[k] && kidNames[k].trim()) || (g ? g.label : k);
+}
+function kidBadge(k) {
+    const cls = ['1', '4', '6'].includes(String(k)) ? ' k' + k : '';
+    return `<span class="kid${cls}">${escapeHTML(kidLabel(k))}</span>`;
+}
+
+function show(id) {
+    for (const s of ['state-loading', 'state-login', 'state-denied']) $('#' + s).hidden = (s !== id);
+    $('#app').hidden = (id !== 'app');
+    $('#user-chip').hidden = !(id === 'app' || id === 'state-denied');
+}
+
+// ---------- התחברות ----------
+async function login() {
+    $('#login-error').textContent = '';
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+    catch (e) { $('#login-error').textContent = e.message || String(e); }
+}
+$('#login-btn').onclick = login;
+$('#logout-btn').onclick = () => signOut(auth);
+$('#switch-btn').onclick = async () => { await signOut(auth); login(); };
+
+onAuthStateChanged(auth, async (user) => {
+    while (unsub.length) { try { unsub.pop()(); } catch (e) {} }
+    if (checksUnsub) { checksUnsub(); checksUnsub = null; }
+    if (!user) { me = null; show('state-login'); return; }
+    me = { uid: user.uid, name: user.displayName || (user.email || '').split('@')[0], email: user.email || '' };
+    $('#user-name').textContent = me.name;
+    let allowed = false;
+    try { allowed = (await get(ref(db, 'parents/' + user.uid))).val() === true; }
+    catch (e) { allowed = false; }
+    if (!allowed) {
+        $('#denied-email').textContent = me.email;
+        $('#denied-uid').textContent = user.uid;
+        show('state-denied');
+        return;
+    }
+    show('app');
+    startApp();
+});
+
+// ---------- טעינת הנתונים ----------
+function listen(path, cb) {
+    unsub.push(onValue(ref(db, path), snap => cb(snap.val() || {}), err => {
+        console.warn(path, err.message);
+        $('#load-error').textContent = path + ': ' + err.message;
+    }));
+}
+
+function startApp() {
+    update(ref(db, 'family/members/' + me.uid), { name: me.name, lastSeen: new Date().toISOString() }).catch(() => {});
+    listen('family/kids', v => { kidNames = v; fillKidForms(); renderAll(); });
+    listen('family/members', v => { members = v; renderPeople(); });
+    listen('family/schedule', v => { schedule = v; renderWeek(); renderToday(); });
+    listen('family/tasks', v => { tasks = v; renderTasks(); renderToday(); });
+    listenChecks();
+    loadExams();
+    loadDone();
+    renderAll();
+}
+
+// מבחנים: נקראים מתוך עמודי הכיתות (data-exam-date), כמו ב-exam-manager.js
+async function loadExams() {
+    const all = [];
+    await Promise.all(GRADES.map(async g => {
+        try {
+            const html = await (await fetch(g.page, { cache: 'no-cache' })).text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const els = [...doc.querySelectorAll('[data-exam-date]')];
+            const seen = new Set();
+            // קודם כרטיסים עם כותרת, ואז כרטיסים בלי כותרת רק אם אין עוד מבחן באותו תאריך
+            for (const el of els.filter(e => e.hasAttribute('data-exam-title')).concat(els.filter(e => !e.hasAttribute('data-exam-title')))) {
+                const date = el.getAttribute('data-exam-date');
+                const title = el.getAttribute('data-exam-title');
+                const box = el.closest('details.subject-box');
+                const subject = box ? (box.querySelector('summary')?.textContent || '').trim() : '';
+                if (seen.has(date + '|' + (title || subject)) || (!title && [...seen].some(k => k.startsWith(date + '|')))) continue;
+                seen.add(date + '|' + (title || subject));
+                const [y, m, d] = date.split('-').map(Number);
+                if (!y) continue;
+                all.push({ grade: g.key, date: new Date(y, m - 1, d), title: title || ('מבחן ' + subject),
+                           desc: el.getAttribute('data-exam-desc') || '', subject });
+            }
+        } catch (e) { console.warn('exams', g.page, e.message); }
+    }));
+    exams = all.sort((a, b) => a.date - b.date);
+    renderSchool(); renderToday();
+}
+
+// "עשיתי" של הבנות: done/{uid} + users/{uid}/grade (צריך הרשאת קריאה להורים)
+async function loadDone() {
+    try {
+        const [users, done] = await Promise.all([get(ref(db, 'users')), get(ref(db, 'done'))]);
+        const u = users.val() || {}, d = done.val() || {};
+        const map = {};
+        for (const uid of Object.keys(d)) {
+            const g = String(u[uid]?.grade ?? '');
+            if (!g) continue;
+            (map[g] = map[g] || new Set());
+            for (const id of Object.keys(d[uid] || {})) map[g].add(String(id));
+        }
+        doneByGrade = map;
+        $('#done-error').textContent = '';
+    } catch (e) {
+        doneByGrade = null;
+        $('#done-error').textContent = 'לא הצלחתי לקרוא את הסימונים של הבנות: ' + (e.message || e);
+    }
+    renderSchool(); renderToday();
+}
+
+function homeworkList() {
+    const raw = [].concat(typeof homeworkData !== 'undefined' ? homeworkData : [],
+                          typeof manualTasks !== 'undefined' ? manualTasks : []);
+    const from = startOfDay(new Date()); from.setDate(from.getDate() - 7);
+    return raw.map(h => ({ ...h, grade: String(h.grade), when: parseDM(h.date) }))
+        .filter(h => GRADES.some(g => g.key === h.grade) && h.when && h.when >= from)
+        .sort((a, b) => b.when - a.when);
+}
+function isHwDone(h) { return !!(doneByGrade && doneByGrade[h.grade] && doneByGrade[h.grade].has(String(h.id))); }
+
+// ---------- ציור ----------
+function renderAll() { renderSchool(); renderWeek(); renderTasks(); renderToday(); renderPeople(); }
+
+function filterButtons(container, current, onPick) {
+    const opts = [['all', 'כולן']].concat(GRADES.map(g => [g.key, kidLabel(g.key)]));
+    container.innerHTML = opts.map(([k, l]) =>
+        `<button data-k="${k}" class="${k === current ? 'active' : ''}">${escapeHTML(l)}</button>`).join('');
+    $$('button', container).forEach(b => b.onclick = () => onPick(b.dataset.k));
+}
+
+function examsHTML(list) {
+    if (!list.length) return '<div class="empty">אין מבחנים קרובים 🎉</div>';
+    return '<ul class="list">' + list.map(e => {
+        const n = daysUntil(e.date);
+        return `<li><div class="li-main">
+            <div class="li-title">${kidBadge(e.grade)} ${escapeHTML(e.title)}</div>
+            ${e.desc ? `<div class="li-sub">${escapeHTML(e.desc)}</div>` : ''}
+        </div><div><span class="exam-date${n <= 3 ? ' soon' : ''}">${shortDate(e.date)}</span>
+            <div class="li-sub" style="text-align:center">${whenText(e.date)}</div></div></li>`;
+    }).join('') + '</ul>';
+}
+function upcomingExams(kid) {
+    return exams.filter(e => daysUntil(e.date) >= 0 && (kid === 'all' || e.grade === kid));
+}
+
+function renderSchool() {
+    filterButtons($('#school-filter'), schoolFilter, k => { schoolFilter = k; renderSchool(); });
+    $('#school-exams').innerHTML = examsHTML(upcomingExams(schoolFilter));
+    const hw = homeworkList().filter(h => schoolFilter === 'all' || h.grade === schoolFilter);
+    if (!hw.length) { $('#school-homework').innerHTML = '<div class="empty">אין שיעורי בית מהשבוע האחרון.</div>'; return; }
+    $('#school-homework').innerHTML = '<ul class="list">' + hw.map(h => {
+        const done = isHwDone(h);
+        const status = doneByGrade == null ? '' : done ? '<span class="done-tag">✔ עשתה</span>'
+                     : (daysUntil(h.when) < 0 ? '<span class="late">עוד לא</span>' : '<span class="muted">עוד לא</span>');
+        return `<li class="${done ? 'is-done' : ''}"><div class="li-main">
+            <div class="li-title">${escapeHTML(h.task)}</div>
+            <div class="li-sub">${kidBadge(h.grade)} ${escapeHTML(h.subject)} · ${shortDate(h.when)} (${whenText(h.when)})</div>
+        </div><div>${status}</div></li>`;
+    }).join('') + '</ul>';
+}
+
+function eventsForDay(day, kid = 'all') {
+    return Object.entries(schedule)
+        .map(([id, e]) => ({ id, ...e }))
+        .filter(e => +e.day === day && (kid === 'all' || e.kid === kid || e.kid === 'all'))
+        .sort((a, b) => String(a.start).localeCompare(String(b.start)));
+}
+function rideHTML(label, v) {
+    return `${label} ${v && v.trim() ? escapeHTML(v) : '<span class="need">עוד לא נקבע</span>'}`;
+}
+function eventHTML(e, withActions) {
+    const time = escapeHTML(e.start || '') + (e.end ? '–' + escapeHTML(e.end) : '');
+    const cls = ['1', '4', '6'].includes(String(e.kid)) ? ' k' + e.kid : '';
+    return `<div class="ev${cls}">
+        <div><span class="ev-time">${time}</span> · <span class="ev-title">${escapeHTML(e.title)}</span></div>
+        <div class="ev-meta">${kidBadge(e.kid)} ${escapeHTML(e.kind || '')}${e.place ? ' · 📍 ' + escapeHTML(e.place) : ''}</div>
+        <div class="ev-ride">${rideHTML('🚗', e.dropoff)} · ${rideHTML('🏠', e.pickup)}</div>
+        ${e.notes ? `<div class="ev-meta">${escapeHTML(e.notes)}</div>` : ''}
+        ${withActions ? `<div class="ev-actions">
+            <button class="small" data-edit-ev="${escapeHTML(e.id)}">עריכה</button>
+            <button class="small" data-del-ev="${escapeHTML(e.id)}">מחיקה</button></div>` : ''}
+    </div>`;
+}
+
+function renderWeek() {
+    filterButtons($('#week-filter'), weekFilter, k => { weekFilter = k; renderWeek(); });
+    const today = new Date().getDay();
+    $('#week-grid').innerHTML = DAYS.map((name, i) => {
+        const evs = eventsForDay(i, weekFilter);
+        return `<div class="day${i === today ? ' today' : ''}${evs.length ? '' : ' empty-day'}">
+            <h3>יום ${name}${i === today ? '<span class="today-tag">היום</span>' : ''}</h3>
+            ${evs.map(e => eventHTML(e, true)).join('')}
+        </div>`;
+    }).join('');
+    $$('[data-edit-ev]').forEach(b => b.onclick = () => editEvent(b.dataset.editEv));
+    $$('[data-del-ev]').forEach(b => b.onclick = () => {
+        const e = schedule[b.dataset.delEv];
+        if (e && confirm('למחוק את "' + e.title + '"?')) remove(ref(db, 'family/schedule/' + b.dataset.delEv)).catch(showWriteError);
+    });
+}
+
+function weekTasks() {
+    const wk = weekKey();
+    return Object.entries(tasks).map(([id, t]) => ({ id, ...t }))
+        .filter(t => !t.once || t.once === wk)
+        .sort((a, b) => ((+a.day < 0 ? 9 : +a.day) - (+b.day < 0 ? 9 : +b.day)) || String(a.title).localeCompare(String(b.title), 'he'));
+}
+function taskHTML(t, withActions) {
+    const c = checks[t.id];
+    const bits = [kidBadge(t.kid)];
+    bits.push(+t.day >= 0 ? 'יום ' + DAYS[+t.day] : 'בכל השבוע');
+    if (t.who) bits.push('אחראי/ת: ' + escapeHTML(t.who));
+    if (t.once) bits.push('רק השבוע');
+    return `<li class="${c ? 'is-done' : ''}">
+        <button class="check${c ? ' on' : ''}" data-check="${escapeHTML(t.id)}" aria-label="סימון">${c ? '✓' : ''}</button>
+        <div class="li-main"><div class="li-title">${escapeHTML(t.title)}</div>
+            <div class="li-sub">${bits.join(' · ')}</div>
+            ${c ? `<div class="done-tag">✓ ${escapeHTML(c.by || '')}${c.at ? ' · ' + escapeHTML(new Date(c.at).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' })) : ''}</div>` : ''}
+        </div>
+        ${withActions ? `<div class="li-actions">
+            <button class="small" data-edit-task="${escapeHTML(t.id)}">✏️</button>
+            <button class="small" data-del-task="${escapeHTML(t.id)}">🗑️</button></div>` : ''}
+    </li>`;
+}
+function bindTaskButtons(root) {
+    $$('[data-check]', root).forEach(b => b.onclick = () => {
+        const id = b.dataset.check, path = 'family/checks/' + weekKey() + '/' + id;
+        (checks[id] ? remove(ref(db, path)) : set(ref(db, path), { by: me.name, uid: me.uid, at: new Date().toISOString() }))
+            .catch(showWriteError);
+    });
+    $$('[data-edit-task]', root).forEach(b => b.onclick = () => editTask(b.dataset.editTask));
+    $$('[data-del-task]', root).forEach(b => b.onclick = () => {
+        const t = tasks[b.dataset.delTask];
+        if (t && confirm('למחוק את המשימה "' + t.title + '"?')) remove(ref(db, 'family/tasks/' + b.dataset.delTask)).catch(showWriteError);
+    });
+}
+
+function renderTasks() {
+    const list = weekTasks();
+    const done = list.filter(t => checks[t.id]).length;
+    const sun = new Date(weekKey() + 'T00:00:00'), sat = new Date(sun); sat.setDate(sat.getDate() + 6);
+    $('#tasks-week-title').textContent = `משימות השבוע (${shortDate(sun)} עד ${shortDate(sat)})`;
+    $('#tasks-progress').style.width = list.length ? (100 * done / list.length) + '%' : '0';
+    $('#tasks-count').textContent = list.length ? `בוצעו ${done} מתוך ${list.length}` : '';
+    $('#tasks-list').innerHTML = list.length ? '<ul class="list">' + list.map(t => taskHTML(t, true)).join('') + '</ul>'
+        : '<div class="empty">עוד אין משימות. אפשר להוסיף למטה.</div>';
+    bindTaskButtons($('#tasks-list'));
+}
+
+function renderToday() {
+    const now = new Date(), d = now.getDay(), t = (d + 1) % 7;
+    $('#today-title').textContent = `היום, יום ${DAYS[d]} ${shortDate(now)}`;
+    const evToday = eventsForDay(d), evTom = eventsForDay(t);
+    $('#today-schedule').innerHTML = evToday.length ? evToday.map(e => eventHTML(e)).join('') : '<div class="empty">אין חוגים או טיפולים היום.</div>';
+    $('#tomorrow-schedule').innerHTML = evTom.length ? evTom.map(e => eventHTML(e)).join('') : '<div class="empty">אין חוגים או טיפולים מחר.</div>';
+    const open = weekTasks().filter(x => !checks[x.id] && (+x.day < 0 || +x.day <= d));
+    $('#today-tasks').innerHTML = open.length ? '<ul class="list">' + open.map(x => taskHTML(x)).join('') + '</ul>'
+        : '<div class="empty">אין משימות פתוחות להיום 👏</div>';
+    bindTaskButtons($('#today-tasks'));
+    $('#today-exams').innerHTML = examsHTML(upcomingExams('all').filter(e => daysUntil(e.date) <= 14));
+}
+
+function renderPeople() {
+    const names = new Set(Object.values(members).map(m => m && m.name).filter(Boolean));
+    ['הסעה', 'לבד'].forEach(n => names.add(n));
+    $('#people-list').innerHTML = [...names].map(n => `<option value="${escapeHTML(n)}">`).join('');
+    const rows = Object.values(members).filter(Boolean);
+    $('#members-list').innerHTML = rows.length ? '<ul class="list">' + rows.map(m =>
+        `<li><div class="li-main"><div class="li-title">${escapeHTML(m.name)}</div>
+         <div class="li-sub">נכנס/ה לאחרונה: ${m.lastSeen ? escapeHTML(new Date(m.lastSeen).toLocaleString('he-IL')) : '—'}</div></div></li>`
+    ).join('') + '</ul>' : '<div class="empty">—</div>';
+}
+
+// ---------- טפסים ----------
+function showWriteError(e) { alert('השמירה לא הצליחה: ' + (e.message || e)); }
+
+function fillKidForms() {
+    const opts = '<option value="all">כולן</option>' + GRADES.map(g =>
+        `<option value="${g.key}">${escapeHTML(kidLabel(g.key))}</option>`).join('');
+    $$('select.kid-select').forEach(s => { const v = s.value; s.innerHTML = opts; if (v) s.value = v; });
+    const f = $('#kids-form');
+    if (document.activeElement?.form !== f) for (const g of GRADES) f['k' + g.key].value = kidNames[g.key] || '';
+}
+function fillDaySelects() {
+    $$('select.day-select').forEach(s => s.innerHTML = DAYS.map((n, i) => `<option value="${i}">${n}</option>`).join(''));
+    $('#task-form').day.insertAdjacentHTML('beforeend', DAYS.map((n, i) => `<option value="${i}">${n}</option>`).join(''));
+}
+fillDaySelects();
+fillKidForms();
+
+function resetForm(form, adder) { form.reset(); form.elements.eid.value = ''; adder.open = false; }
+
+const evForm = $('#ev-form'), evAdder = $('#ev-adder');
+evForm.onsubmit = (ev) => {
+    ev.preventDefault();
+    const f = evForm, data = {};
+    for (const k of ['title', 'kind', 'kid', 'start', 'end', 'place', 'dropoff', 'pickup', 'notes']) data[k] = f.elements[k].value.trim();
+    data.day = +f.day.value;
+    data.updatedBy = me.name;
+    const p = f.elements.eid.value ? set(ref(db, 'family/schedule/' + f.elements.eid.value), data) : push(ref(db, 'family/schedule'), data);
+    p.then(() => resetForm(f, evAdder)).catch(showWriteError);
+};
+evForm.querySelector('.cancel').onclick = () => resetForm(evForm, evAdder);
+function editEvent(id) {
+    const e = schedule[id]; if (!e) return;
+    const f = evForm;
+    f.elements.eid.value = id;
+    for (const k of ['title', 'kind', 'kid', 'start', 'end', 'place', 'dropoff', 'pickup', 'notes']) f.elements[k].value = e[k] || '';
+    f.day.value = String(e.day);
+    evAdder.open = true;
+    evAdder.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+const taskForm = $('#task-form'), taskAdder = $('#task-adder');
+taskForm.onsubmit = (ev) => {
+    ev.preventDefault();
+    const f = taskForm;
+    const data = { title: f.elements.title.value.trim(), kid: f.kid.value, day: +f.day.value, who: f.who.value.trim(),
+                   once: f.repeat.value === 'once' ? weekKey() : null, updatedBy: me.name };
+    const p = f.elements.eid.value ? set(ref(db, 'family/tasks/' + f.elements.eid.value), data) : push(ref(db, 'family/tasks'), data);
+    p.then(() => resetForm(f, taskAdder)).catch(showWriteError);
+};
+taskForm.querySelector('.cancel').onclick = () => resetForm(taskForm, taskAdder);
+function editTask(id) {
+    const t = tasks[id]; if (!t) return;
+    const f = taskForm;
+    f.elements.eid.value = id; f.elements.title.value = t.title || ''; f.kid.value = t.kid || 'all';
+    f.day.value = String(t.day ?? -1); f.who.value = t.who || ''; f.repeat.value = t.once ? 'once' : 'weekly';
+    taskAdder.open = true;
+    taskAdder.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('#kids-form').onsubmit = (ev) => {
+    ev.preventDefault();
+    const f = ev.target, data = {};
+    for (const g of GRADES) data[g.key] = f['k' + g.key].value.trim();
+    set(ref(db, 'family/kids'), data).then(() => f.querySelector('button').blur()).catch(showWriteError);
+};
+
+// ---------- לשוניות ----------
+$$('#tabs button').forEach(b => b.onclick = () => {
+    $$('#tabs button').forEach(x => x.classList.toggle('active', x === b));
+    $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + b.dataset.tab));
+});
+
+// סימוני הצ'קליסט נשמרים לפי שבוע (יום ראשון), ולכן בשבוע חדש הכול מתחיל ריק
+let checksUnsub = null, lastWeek = weekKey(), lastDay = new Date().getDate();
+function listenChecks() {
+    if (checksUnsub) checksUnsub();
+    checks = {};
+    lastWeek = weekKey();
+    checksUnsub = onValue(ref(db, 'family/checks/' + lastWeek), snap => { checks = snap.val() || {}; renderTasks(); renderToday(); },
+                          err => console.warn('checks', err.message));
+}
+// אם הלוח נשאר פתוח אחרי חצות: מציירים מחדש, ובתחילת שבוע מחליפים את הצ'קליסט
+setInterval(() => {
+    if (!me || $('#app').hidden || new Date().getDate() === lastDay) return;
+    lastDay = new Date().getDate();
+    if (weekKey() !== lastWeek) listenChecks();
+    renderAll();
+}, 60000);
+</script>
+</body>
+</html>
