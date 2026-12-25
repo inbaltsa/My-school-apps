@@ -359,6 +359,7 @@ function grade1ChosenLetters() {
         letters: chosen.length >= 2 ? chosen : GRADE1_SETS.ae.letters,
         back: '../grade1.html?set=my',
         tracks: [
+          { id: 't0', name: 'המטרות של המורה',   emoji: '🎯', types: ['say', 'soundpick'] },
           { id: 't1', name: 'מכירים את האותיות', emoji: '🌱', types: ['meet', 'hunt', 'hear'] },
           { id: 't2', name: 'משחקים ומתרגלים',   emoji: '🎨', types: ['sound', 'memory', 'letterpair', 'write'] },
           { id: 't3', name: 'אלופי האותיות',     emoji: '🏆', types: ['quiz', 'shop'] },
