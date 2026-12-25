@@ -460,6 +460,17 @@ async function cleanupExpiredTasks() {
     return;
 }
 
+// --- האם המשתמש הוא הורה (parents/{uid}: true) — נקרא פעם אחת ונשמר ---
+let parentCheck = null;
+function isParentUser() {
+    if (!currentUser) return Promise.resolve(false);
+    if (!parentCheck || parentCheck.uid !== currentUser) {
+        parentCheck = { uid: currentUser, p: db.ref('parents/' + currentUser).once('value')
+            .then(snap => snap.val() === true).catch(() => false) };
+    }
+    return parentCheck.p;
+}
+
 // --- רינדור שיעורי בית ---
 
 async function renderHomework(grade, containerId) {
@@ -473,6 +484,17 @@ async function renderHomework(grade, containerId) {
         const pageName = gradeNames[grade] || grade;
         const myGradeName = gradeNames[currentUserGrade] || currentUserGrade;
         const myGradeLink = 'grade-' + currentUserGrade + '.html';
+        // הורים (parents/{uid} במסד): בלי השורה "את/ה רשומה לכיתה...", רק אפשרות להחליף כיתה
+        if (await isParentUser()) {
+            container.innerHTML = `
+                <p style="text-align:center; margin:0;">
+                    <button onclick="changeGrade()" style="border:none; background:none; color:#5c6bc0; font-weight:bold; font-size:0.95em; cursor:pointer; font-family:inherit; text-decoration:underline;">
+                        🔄 החלפת כיתה
+                    </button>
+                </p>
+            `;
+            return;
+        }
         container.innerHTML = `
             <p style="text-align:center; color:#888; margin:0; font-size: 0.95em;">
                 🔒 את/ה רשומה לכיתה ${myGradeName}
