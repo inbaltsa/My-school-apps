@@ -189,7 +189,11 @@
     }
 
     // --- אתחול (נקרא מ-firebase-homework.js) ---
+    // התזכורת היומית בוטלה (25.12.2026): לא מבקשים הרשאה ולא נרשמים להודעות.
+    // כדי להחזיר: NOTIFICATIONS_ON = true, ולהחזיר את השלב "Send notifications" ב-daily_update.yml
+    const NOTIFICATIONS_ON = false;
     window.initNotifications = function() {
+        if (!NOTIFICATIONS_ON) return;
         if (!isSupported()) {
             if (VAPID_KEY === 'YOUR_VAPID_KEY_HERE') {
                 console.log('🔔 Notifications: VAPID_KEY not configured yet');
