@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מבחן דמה בעברית - הבנת הנקרא - להדפסה</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Rubik', 'Liberation Sans', Arial, sans-serif; background: #eceff1; color: #222; padding: 12px; }
+.sheet { max-width: 210mm; margin: 0 auto; background: white; padding: 14mm 14mm 12mm; box-shadow: 0 2px 12px rgba(0,0,0,0.12); border-radius: 6px; }
+.toolbar { max-width: 210mm; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar a.back { color: #37474f; font-weight: 600; text-decoration: none; margin-left: auto; }
+.btn { font-family: inherit; font-size: 0.95em; font-weight: 600; border: none; border-radius: 12px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-dark { background: #37474f; color: white; }
+.btn-light { background: white; color: #37474f; border: 2px solid #37474f; }
+.tip { max-width: 210mm; margin: 0 auto 12px; background: #fff8e1; border-right: 5px solid #f9a825; border-radius: 10px; padding: 10px 14px; line-height: 1.6; font-size: 0.92em; }
+
+.head { display: flex; justify-content: space-between; gap: 10px; font-size: 0.95em; margin-bottom: 8px; }
+.head span { flex: 1; border-bottom: 1.5px solid #555; padding-bottom: 2px; }
+h1 { text-align: center; font-size: 1.55em; margin: 10px 0 2px; }
+.sub { text-align: center; color: #555; margin-bottom: 10px; }
+.instructions { border: 2px solid #90a4ae; border-radius: 10px; padding: 8px 12px; margin: 8px 0 14px; line-height: 1.65; font-size: 0.95em; background: #f7f9fa; }
+h2 { font-size: 1.2em; margin: 16px 0 8px; padding: 4px 10px; background: #eceff1; border-radius: 8px; }
+
+/* texts */
+.text { border: 2px solid #bcaaa4; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+.text h3 { text-align: center; font-size: 1.25em; margin: 4px 0; }
+.text .genre { text-align: center; color: #6d4c41; font-size: 0.85em; margin-bottom: 6px; }
+.text h4 { font-size: 1.05em; margin: 10px 0 3px; }
+.para { display: flex; gap: 8px; line-height: 1.75; margin-bottom: 6px; font-size: 1.02em; }
+.pnum { flex: 0 0 18px; color: #8d6e63; font-weight: 700; font-size: 0.8em; padding-top: 4px; text-align: center; }
+.box { border: 2px dashed #64b5f6; background: #f3f9fe; border-radius: 10px; padding: 8px 12px; margin: 8px 0; line-height: 1.7; }
+.box ul { margin: 2px 20px 0 0; }
+table.t { border-collapse: collapse; margin: 6px auto 8px; font-size: 0.95em; }
+table.t th, table.t td { border: 1px solid #8d6e63; padding: 4px 14px; text-align: center; }
+table.t th { background: #efebe9; }
+
+/* questions */
+.q { margin: 10px 0 14px; page-break-inside: avoid; break-inside: avoid; }
+.q .qt { display: flex; gap: 6px; line-height: 1.6; font-weight: 600; }
+.q .qn { flex: 0 0 auto; }
+.q .qt .dim { font-weight: 400; color: #78909c; font-size: 0.78em; white-space: nowrap; }
+.lines { margin-top: 4px; }
+.lines div { border-bottom: 1px solid #9e9e9e; height: 9.5mm; }
+.chapter-tag { display: inline-block; font-size: 0.8em; color: #546e7a; border: 1px solid #b0bec5; border-radius: 10px; padding: 0 8px; margin-right: 4px; font-weight: 400; }
+
+/* answer key */
+.key { display: none; }
+body.with-key .key { display: block; }
+.key h1 { margin-top: 0; }
+.key .ka { margin: 8px 0 10px; line-height: 1.6; page-break-inside: avoid; break-inside: avoid; }
+.key .ka b.n { display: inline-block; min-width: 22px; }
+.key .ka .kq { font-weight: 600; }
+.key .ka .kt { color: #333; }
+.key .note { color: #546e7a; font-size: 0.9em; }
+.page-break { page-break-before: always; break-before: page; height: 0; }
+.footer { text-align: center; color: #90a4ae; font-size: 0.8em; margin-top: 10px; }
+
+@page { size: A4; margin: 12mm 12mm 14mm; }
+@media print {
+  body { background: white; padding: 0; }
+  .sheet { box-shadow: none; max-width: none; padding: 0; border-radius: 0; }
+  .no-print { display: none !important; }
+}
+@media screen and (max-width: 600px) {
+  .sheet { padding: 14px; }
+  h1 { font-size: 1.3em; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar no-print">
+  <button class="btn btn-dark" onclick="printSheet(false)">🖨️ הדפסת הדף</button>
+  <button class="btn btn-light" onclick="printSheet(true)">🖨️ הדפסה עם מחוון</button>
+  <a class="btn btn-light" href="national_hebrew_print.pdf" target="_blank" download>⬇️ PDF</a>
+  <a class="btn btn-light" href="national_hebrew_print_key.pdf" target="_blank" download>⬇️ PDF עם מחוון</a>
+  <button class="btn btn-light" onclick="toggleKey()" id="key-btn">👁️ הצגת המחוון</button>
+  <a class="back" href="../../grade-4.html">→ חזרה לכיתה ד&#x27;</a>
+</div>
+<div class="tip no-print">📄 <b>איך משתמשים:</b> "הדפסת הדף" מדפיסה את הטקסטים והשאלות עם שורות לכתיבה. "הדפסה עם מחוון" מוסיפה בסוף דף תשובות להורים. הטקסטים כאן חדשים – הם לא מופיעים באפליקציית התרגול, כך שזה כמו מבחן אמיתי.</div>
+<div class="sheet">
+<div class="head"><span>שם: </span><span>כיתה: </span><span>תאריך: </span></div>
+<h1>מבחן דמה בעברית – הבנת הנקרא</h1>
+<div class="sub">תרגול למבחן הארצי (&quot;תנופה&quot;) לכיתה ד&#x27; · שאלות פתוחות</div>
+<div class="instructions">לפניך שני טקסטים: <b>סיפור</b> ו<b>כתבת מידע</b>, ואחרי כל טקסט שאלות פתוחות.<br>קראי כל טקסט בעיון, ואז עני על השאלות במשפטים שלמים. מותר וכדאי לחזור לטקסט.<br>כשכתוב "הסבירו" או "נמקו" – כתבי גם <b>למה</b> (…כי…). כשמבקשים שני דברים – כתבי שניים.<br>במבחן האמיתי יש 90 דקות. נסי לסיים את הדף בזמן הזה.</div><h2>חלק א: סיפור</h2><div class="text"><h3>עץ הלימון של סבתא</h3><div class="genre">סיפור · הפסקאות ממוספרות</div>
+<div class="para"><span class="pnum">1</span><span>בחצר של סבתא רחל עמד עץ לימון גדול. סבתא שתלה אותו לפני ארבעים שנה, ביום שבו עברה לגור בבית הקטן עם הגג האדום. בכל חורף התכופפו ענפיו מרוב פירות צהובים, וכל השכנים ידעו: מי שצריך לימון לתה או לעוגה – דופק בשער של רחל.</span></div>
+<div class="para"><span class="pnum">2</span><span>מאיה אהבה לשבת עם סבתא על הספסל שמתחת לעץ. סבתא סיפרה לה על הימים שבהם אמא של מאיה הייתה ילדה קטנה וטיפסה על הענפים, ומאיה הקשיבה ושאפה את הריח המתוק של הפרחים הלבנים.</span></div>
+<div class="para"><span class="pnum">3</span><span>ערב אחד, בארוחת הערב, אמא אמרה: &quot;סבתא עוברת לגור בבית אבות. קשה לה לעלות במדרגות, וקשה לה לטפל לבד בבית ובחצר.&quot; מאיה הניחה את המזלג על הצלחת. &quot;ומה יהיה עם העץ?&quot; שאלה. אמא שתקה רגע. &quot;הבית יימכר,&quot; אמרה לבסוף בשקט. &quot;משפחה אחרת תגור בו.&quot;</span></div>
+<div class="para"><span class="pnum">4</span><span>באותו לילה מאיה לא הצליחה להירדם. היא חשבה על סבתא, שתגור בחדר אחד בבניין גבוה – בלי חצר, בלי ספסל ובלי עץ. &quot;זה לא הוגן,&quot; לחשה לכרית.</span></div>
+<div class="para"><span class="pnum">5</span><span>בשבת שאחרי, כשבאו לעזור לסבתא לארוז, מאיה ראתה אותה עומדת ליד החלון ומביטה בעץ זמן רב. סבתא לא בכתה, אבל גם לא חייכה. &quot;ארבעים שנה,&quot; אמרה, יותר לעצמה מאשר למישהו אחר. מאיה רצתה לחבק אותה, אבל לא ידעה מה להגיד.</span></div>
+<div class="para"><span class="pnum">6</span><span>ואז היה לה רעיון. היא יצאה לחצר, אספה כמה לימונים שנפלו על האדמה ולקחה אותם הביתה. היא חיפשה במרשתת &quot;איך מגדלים עץ לימון מגרעין&quot;, וקראה את ההוראות בעיון: לשטוף את הגרעינים, לשתול אותם בעציץ עם אדמה לחה, לכסות בשקית ניילון שקופה ולהעמיד ליד חלון מואר. &quot;צריך סבלנות,&quot; היה כתוב שם. &quot;לפעמים עוברים שבועות עד שמופיע נבט.&quot;</span></div>
+<div class="para"><span class="pnum">7</span><span>מאיה השקתה את העציץ ובדקה אותו בכל בוקר. עבר שבוע, ועוד שבוע, ולא קרה דבר. היא כבר כמעט התייאשה, אבל ביום השלושה-עשר הציץ מן האדמה עלה ירוק וזעיר, מקופל כמו מכתב קטן.</span></div>
+<div class="para"><span class="pnum">8</span><span>בביקור הבא בבית האבות הביאה מאיה לסבתא את העציץ, קשור בסרט צהוב. &quot;זה מהעץ שלך,&quot; אמרה. &quot;עכשיו גם לך יהיה עץ לימון.&quot; סבתא הסתכלה בעלה הקטן, ואחר כך במאיה, ועיניה נצצו. &quot;את יודעת,&quot; אמרה, &quot;עץ לימון לא מגדלים בשביל עצמך. אני שתלתי את העץ ההוא בשביל הילדים והנכדים. ואת – שתלת את העץ הזה בשבילי.&quot;</span></div>
+<div class="para"><span class="pnum">9</span><span>היא הניחה את העציץ על אדן החלון, במקום המואר ביותר בחדר. &quot;בעוד כמה שנים,&quot; חייכה, &quot;נשב שתינו ליד העץ הזה, ואני אספר לך את כל הסיפורים מההתחלה.&quot;</span></div>
+</div><div class="q"><div class="qt"><span class="qn">1.</span><span>כמה זמן עמד עץ הלימון בחצר, ומי שתל אותו? <span class="dim">(משמעות גלויה)</span></span></div><div class="lines"><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">2.</span><span>למה סבתא עוברת לגור בבית אבות? כתבו שתי סיבות מהסיפור. <span class="dim">(משמעות גלויה)</span></span></div><div class="lines"><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">3.</span><span>בפסקה 3 כתוב: &quot;מאיה הניחה את המזלג על הצלחת&quot;.<br>מה אפשר להבין מהמשפט הזה על מה שהרגישה מאיה באותו רגע? <span class="dim">(משמעות משתמעת)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">4.</span><span>בפסקה 5 כתוב שסבתא &quot;לא בכתה, אבל גם לא חייכה&quot;.<br>מה הרגישה סבתא לדעתכם? הסבירו בעזרת פרט נוסף מהפסקה. <span class="dim">(משמעות משתמעת)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">5.</span><span>בפסקה 7 כתוב: &quot;היא כבר כמעט התייאשה&quot;.<br>מה הפירוש של המילה &quot;התייאשה&quot;? איך הבנתם את זה מהמשפטים שלפניה? <span class="dim">(משמעות משתמעת)</span></span></div><div class="lines"><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">6.</span><span>למה לדעתכם מאיה גידלה לסבתא עץ מגרעינים של הלימונים מהחצר, ולא קנתה לה עציץ בחנות? <span class="dim">(פרשנות ויישום)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">7.</span><span>בפסקה 7 הכותבת מתארת את העלה הקטן: &quot;מקופל כמו מכתב קטן&quot;.<br>למה, לדעתכם, היא דימתה את העלה דווקא למכתב? <span class="dim">(בחינה והערכה)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">8.</span><span>סבתא אמרה: &quot;עץ לימון לא מגדלים בשביל עצמך&quot;.<br>מה היא התכוונה? ואיך המשפט הזה קשור למה שעשתה מאיה? <span class="dim">(פרשנות ויישום)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">9.</span><span>השוו בין ההרגשה של מאיה בפסקה 4 לבין ההרגשה שלה בסוף הסיפור. מה גרם לשינוי? <span class="dim">(פרשנות ויישום)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">10.</span><span>האם לדעתכם העציץ יכול להחליף לסבתא את העץ הגדול שבחצר? נמקו לפי הסיפור. <span class="dim">(פרשנות ויישום)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div><div class="page-break"></div><h2>חלק ב: כתבת מידע</h2><div class="text"><h3>מה קורה לנו בלילה? הסוד של השינה</h3><div class="genre">כתבת מידע · הפסקאות ממוספרות</div>
+<div class="para"><span class="pnum">1</span><span>אם תחשבו כמה שעות אתם ישנים בכל לילה, תגלו שבערך שליש מהחיים שלנו עובר בשינה – ואצל ילדים אפילו יותר. נדמה שבזמן השינה לא קורה כלום: העיניים עצומות, והגוף שוכב בלי לזוז. אבל מדענים גילו שבלילה הגוף והמוח עובדים קשה מאוד.</span></div>
+<h4>מה קורה בזמן השינה?</h4>
+<div class="para"><span class="pnum">2</span><span>בזמן השינה המוח מסדר את כל מה שלמדנו וחווינו במשך היום, כמו ספרן שמחזיר ספרים למקום שלהם על המדפים. כך הוא שומר את הזיכרונות החשובים, ולמחרת קל לנו יותר להיזכר בהם. בשינה העמוקה הגוף מפריש חומר שנקרא &quot;הורמון גדילה&quot;, שעוזר לילדים לגדול ומתקן את השרירים אחרי מאמץ. גם מערכת החיסון, ששומרת עלינו מפני מחלות, מתחזקת בזמן השינה.</span></div>
+<h4>מה קורה כשלא ישנים מספיק?</h4>
+<div class="para"><span class="pnum">3</span><span>מי שלא ישן מספיק מתקשה להתרכז, שוכח מהר יותר ונעשה עצבני. ילדים עייפים טועים יותר במשימות ובמבחנים, וגם נפגעים יותר במשחקים ובספורט, כי הם מגיבים לאט יותר. כמה שעות שינה צריך? רופאים ממליצים:</span></div>
+<table class="t"><tr><th>גיל</th><th>שעות שינה בלילה</th></tr><tr><td>3–5</td><td>10–13 שעות</td></tr><tr><td>6–12</td><td>9–12 שעות</td></tr><tr><td>13–18</td><td>8–10 שעות</td></tr></table>
+<h4>המסך והשינה</h4>
+<div class="para"><span class="pnum">4</span><span>בבתים רבים ילדים מחזיקים טלפון או מחשב לוח (טאבלט) עד הרגע שבו הם נכנסים למיטה. האור של המסך &quot;מבלבל&quot; את המוח וגורם לו לחשוב שעדיין יום, ולכן קשה יותר להירדם. גם משחק מרגש או סרטון מצחיק משאירים את המוח ער ופעיל.</span></div>
+<div class="box"><b>🌙 טיפים לשינה טובה</b><ul><li>ללכת לישון ולקום בערך באותה שעה בכל יום – גם בחופש.</li><li>לכבות מסכים שעה לפני השינה.</li><li>לישון בחדר חשוך, שקט ולא חם מדי.</li><li>לא לאכול ארוחה גדולה ממש לפני השינה.</li><li>לקרוא ספר לפני השינה במקום להסתכל במסך.</li></ul></div>
+<div class="box"><b>💡 הידעתם?</b> דולפינים ישנים רק עם חצי מוח בכל פעם! חצי אחד נח, והחצי השני נשאר ער ודואג שהדולפין יעלה לנשום אוויר וישמור על עצמו מסכנה.</div>
+</div><div class="q"><div class="qt"><span class="qn">11.</span><span>כתבו שני דברים שקורים בגוף או במוח בזמן השינה, לפי הכתבה. <span class="dim">(משמעות גלויה)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">12.</span><span>הכותב משווה את המוח בזמן השינה ל&quot;ספרן שמחזיר ספרים למקום שלהם על המדפים&quot;.<br>מה הוא רוצה להסביר בעזרת ההשוואה הזאת? <span class="dim">(בחינה והערכה)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">13.</span><span>לפי הטבלה, כמה שעות שינה בלילה צריך ילד בכיתה ד&#x27; (בן 9–10)? <span class="dim">(משמעות גלויה)</span></span></div><div class="lines"><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">14.</span><span>נועה בת 10. היא הולכת לישון בשעה 23:00 וקמה בשעה 07:00.<br>האם היא ישנה מספיק לפי הטבלה? חשבו והסבירו. <span class="dim">(פרשנות ויישום)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">15.</span><span>למה ילדים שלא ישנו מספיק נפגעים יותר במשחקים ובספורט? <span class="dim">(משמעות משתמעת)</span></span></div><div class="lines"><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">16.</span><span>למה קשה יותר להירדם אחרי שמסתכלים במסך? כתבו שתי סיבות מהכתבה. <span class="dim">(משמעות משתמעת)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">17.</span><span>מה המטרה של התיבה &quot;טיפים לשינה טובה&quot;? במה היא שונה משאר החלקים בכתבה? <span class="dim">(בחינה והערכה)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">18.</span><span>למה לדעתכם הכותב הוסיף את התיבה &quot;הידעתם?&quot; על הדולפינים? האם היא חשובה כדי להבין את הנושא של הכתבה? <span class="dim">(בחינה והערכה)</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">19.</span><span>דני אמר: &quot;שינה היא בזבוז זמן. אפשר לעשות בזמן הזה דברים חשובים יותר.&quot;<br>האם אתם מסכימים עם דני? נמקו בעזרת שני נימוקים מהכתבה. <span class="dim">(פרשנות ויישום)</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div>
+<div class="key">
+<div class="page-break"></div>
+<h1>מחוון להורים – מבחן דמה בעברית</h1><p class="note">תשובה מלאה = כל מה שמופיע במחוון. אם חסר חלק (למשל רק סיבה אחת מתוך שתיים, או עמדה בלי נימוק) – תשובה חלקית. שגיאות כתיב לא מורידות נקודות, אבל כדאי לתקן אותן יחד.</p><h2>חלק א: עץ הלימון של סבתא</h2><div class="ka"><b class="n">1.</b> <span class="kq">כמה זמן עמד עץ הלימון בחצר, ומי שתל אותו?</span><br><span class="kt">ארבעים שנה. סבתא רחל שתלה אותו (ביום שעברה לגור בבית). תשובה מלאה = שני הפרטים.</span></div>
+<div class="ka"><b class="n">2.</b> <span class="kq">למה סבתא עוברת לגור בבית אבות? כתבו שתי סיבות מהסיפור.</span><br><span class="kt">1. קשה לה לעלות במדרגות. 2. קשה לה לטפל לבד בבית ובחצר. תשובה חלקית = סיבה אחת.</span></div>
+<div class="ka"><b class="n">3.</b> <span class="kq">בפסקה 3 כתוב: &quot;מאיה הניחה את המזלג על הצלחת&quot;.</span><br><span class="kt">מאיה הופתעה/נבהלה/נעצבה מהחדשות – היא הפסיקה לאכול כי החדשות הטרידו אותה (מיד אחר כך היא שואלת &quot;ומה יהיה עם העץ?&quot;). צריך לציין רגש ולקשר אותו להפסקת האכילה.</span></div>
+<div class="ka"><b class="n">4.</b> <span class="kq">בפסקה 5 כתוב שסבתא &quot;לא בכתה, אבל גם לא חייכה&quot;.</span><br><span class="kt">סבתא הייתה עצובה ונפרדה מהעץ ומהבית שגרה בו שנים רבות (געגוע, צער), אבל התאפקה. ראיות: היא עמדה ליד החלון והביטה בעץ זמן רב; אמרה &quot;ארבעים שנה&quot; לעצמה. תשובה מלאה = רגש + ראיה מהפסקה.</span></div>
+<div class="ka"><b class="n">5.</b> <span class="kq">בפסקה 7 כתוב: &quot;היא כבר כמעט התייאשה&quot;.</span><br><span class="kt">התייאשה = הפסיקה להאמין שזה יצליח, איבדה תקווה. מבינים מכך ש&quot;עבר שבוע, ועוד שבוע, ולא קרה דבר&quot;.</span></div>
+<div class="ka"><b class="n">6.</b> <span class="kq">למה לדעתכם מאיה גידלה לסבתא עץ מגרעינים של הלימונים מהחצר, ולא קנתה לה עציץ בחנות?</span><br><span class="kt">כי העץ החדש בא מהעץ של סבתא – הוא ממשיך אותו ושומר על הזיכרונות שלו, ולכן הוא מיוחד יותר ממתנה קנויה. גם: מאיה השקיעה בו מאמץ וסבלנות, וזה מראה אהבה. כל הסבר שמקשר לעץ הישן ולזיכרונות מתקבל.</span></div>
+<div class="ka"><b class="n">7.</b> <span class="kq">בפסקה 7 הכותבת מתארת את העלה הקטן: &quot;מקופל כמו מכתב קטן&quot;.</span><br><span class="kt">זה דימוי (השוואה). העלה המקופל נראה כמו מכתב מקופל, וגם – העציץ הוא כמו מסר או &quot;מכתב אהבה&quot; ממאיה לסבתא, שמביע את מה שמאיה לא הצליחה להגיד במילים (פסקה 5). תשובה מלאה = מסבירה גם את המראה וגם את המשמעות.</span></div>
+<div class="ka"><b class="n">8.</b> <span class="kq">סבתא אמרה: &quot;עץ לימון לא מגדלים בשביל עצמך&quot;.</span><br><span class="kt">לעץ לוקח שנים לגדול, ולכן מגדלים אותו בשביל אחרים – סבתא שתלה את העץ בשביל הילדים והנכדים. מאיה עשתה אותו דבר: היא שתלה עץ בשביל סבתא. תשובה מלאה = הסבר המשפט + הקשר למאיה.</span></div>
+<div class="ka"><b class="n">9.</b> <span class="kq">השוו בין ההרגשה של מאיה בפסקה 4 לבין ההרגשה שלה בסוף הסיפור. מה גרם לשינוי?</span><br><span class="kt">בפסקה 4 מאיה עצובה וכועסת (&quot;זה לא הוגן&quot;), לא מצליחה להירדם. בסוף היא שמחה ומרגישה שעזרה לסבתא (סבתא מתרגשת ומחייכת). השינוי קרה כי מאיה מצאה דרך לעשות משהו – גידלה עץ חדש שסבתא יכולה לקחת איתה.</span></div>
+<div class="ka"><b class="n">10.</b> <span class="kq">האם לדעתכם העציץ יכול להחליף לסבתא את העץ הגדול שבחצר? נמקו לפי הסיפור.</span><br><span class="kt">שאלת דעה – כל עמדה מתקבלת עם נימוק מהסיפור. כן: הוא מהעץ שלה, ובסוף סבתא אומרת שהן ישבו לידו והיא תספר את הסיפורים מההתחלה. לא: העץ הגדול שמר ארבעים שנה של זיכרונות, ועציץ קטן לא יכול להחליף בית וחצר; אבל הוא נותן לה משהו להמשיך איתו.</span></div><h2>חלק ב: מה קורה לנו בלילה?</h2><div class="ka"><b class="n">11.</b> <span class="kq">כתבו שני דברים שקורים בגוף או במוח בזמן השינה, לפי הכתבה.</span><br><span class="kt">שניים מתוך: המוח מסדר את מה שלמדנו ושומר זיכרונות; הגוף מפריש הורמון גדילה שעוזר לגדול; השרירים מתתקנים אחרי מאמץ; מערכת החיסון מתחזקת. תשובה חלקית = דבר אחד.</span></div>
+<div class="ka"><b class="n">12.</b> <span class="kq">הכותב משווה את המוח בזמן השינה ל&quot;ספרן שמחזיר ספרים למקום שלהם על המדפים&quot;.</span><br><span class="kt">שבשינה המוח מסדר ומארגן את מה שלמדנו במשך היום – כמו ספרן שמסדר ספרים במקום – וכך קל יותר למצוא אותם (להיזכר בהם) למחרת. ההשוואה עוזרת להבין דבר מופשט בעזרת דבר מוכר.</span></div>
+<div class="ka"><b class="n">13.</b> <span class="kq">לפי הטבלה, כמה שעות שינה בלילה צריך ילד בכיתה ד&#x27; (בן 9–10)?</span><br><span class="kt">9–12 שעות (השורה של גיל 6–12).</span></div>
+<div class="ka"><b class="n">14.</b> <span class="kq">נועה בת 10. היא הולכת לישון בשעה 23:00 וקמה בשעה 07:00.</span><br><span class="kt">לא. נועה ישנה 8 שעות (מ-23:00 עד 07:00), ובגיל 10 צריך לפחות 9 שעות (9–12). תשובה מלאה = חישוב 8 שעות + השוואה לטבלה.</span></div>
+<div class="ka"><b class="n">15.</b> <span class="kq">למה ילדים שלא ישנו מספיק נפגעים יותר במשחקים ובספורט?</span><br><span class="kt">כי הם מגיבים לאט יותר (ומתקשים להתרכז), ולכן לא מספיקים להיזהר או להתחמק בזמן.</span></div>
+<div class="ka"><b class="n">16.</b> <span class="kq">למה קשה יותר להירדם אחרי שמסתכלים במסך? כתבו שתי סיבות מהכתבה.</span><br><span class="kt">1. האור של המסך &quot;מבלבל&quot; את המוח וגורם לו לחשוב שעדיין יום. 2. משחק מרגש או סרטון מצחיק משאירים את המוח ער ופעיל. תשובה חלקית = סיבה אחת.</span></div>
+<div class="ka"><b class="n">17.</b> <span class="kq">מה המטרה של התיבה &quot;טיפים לשינה טובה&quot;? במה היא שונה משאר החלקים בכתבה?</span><br><span class="kt">המטרה: לתת לקוראים עצות מעשיות מה לעשות כדי לישון טוב. היא שונה כי היא כתובה כרשימה קצרה של הוראות שפונות ישירות לקורא, ושאר הכתבה מסבירה ונותנת מידע. תשובה מלאה = מטרה + הבדל.</span></div>
+<div class="ka"><b class="n">18.</b> <span class="kq">למה לדעתכם הכותב הוסיף את התיבה &quot;הידעתם?&quot; על הדולפינים? האם היא חשובה כדי להבין את הנושא של הכתבה?</span><br><span class="kt">כדי לעניין את הקוראים ולהפתיע אותם בעובדה מיוחדת על שינה (וגם להראות שכל בעלי החיים צריכים לישון, אפילו כשיש סכנה). היא לא חיונית להבנת הנושא העיקרי – אפשר להבין את הכתבה גם בלעדיה. כל הסבר סביר עם נימוק מתקבל.</span></div>
+<div class="ka"><b class="n">19.</b> <span class="kq">דני אמר: &quot;שינה היא בזבוז זמן. אפשר לעשות בזמן הזה דברים חשובים יותר.&quot;</span><br><span class="kt">התשובה הצפויה: לא מסכימים, כי לפי הכתבה בשינה המוח שומר את מה שלמדנו, הגוף גדל ומתקן שרירים, מערכת החיסון מתחזקת, ומי שלא ישן מתקשה להתרכז ונפגע יותר. תשובה מלאה = עמדה + שני נימוקים מהכתבה. חלקית = נימוק אחד.</span></div>
+</div>
+<div class="footer">ראש פתוח · דף תרגול להדפסה</div>
+</div>
+<script>
+// הדפסה עם/בלי מחוון: המחוון מוצג רק כש-body מסומן with-key
+function printSheet(withKey) {
+    const had = document.body.classList.contains('with-key');
+    document.body.classList.toggle('with-key', withKey);
+    window.print();
+    document.body.classList.toggle('with-key', had);
+}
+function toggleKey() {
+    const on = document.body.classList.toggle('with-key');
+    document.getElementById('key-btn').textContent = on ? '🙈 הסתרת המחוון' : '👁️ הצגת המחוון';
+    if (on) document.querySelector('.key').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

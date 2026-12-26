@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שמות א–ה - דף תרגול להדפסה</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Rubik', 'Liberation Sans', Arial, sans-serif; background: #eceff1; color: #222; padding: 12px; }
+.sheet { max-width: 210mm; margin: 0 auto; background: white; padding: 14mm 14mm 12mm; box-shadow: 0 2px 12px rgba(0,0,0,0.12); border-radius: 6px; }
+.toolbar { max-width: 210mm; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar a.back { color: #37474f; font-weight: 600; text-decoration: none; margin-left: auto; }
+.btn { font-family: inherit; font-size: 0.95em; font-weight: 600; border: none; border-radius: 12px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-dark { background: #37474f; color: white; }
+.btn-light { background: white; color: #37474f; border: 2px solid #37474f; }
+.tip { max-width: 210mm; margin: 0 auto 12px; background: #fff8e1; border-right: 5px solid #f9a825; border-radius: 10px; padding: 10px 14px; line-height: 1.6; font-size: 0.92em; }
+
+.head { display: flex; justify-content: space-between; gap: 10px; font-size: 0.95em; margin-bottom: 8px; }
+.head span { flex: 1; border-bottom: 1.5px solid #555; padding-bottom: 2px; }
+h1 { text-align: center; font-size: 1.55em; margin: 10px 0 2px; }
+.sub { text-align: center; color: #555; margin-bottom: 10px; }
+.instructions { border: 2px solid #90a4ae; border-radius: 10px; padding: 8px 12px; margin: 8px 0 14px; line-height: 1.65; font-size: 0.95em; background: #f7f9fa; }
+h2 { font-size: 1.2em; margin: 16px 0 8px; padding: 4px 10px; background: #eceff1; border-radius: 8px; }
+
+/* texts */
+.text { border: 2px solid #bcaaa4; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+.text h3 { text-align: center; font-size: 1.25em; margin: 4px 0; }
+.text .genre { text-align: center; color: #6d4c41; font-size: 0.85em; margin-bottom: 6px; }
+.text h4 { font-size: 1.05em; margin: 10px 0 3px; }
+.para { display: flex; gap: 8px; line-height: 1.75; margin-bottom: 6px; font-size: 1.02em; }
+.pnum { flex: 0 0 18px; color: #8d6e63; font-weight: 700; font-size: 0.8em; padding-top: 4px; text-align: center; }
+.box { border: 2px dashed #64b5f6; background: #f3f9fe; border-radius: 10px; padding: 8px 12px; margin: 8px 0; line-height: 1.7; }
+.box ul { margin: 2px 20px 0 0; }
+table.t { border-collapse: collapse; margin: 6px auto 8px; font-size: 0.95em; }
+table.t th, table.t td { border: 1px solid #8d6e63; padding: 4px 14px; text-align: center; }
+table.t th { background: #efebe9; }
+
+/* questions */
+.q { margin: 10px 0 14px; page-break-inside: avoid; break-inside: avoid; }
+.q .qt { display: flex; gap: 6px; line-height: 1.6; font-weight: 600; }
+.q .qn { flex: 0 0 auto; }
+.q .qt .dim { font-weight: 400; color: #78909c; font-size: 0.78em; white-space: nowrap; }
+.lines { margin-top: 4px; }
+.lines div { border-bottom: 1px solid #9e9e9e; height: 9.5mm; }
+.chapter-tag { display: inline-block; font-size: 0.8em; color: #546e7a; border: 1px solid #b0bec5; border-radius: 10px; padding: 0 8px; margin-right: 4px; font-weight: 400; }
+
+/* answer key */
+.key { display: none; }
+body.with-key .key { display: block; }
+.key h1 { margin-top: 0; }
+.key .ka { margin: 8px 0 10px; line-height: 1.6; page-break-inside: avoid; break-inside: avoid; }
+.key .ka b.n { display: inline-block; min-width: 22px; }
+.key .ka .kq { font-weight: 600; }
+.key .ka .kt { color: #333; }
+.key .note { color: #546e7a; font-size: 0.9em; }
+.page-break { page-break-before: always; break-before: page; height: 0; }
+.footer { text-align: center; color: #90a4ae; font-size: 0.8em; margin-top: 10px; }
+
+@page { size: A4; margin: 12mm 12mm 14mm; }
+@media print {
+  body { background: white; padding: 0; }
+  .sheet { box-shadow: none; max-width: none; padding: 0; border-radius: 0; }
+  .no-print { display: none !important; }
+}
+@media screen and (max-width: 600px) {
+  .sheet { padding: 14px; }
+  h1 { font-size: 1.3em; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar no-print">
+  <button class="btn btn-dark" onclick="printSheet(false)">🖨️ הדפסת הדף</button>
+  <button class="btn btn-light" onclick="printSheet(true)">🖨️ הדפסה עם מחוון</button>
+  <a class="btn btn-light" href="exodus_1_5_print.pdf" target="_blank" download>⬇️ PDF</a>
+  <a class="btn btn-light" href="exodus_1_5_print_key.pdf" target="_blank" download>⬇️ PDF עם מחוון</a>
+  <button class="btn btn-light" onclick="toggleKey()" id="key-btn">👁️ הצגת המחוון</button>
+  <a class="back" href="../../grade-4.html">→ חזרה לכיתה ד&#x27;</a>
+</div>
+<div class="tip no-print">📄 <b>איך משתמשים:</b> "הדפסת הדף" מדפיסה 19 שאלות פתוחות עם שורות לכתיבה, לפי סדר הפרקים. "הדפסה עם מחוון" מוסיפה בסוף דף תשובות להורים. חלק מהשאלות שונות מהשאלות באפליקציה, כדי שיהיה תרגול חדש.</div>
+<div class="sheet">
+<div class="head"><span>שם: </span><span>כיתה: </span><span>תאריך: </span></div>
+<h1>מבחן בתורה – שמות פרקים א–ה</h1>
+<div class="sub">דף תרגול בכתב · שאלות פתוחות</div>
+<div class="instructions">ענו על השאלות במשפטים שלמים. מותר לפתוח את החומש ולחפש את הפסוקים.<br>כשמבקשים <b>להעתיק פסוק</b> – העתיקו מילה במילה וכתבו פרק ופסוק. כשמבקשים <b>שני דברים</b> – כתבו שניים.</div><h2>פרק א: השעבוד במצרים</h2><div class="q"><div class="qt"><span class="qn">1.</span><span>מי ירד למצרים בתחילת ספר שמות, ולמה כבר היה שם מישהו מהמשפחה? <span class="chapter-tag">פרק א</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">2.</span><span>למה המלך החדש של מצרים שיעבד את בני ישראל? כתבו את הסיבה ואת שני דברים שעשה להם. <span class="chapter-tag">פרק א</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">3.</span><span>מה קרה לבני ישראל ככל שפרעה הקשה עליהם? למה זה מפתיע? <span class="chapter-tag">פרק א</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">4.</span><span>מה ציווה פרעה על המיילדות שפרה ופועה, ומה הן עשו? איזו תכונה שלהן אפשר ללמוד מכך? <span class="chapter-tag">פרק א</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">5.</span><span>העתיקו את הפסוק שבו פרעה גוזר גזירה על כל עמו בסוף פרק א. <span class="chapter-tag">פרק א</span></span></div><div class="lines"><div></div><div></div></div></div><h2>פרק ב: לידת משה והבריחה למדין</h2><div class="q"><div class="qt"><span class="qn">6.</span><span>אמו ואחותו של משה עשו כמה דברים כדי להציל אותו. כתבו לפחות שלושה צעדים לפי הסדר. <span class="chapter-tag">פרק ב</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">7.</span><span>מה עשתה בת פרעה כשמצאה את התינוק? ולמה קראה לו &quot;משה&quot;? <span class="chapter-tag">פרק ב</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">8.</span><span>למה משה ברח ממצרים, ולאן? כתבו מה קרה לפני הבריחה. <span class="chapter-tag">פרק ב</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">9.</span><span>בפרק ב משה עוזר לאחרים שלוש פעמים. כתבו שתיים מהן, ואיזו תכונה של משה הן מלמדות. <span class="chapter-tag">פרק ב</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div><h2>פרקים ג–ד: הסנה הבוער, האותות ואהרן</h2><div class="q"><div class="qt"><span class="qn">10.</span><span>מה ראה משה בהר האלוהים (חורב / הר סיני)? מה היה מיוחד במראה, ומה הוא עשה? <span class="chapter-tag">פרק ג</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">11.</span><span>למה ה&#x27; אמר למשה &quot;של נעליך מעל רגליך&quot;? ולמה משה הסתיר את פניו? <span class="chapter-tag">פרק ג</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">12.</span><span>מהי השליחות שה&#x27; הטיל על משה? העתיקו את הפסוק המתאים. <span class="chapter-tag">פרק ג</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">13.</span><span>משה לא הסכים מיד לקבל את השליחות. כתבו שני חששות שלו, ואיך ה&#x27; ענה על כל אחד מהם. <span class="chapter-tag">פרק ג–ד</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">14.</span><span>אילו אותות נתן ה&#x27; למשה, ולמה? <span class="chapter-tag">פרק ד</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">15.</span><span>מה פירוש &quot;כבד פה וכבד לשון&quot;? מי עזר למשה בגלל זה? <span class="chapter-tag">פרק ד</span></span></div><div class="lines"><div></div><div></div></div></div><h2>פרק ה: משה ואהרן אצל פרעה</h2><div class="q"><div class="qt"><span class="qn">16.</span><span>מה ביקשו משה ואהרן מפרעה, ומה הוא ענה? העתיקו את הבקשה. <span class="chapter-tag">פרק ה</span></span></div><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">17.</span><span>איך פרעה החמיר את העבודה אחרי הבקשה? ומה הוא אמר על העם? <span class="chapter-tag">פרק ה</span></span></div><div class="lines"><div></div><div></div><div></div></div></div><h2>שאלות חשיבה</h2><div class="q"><div class="qt"><span class="qn">18.</span><span>בסוף פרק ה שוטרי בני ישראל כועסים על משה ואהרן, ומשה שואל את ה&#x27;: &quot;למה הרעותה לעם הזה?&quot;.<br>למה הם כעסו? ואיך אתם חושבים שהרגיש משה? נמקו. <span class="chapter-tag">חשיבה</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div>
+<div class="q"><div class="qt"><span class="qn">19.</span><span>בפרקים א–ב כמה נשים עוזרות להציל את משה ואת התינוקות. בחרו שתיים מהן, וכתבו מה עשתה כל אחת ולמה זה דרש אומץ. <span class="chapter-tag">חשיבה</span></span></div><div class="lines"><div></div><div></div><div></div><div></div></div></div>
+<div class="key">
+<div class="page-break"></div>
+<h1>מחוון להורים – שמות א–ה</h1><p class="note">התשובות לפי הפסוקים והסיכומים מהכיתה. מקבלים כל ניסוח נכון. בשאלות חשיבה – כל תשובה סבירה עם נימוק מהפסוקים.</p><div class="ka"><b class="n">1.</b> <span class="kq">מי ירד למצרים בתחילת ספר שמות, ולמה כבר היה שם מישהו מהמשפחה?</span><br><span class="kt">יעקב ו-12 בניו עם המשפחות שלהם – 70 נפש. יוסף כבר היה במצרים: הוא היה המשנה לפרעה, ולכן המשפחה ירדה לגור אצלו.</span></div>
+<div class="ka"><b class="n">2.</b> <span class="kq">למה המלך החדש של מצרים שיעבד את בני ישראל? כתבו את הסיבה ואת שני דברים שעשה להם.</span><br><span class="kt">הוא &quot;לא ידע את יוסף&quot; ופחד כי בני ישראל רבו מאוד (&quot;רב ועצום ממנו&quot;) – שבמלחמה יצטרפו לאויבים. מה עשה: שם עליהם שרי מיסים, העביד אותם בעבודת פרך בחומר ובלבנים, והם בנו לו את ערי המסכנות פיתום ורעמסס. (בהמשך גם ציווה להמית את הבנים.)</span></div>
+<div class="ka"><b class="n">3.</b> <span class="kq">מה קרה לבני ישראל ככל שפרעה הקשה עליהם? למה זה מפתיע?</span><br><span class="kt">&quot;וכאשר יענו אותו, כן ירבה וכן יפרוץ&quot; – ככל שהציקו להם, הם התרבו עוד יותר. זה מפתיע, כי פרעה רצה שהעבודה הקשה תקטין את העם, וקרה ההפך.</span></div>
+<div class="ka"><b class="n">4.</b> <span class="kq">מה ציווה פרעה על המיילדות שפרה ופועה, ומה הן עשו? איזו תכונה שלהן אפשר ללמוד מכך?</span><br><span class="kt">פרעה ציווה להמית כל בן שנולד לעבריות. המיילדות &quot;יראו את האלוהים&quot; ולא צייתו – הן השאירו את הילדים בחיים. תכונה: אומץ, יראת אלוהים, טוב לב – הן סיכנו את עצמן מול המלך כדי להציל תינוקות.</span></div>
+<div class="ka"><b class="n">5.</b> <span class="kq">העתיקו את הפסוק שבו פרעה גוזר גזירה על כל עמו בסוף פרק א.</span><br><span class="kt">&quot;כל הבן הילוד היאורה תשליכוהו, וכל הבת תחיון&quot; (שמות א, כב).</span></div>
+<div class="ka"><b class="n">6.</b> <span class="kq">אמו ואחותו של משה עשו כמה דברים כדי להציל אותו. כתבו לפחות שלושה צעדים לפי הסדר.</span><br><span class="kt">האם הסתירה אותו שלושה חודשים (&quot;ותצפנהו שלושה ירחים&quot;); עשתה תיבת גומא ומרחה אותה בחמר ובזפת; שמה את התינוק בתיבה בסוף, על שפת היאור; האחות עמדה מרחוק לראות מה יקרה לו; כשבת פרעה מצאה אותו – האחות הציעה להביא מינקת עברייה והביאה את אמא שלו.</span></div>
+<div class="ka"><b class="n">7.</b> <span class="kq">מה עשתה בת פרעה כשמצאה את התינוק? ולמה קראה לו &quot;משה&quot;?</span><br><span class="kt">היא ריחמה על התינוק הבוכה (&quot;ותחמול עליו&quot;) והבינה שהוא &quot;מילדי העברים&quot;, נתנה לאמו להיניק אותו, ואחר כך אימצה אותו והוא היה לה לבן. היא קראה לו משה &quot;כי מן המים משיתהו&quot; – כי הוציאה אותו מן המים.</span></div>
+<div class="ka"><b class="n">8.</b> <span class="kq">למה משה ברח ממצרים, ולאן? כתבו מה קרה לפני הבריחה.</span><br><span class="kt">משה ראה איש מצרי (שוטר מצרי) מכה איש עברי, הרג את המצרי והטמין אותו בחול. למחרת ראה שני עברים רבים, ואחד מהם אמר: &quot;הלהורגני אתה אומר כאשר הרגת את המצרי?&quot; – משה הבין &quot;אכן נודע הדבר&quot;. פרעה רצה להרוג אותו, ומשה ברח לארץ מדין.</span></div>
+<div class="ka"><b class="n">9.</b> <span class="kq">בפרק ב משה עוזר לאחרים שלוש פעמים. כתבו שתיים מהן, ואיזו תכונה של משה הן מלמדות.</span><br><span class="kt">הוא הגן על העברי שהוכה בידי המצרי; ניסה להפריד בין שני עברים שרבו (&quot;למה תכה רעך?&quot;); הציל את שבע בנות כהן מדין (יתרו) מהרועים והשקה את הצאן שלהן. תכונה: לא יכול לראות עוול, עוזר לחלשים, אמיץ, צודק.</span></div>
+<div class="ka"><b class="n">10.</b> <span class="kq">מה ראה משה בהר האלוהים (חורב / הר סיני)? מה היה מיוחד במראה, ומה הוא עשה?</span><br><span class="kt">משה ראה סנה (שיח קוצים) בוער באש, והסנה לא נשרף: &quot;והנה הסנה בוער באש, והסנה איננו אוכל&quot;. הוא החליט להתקרב ולראות: &quot;אסורה נא ואראה את המראה הגדול הזה, מדוע לא יבער הסנה&quot;.</span></div>
+<div class="ka"><b class="n">11.</b> <span class="kq">למה ה&#x27; אמר למשה &quot;של נעליך מעל רגליך&quot;? ולמה משה הסתיר את פניו?</span><br><span class="kt">כי המקום קדוש: &quot;כי המקום אשר אתה עומד עליו אדמת קודש הוא&quot;. משה הסתיר את פניו &quot;כי ירא מהביט אל האלוהים&quot; – פחד להסתכל באלוהים.</span></div>
+<div class="ka"><b class="n">12.</b> <span class="kq">מהי השליחות שה&#x27; הטיל על משה? העתיקו את הפסוק המתאים.</span><br><span class="kt">ללכת אל פרעה ולהוציא את בני ישראל ממצרים: &quot;ועתה לכה ואשלחך אל פרעה, והוצא את עמי בני ישראל ממצרים&quot; (ג, י). (ה&#x27; הבטיח להביא אותם אל &quot;ארץ זבת חלב ודבש&quot;.)</span></div>
+<div class="ka"><b class="n">13.</b> <span class="kq">משה לא הסכים מיד לקבל את השליחות. כתבו שני חששות שלו, ואיך ה&#x27; ענה על כל אחד מהם.</span><br><span class="kt">&quot;מי אנוכי כי אלך אל פרעה?&quot; – ה&#x27; ענה: &quot;כי אהיה עמך&quot;. &quot;והן לא יאמינו לי&quot; – ה&#x27; נתן לו אותות. &quot;כבד פה וכבד לשון אנוכי&quot; – ה&#x27; ענה &quot;מי שם פה לאדם?&quot; ושלח איתו את אהרן אחיו שידבר. (שניים מתוך אלה, כל אחד עם התשובה.)</span></div>
+<div class="ka"><b class="n">14.</b> <span class="kq">אילו אותות נתן ה&#x27; למשה, ולמה?</span><br><span class="kt">המטה הופך לנחש וחוזר להיות מטה; היד נעשית מצורעת (לבנה כשלג) בחיק וחוזרת להיות בריאה; מים מהיאור נהפכים לדם על היבשה. המטרה: כדי שבני ישראל (וגם פרעה) יאמינו שה&#x27; שלח את משה.</span></div>
+<div class="ka"><b class="n">15.</b> <span class="kq">מה פירוש &quot;כבד פה וכבד לשון&quot;? מי עזר למשה בגלל זה?</span><br><span class="kt">מתקשה לדבר, לא &quot;איש דברים&quot;. אהרן אחיו – הוא ידבר אל העם במקום משה (ה&#x27; אמר: &quot;הוא ידבר לך אל העם&quot;).</span></div>
+<div class="ka"><b class="n">16.</b> <span class="kq">מה ביקשו משה ואהרן מפרעה, ומה הוא ענה? העתיקו את הבקשה.</span><br><span class="kt">הבקשה: &quot;שלח את עמי ויחגו לי במדבר&quot; (ה, א). פרעה סירב: &quot;מי ה&#x27; אשר אשמע בקולו לשלח את ישראל? לא ידעתי את ה&#x27;, וגם את ישראל לא אשלח&quot;.</span></div>
+<div class="ka"><b class="n">17.</b> <span class="kq">איך פרעה החמיר את העבודה אחרי הבקשה? ומה הוא אמר על העם?</span><br><span class="kt">הוא הפסיק לתת לעם תבן ללבנים – הם היו צריכים לאסוף קש בעצמם, אבל מספר הלבנים נשאר אותו דבר. הוא אמר שהם &quot;נרפים&quot; (עצלנים) – ולכן הם רוצים לצאת לזבוח במדבר. שוטרי בני ישראל הוכו כשהעם לא השלים את המכסה.</span></div>
+<div class="ka"><b class="n">18.</b> <span class="kq">בסוף פרק ה שוטרי בני ישראל כועסים על משה ואהרן, ומשה שואל את ה&#x27;: &quot;למה הרעותה לעם הזה?&quot;.</span><br><span class="kt">השוטרים כעסו כי בגלל הבקשה של משה ואהרן המצב נעשה קשה יותר: פרעה החמיר את העבודה והם הוכו. משה הרגיש כאב, תסכול ואכזבה – הוא קיבל שליחות להציל את העם, ובמקום זה העם סובל יותר (&quot;למה זה שלחתני?&quot;). כל רגש סביר עם נימוק מהפרק מתקבל.</span></div>
+<div class="ka"><b class="n">19.</b> <span class="kq">בפרקים א–ב כמה נשים עוזרות להציל את משה ואת התינוקות. בחרו שתיים מהן, וכתבו מה עשתה כל אחת ולמה זה דרש אומץ.</span><br><span class="kt">המיילדות שפרה ופועה – לא צייתו לפרעה והשאירו את הבנים בחיים (סיכנו את עצמן מול המלך). אם משה – הסתירה אותו ושמה בתיבה ביאור (סיכנה את עצמה). אחות משה – שמרה מרחוק ודיברה עם בת פרעה. בת פרעה – הצילה תינוק עברי למרות הגזירה של אבא שלה. (שתיים מתוך אלה, עם הסבר.)</span></div>
+</div>
+<div class="footer">ראש פתוח · דף תרגול להדפסה</div>
+</div>
+<script>
+// הדפסה עם/בלי מחוון: המחוון מוצג רק כש-body מסומן with-key
+function printSheet(withKey) {
+    const had = document.body.classList.contains('with-key');
+    document.body.classList.toggle('with-key', withKey);
+    window.print();
+    document.body.classList.toggle('with-key', had);
+}
+function toggleKey() {
+    const on = document.body.classList.toggle('with-key');
+    document.getElementById('key-btn').textContent = on ? '🙈 הסתרת המחוון' : '👁️ הצגת המחוון';
+    if (on) document.querySelector('.key').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
