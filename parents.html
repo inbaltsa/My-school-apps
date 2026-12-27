@@ -166,6 +166,10 @@
         background: #fff; cursor: pointer; padding: 0; font-size: 1rem; line-height: 1; color: #fff;
     }
     .check.on { background: var(--ok); border-color: var(--ok); }
+    .parent-done { color: var(--primary); font-weight: 700; font-size: .85rem; }
+    .study { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
+    .study .check { width: 30px; height: 30px; font-size: .85rem; font-weight: 700; }
+    .study-label { font-size: .8rem; color: var(--soft); margin-inline-start: 4px; }
 
     .progress { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 4px 0 10px; }
     .progress > div { height: 100%; background: var(--ok); width: 0; transition: width .3s; }
@@ -257,8 +261,28 @@
                 <div id="school-exams"></div>
             </div>
             <div class="box">
+                <details class="adder" id="hw-adder">
+                    <summary>➕ הוספת שיעורי בית ידנית (כשלא כתבו במשו"ב)</summary>
+                    <form class="edit" id="hw-form" autocomplete="off">
+                        <label class="wide">מה צריך לעשות?
+                            <input name="task" required maxlength="120" placeholder="למשל: חוברת עמ' 12-13">
+                        </label>
+                        <label>מי
+                            <select name="grade" class="grade-select"></select>
+                        </label>
+                        <label>מקצוע <input name="subject" maxlength="40" placeholder="למשל: חשבון"></label>
+                        <label>לתאריך <input type="date" name="date" required></label>
+                        <div class="form-buttons">
+                            <button class="primary" type="submit">שמירה</button>
+                            <button type="button" class="cancel">ביטול</button>
+                        </div>
+                    </form>
+                </details>
+                <p class="note">מופיע רק בלוח ההורים, לא בעמוד של הילדה.</p>
+            </div>
+            <div class="box">
                 <h2>📚 שיעורי בית</h2>
-                <p class="muted">מהמשו"ב ומהמשימות הידניות באתר, משבוע שעבר והלאה. ✔ = הילדה סימנה "עשיתי" באתר.</p>
+                <p class="muted">מהמשו"ב, מהמשימות הידניות באתר ומה שהוספתם כאן, משבוע שעבר והלאה. ☐ = לסמן "בוצע" (רואים מי סימן). "סימנה עשיתי" = הילדה סימנה באתר.</p>
                 <div id="school-homework"></div>
                 <div class="error-line" id="done-error"></div>
             </div>
@@ -510,6 +534,10 @@ let tasks = {};              // family/tasks
 let checks = {};             // family/checks/{weekKey}
 let mchecks = {};            // family/checks_month/{YYYY-MM}
 let overrides = {};          // family/overrides/{weekKey}/{eventId}
+let manualHw = {};           // family/homework/{id} = {grade, subject, task, date: YYYY-MM-DD, by, at}
+let hwChecks = {};           // family/hw_checks/{hwKey} = {by, uid, at}: הורה סימן "בוצע"
+let examChecks = {};         // family/exam_checks/{examKey}/{1..5} = {by, uid, at}: כמה פעמים למדו
+const STUDY_SLOTS = 5;
 let weekOffset = 0;          // 0 = השבוע הנוכחי בלוח השבועי
 let members = {};            // family/members
 let exams = [];              // מבחנים מעמודי הכיתות
@@ -581,6 +609,9 @@ function startApp() {
     listen('grade1_letters', v => { savedLetters = Array.isArray(v.letters) ? v.letters : []; lettersMeta = v;
                                     if (!lettersDirty) pickedLetters = new Set(savedLetters); renderLetters(); });
     listen('family/tasks', v => { tasks = v; renderTasks(); renderToday(); });
+    listen('family/homework', v => { manualHw = v; renderSchool(); renderTasksHomework(); });
+    listen('family/hw_checks', v => { hwChecks = v; renderSchool(); renderTasksHomework(); });
+    listen('family/exam_checks', v => { examChecks = v; renderSchool(); renderToday(); });
     listenChecks();
     loadExams();
     loadDone();
@@ -640,7 +671,11 @@ function homeworkList() {
     const raw = [].concat(typeof homeworkData !== 'undefined' ? homeworkData : [],
                           typeof manualTasks !== 'undefined' ? manualTasks : []);
     const from = startOfDay(new Date()); from.setDate(from.getDate() - 7);
-    return raw.map(h => ({ ...h, grade: String(h.grade), when: parseDM(h.date) }))
+    const mine = Object.entries(manualHw).filter(([, h]) => h && h.date).map(([key, h]) => {
+        const [y, m, d] = String(h.date).split('-').map(Number);
+        return { ...h, id: 'p-' + key, key, parentAdded: true, grade: String(h.grade), when: new Date(y, m - 1, d) };
+    });
+    return raw.map(h => ({ ...h, grade: String(h.grade), when: parseDM(h.date) })).concat(mine)
         .filter(h => GRADES.some(g => g.key === h.grade) && h.when && h.when >= from)
         .sort((a, b) => b.when - a.when);
 }
@@ -656,6 +691,27 @@ function filterButtons(container, current, onPick) {
     $$('button', container).forEach(b => b.onclick = () => onPick(b.dataset.k));
 }
 
+// מפתחות למסד: בלי התווים ש-Firebase אוסר (. # $ [ ] /)
+function dbKey(s) { return String(s).replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 120); }
+function hwKey(h) { return dbKey('g' + h.grade + '_' + h.id); }
+function examKey(e) { return dbKey('g' + e.grade + '_' + ymd(e.date) + '_' + e.title); }
+function checkStamp() { return { by: me.name, uid: me.uid, at: new Date().toISOString() }; }
+function whoWhen(c) {
+    return escapeHTML(c.by || '') + (c.at ? ' · ' + escapeHTML(new Date(c.at).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' })) : '');
+}
+function studyHTML(e) {
+    const k = examKey(e), c = examChecks[k] || {};
+    const done = [];
+    let btns = '';
+    for (let i = 1; i <= STUDY_SLOTS; i++) {
+        const x = c[i];
+        if (x) done.push(x);
+        btns += `<button class="check${x ? ' on' : ''}" data-study="${escapeHTML(k)}" data-slot="${i}"
+            title="${x ? whoWhen(x) : 'סימון: למדנו'}" aria-label="למדנו פעם ${i}">${x ? escapeHTML(String(x.by || '✓').trim().charAt(0)) : ''}</button>`;
+    }
+    return `<div class="study">${btns}<span class="study-label">📖 למדו ${done.length} מתוך ${STUDY_SLOTS}</span></div>
+        ${done.length ? `<div class="li-sub">${done.map(x => '✓ ' + whoWhen(x)).join('<br>')}</div>` : ''}`;
+}
 function examsHTML(list) {
     if (!list.length) return '<div class="empty">אין מבחנים קרובים 🎉</div>';
     return '<ul class="list">' + list.map(e => {
@@ -663,6 +719,7 @@ function examsHTML(list) {
         return `<li><div class="li-main">
             <div class="li-title">${kidBadge(e.grade)} ${escapeHTML(e.title)}</div>
             ${e.desc ? `<div class="li-sub">${escapeHTML(e.desc)}</div>` : ''}
+            ${studyHTML(e)}
         </div><div><span class="exam-date${n <= 3 ? ' soon' : ''}">${shortDate(e.date)}</span>
             <div class="li-sub" style="text-align:center">${whenText(e.date)}</div></div></li>`;
     }).join('') + '</ul>';
@@ -679,20 +736,24 @@ function renderSchool() {
 function homeworkHTML(hw) {
     if (!hw.length) return '<div class="empty">אין שיעורי בית מהשבוע האחרון.</div>';
     return '<ul class="list">' + hw.map(h => {
-        const done = isHwDone(h);
-        const status = doneByGrade == null ? '' : done ? '<span class="done-tag">✔ עשתה</span>'
+        const done = isHwDone(h), pc = hwChecks[hwKey(h)];
+        const status = h.parentAdded ? `<button class="small" data-del-hw="${escapeHTML(h.key)}" aria-label="מחיקה">🗑️</button>`
+                     : doneByGrade == null ? '' : done ? '<span class="done-tag">✔ סימנה עשיתי</span>' : pc ? ''
                      : (daysUntil(h.when) < 0 ? '<span class="late">עוד לא</span>' : '<span class="muted">עוד לא</span>');
-        return `<li class="${done ? 'is-done' : ''}"><div class="li-main">
+        return `<li class="${pc ? 'is-done' : ''}">
+            <button class="check${pc ? ' on' : ''}" data-hw-check="${escapeHTML(hwKey(h))}" aria-label="בוצע">${pc ? '✓' : ''}</button>
+            <div class="li-main">
             <div class="li-title">${escapeHTML(h.task)}</div>
-            <div class="li-sub">${kidBadge(h.grade)} ${escapeHTML(h.subject)} · ${shortDate(h.when)} (${whenText(h.when)})</div>
+            <div class="li-sub">${kidBadge(h.grade)} ${escapeHTML(h.subject || '')} · ${shortDate(h.when)} (${whenText(h.when)})${h.parentAdded ? ' · ✍️ נוסף ע"י ' + escapeHTML(h.by || '') : ''}</div>
+            ${pc ? `<div class="parent-done">✓ בוצע · ${whoWhen(pc)}</div>` : ''}
         </div><div>${status}</div></li>`;
     }).join('') + '</ul>';
 }
 function renderTasksHomework() {
     const el = $('#tasks-homework'); if (!el) return;
     const hw = homeworkList();
-    const open = doneByGrade == null ? null : hw.filter(h => !isHwDone(h)).length;
-    $('#tasks-hw-count').textContent = open == null ? '' : open ? `${open} עוד לא סומנו "עשיתי"` : 'הכול סומן "עשיתי" 👏';
+    const open = hw.filter(h => !hwChecks[hwKey(h)]).length;
+    $('#tasks-hw-count').textContent = !hw.length ? '' : open ? `${open} עוד לא סומנו "בוצע"` : 'הכול בוצע 👏';
     el.innerHTML = homeworkHTML(hw);
 }
 
@@ -873,6 +934,8 @@ function showWriteError(e) { alert('השמירה לא הצליחה: ' + (e.messa
 function fillKidForms() {
     const opts = '<option value="all">כולן</option>' + GRADES.map(g =>
         `<option value="${g.key}">${escapeHTML(kidLabel(g.key))}</option>`).join('');
+    const gopts = GRADES.map(g => `<option value="${g.key}">${escapeHTML(kidLabel(g.key))}</option>`).join('');
+    $$('select.grade-select').forEach(s => { const v = s.value; s.innerHTML = gopts; if (v) s.value = v; });
     $$('select.kid-select').forEach(s => { const v = s.value; s.innerHTML = opts; if (v) s.value = v; });
     const f = $('#kids-form');
     if (document.activeElement?.form !== f) for (const g of GRADES) f['k' + g.key].value = kidNames[g.key] || '';
@@ -910,6 +973,19 @@ function editEvent(id) {
     evAdder.open = true;
     evAdder.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+const hwForm = $('#hw-form'), hwAdder = $('#hw-adder');
+hwForm.date.value = ymd(addDays(new Date(), 1));
+hwForm.onsubmit = (ev) => {
+    ev.preventDefault();
+    const f = hwForm;
+    const data = { task: f.task.value.trim(), grade: f.grade.value, subject: f.subject.value.trim(), date: f.date.value,
+                   by: me.name, uid: me.uid, at: new Date().toISOString() };
+    push(ref(db, 'family/homework'), data).then(() => {
+        f.task.value = ''; f.subject.value = ''; hwAdder.open = false;
+    }).catch(showWriteError);
+};
+hwForm.querySelector('.cancel').onclick = () => { hwForm.task.value = ''; hwForm.subject.value = ''; hwAdder.open = false; };
 
 const taskForm = $('#task-form'), taskAdder = $('#task-adder');
 taskForm.onsubmit = (ev) => {
@@ -1018,6 +1094,27 @@ renderLetters();
 $$('#tabs button').forEach(b => b.onclick = () => {
     $$('#tabs button').forEach(x => x.classList.toggle('active', x === b));
     $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + b.dataset.tab));
+});
+
+// "בוצע" לשיעורי בית ו"למדנו" למבחנים (הכפתורים מופיעים בכמה לשוניות)
+document.addEventListener('click', ev => {
+    const hb = ev.target.closest('[data-hw-check]');
+    if (hb && me) {
+        const k = hb.dataset.hwCheck, path = 'family/hw_checks/' + k;
+        (hwChecks[k] ? remove(ref(db, path)) : set(ref(db, path), checkStamp())).catch(showWriteError);
+        return;
+    }
+    const db_ = ev.target.closest('[data-del-hw]');
+    if (db_ && me) {
+        const h = manualHw[db_.dataset.delHw];
+        if (h && confirm('למחוק את "' + h.task + '"?')) remove(ref(db, 'family/homework/' + db_.dataset.delHw)).catch(showWriteError);
+        return;
+    }
+    const sb = ev.target.closest('[data-study]');
+    if (sb && me) {
+        const k = sb.dataset.study, i = sb.dataset.slot, path = `family/exam_checks/${k}/${i}`;
+        (examChecks[k] && examChecks[k][i] ? remove(ref(db, path)) : set(ref(db, path), checkStamp())).catch(showWriteError);
+    }
 });
 
 // סימוני הצ'קליסט נשמרים לפי שבוע (יום ראשון), ולכן בשבוע חדש הכול מתחיל ריק
