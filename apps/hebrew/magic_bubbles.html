@@ -457,7 +457,7 @@
 
     <div id="word-card" style="display:none;">
         <div id="word-pic"></div>
-        <div id="word-text"></div>
+        <div id="word-text" hidden></div><!-- המילה הכתובה מוסתרת: רק שומעים אותה (ענבל, 25.12) -->
         <button id="speak-btn" title="שמעי שוב" onclick="speakWord()">🔊</button>
     </div>
 
@@ -740,9 +740,9 @@ const WORDS = [
 <script id="game-script">
 // ================= הגדרות שלבים =================
 const STAGES = [
-    { name: 'מתחת למים',  emoji: '🌊', desc: 'דגים שוחים סביבנו! מצאי את האות שהמילה מתחילה בה', bubbles: 6, speed: [0.35, 0.7] },
-    { name: 'היער הקסום', emoji: '🌲', desc: 'גחליליות מאירות את הדרך... הבועות קצת יותר מהירות!', bubbles: 7, speed: [0.55, 1.0] },
-    { name: 'החלל',       emoji: '🚀', desc: 'בין הכוכבים! הבועות הכי מהירות — את מוכנה?', bubbles: 8, speed: [0.8, 1.4] }
+    { name: 'מתחת למים',  emoji: '🌊', desc: 'דגים שוחים סביבנו! מצאי את האות שהמילה מתחילה בה', bubbles: 6, speed: [0.5, 0.95] },
+    { name: 'היער הקסום', emoji: '🌲', desc: 'גחליליות מאירות את הדרך... הבועות קצת יותר מהירות!', bubbles: 7, speed: [0.75, 1.35] },
+    { name: 'החלל',       emoji: '🚀', desc: 'בין הכוכבים! הבועות הכי מהירות — את מוכנה?', bubbles: 8, speed: [1.05, 1.85] }
 ];
 const ROUNDS_PER_STAGE = 10;
 const COMBO_MSGS = ['וואו! 🌟', 'מדהים! 🔥', 'אלופה! 👑', 'לא ייאמן! 🚀', 'קסם אמיתי! ✨'];
