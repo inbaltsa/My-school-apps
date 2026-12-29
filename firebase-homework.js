@@ -448,6 +448,28 @@ async function getDoneData() {
     return snapshot.val() || {};
 }
 
+// מה שהורה סימן "בוצע" בלוח ההורים: homework_done/{g<grade>_<id>} = {at}. קריאה לכל מחובר, כתיבה רק להורים
+async function getParentDone() {
+    try { return (await db.ref('homework_done').once('value')).val() || {}; }
+    catch (e) { return {}; }   // לפני שהכלל נוסף במסד
+}
+function parentDoneKey(task) { return String('g' + task.grade + '_' + task.id).replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 120); }
+
+// תאריך "DD/MM" → Date (אם החודש רחוק קדימה, זו השנה הקודמת)
+const OLD_HOMEWORK_DAYS = 7;
+function hwDate(str) {
+    const m = String(str || '').match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})/);
+    if (!m) return null;
+    const now = new Date();
+    const d = new Date(now.getFullYear(), +m[2] - 1, +m[1]);
+    if (d - now > 120 * 86400000) d.setFullYear(d.getFullYear() - 1);
+    return d;
+}
+function isOldHomework(task) {
+    const d = hwDate(task.date);
+    return !!d && (Date.now() - d) / 86400000 > OLD_HOMEWORK_DAYS;
+}
+
 function isExpired(completedAt) {
     if (!completedAt) return false;
     const completedDate = new Date(completedAt);
@@ -513,15 +535,21 @@ async function renderHomework(grade, containerId) {
     const manual = (typeof manualTasks !== 'undefined') ? manualTasks : [];
     const tasks = auto.concat(manual);
 
-    const doneData = await getDoneData();
+    const [doneData, parentDone] = await Promise.all([getDoneData(), getParentDone()]);
 
     const pendingTasks = [];
+    const oldTasks = [];         // ישנים (עבר יותר משבוע) שלא סומנו: ברשימה מקופלת
     const completedTasks = [];
 
     tasks.filter(t => t.grade === grade).forEach(task => {
         const doneInfo = doneData[task.id];
-        if (!doneInfo) {
-            pendingTasks.push(task);
+        const pd = parentDone[parentDoneKey(task)];
+        if (!doneInfo && pd) {
+            const at = pd && pd.at ? new Date(pd.at) : null;
+            completedTasks.push({ ...task, byParent: true,
+                completedDisplay: at && !isNaN(at) ? at.getDate() + '/' + (at.getMonth() + 1) : null });
+        } else if (!doneInfo) {
+            (isOldHomework(task) ? oldTasks : pendingTasks).push(task);
         } else {
             const completedAt = typeof doneInfo === 'object' ? doneInfo.completedAt : null;
             const completedDisplay = typeof doneInfo === 'object' ? doneInfo.completedAtDisplay : null;
@@ -532,18 +560,16 @@ async function renderHomework(grade, containerId) {
         }
     });
 
-    if (pendingTasks.length === 0 && completedTasks.length === 0) {
+    if (pendingTasks.length === 0 && completedTasks.length === 0 && oldTasks.length === 0) {
         container.innerHTML = '<p style="text-align:center; color:#888; margin:0;">אין שיעורי בית 🎉</p>';
         return;
     }
 
     let html = '';
 
-    if (pendingTasks.length > 0) {
-        html += '<h3 style="margin:0 0 10px 0; font-size:1.1em;">📝 שיעורי בית:</h3>';
-        pendingTasks.forEach(task => {
+    const pendingHTML = task => {
             const dateHtml = task.date ? `<span class="hw-date">${escapeHTML(task.date)}</span>` : '';
-            html += `
+            return `
                 <div class="homework-item" id="task-${escapeHTML(task.id)}">
                     <div class="homework-info" style="width: 100%;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -558,16 +584,27 @@ async function renderHomework(grade, containerId) {
                             title="סיימתי!">✓</button>
                 </div>
             `;
-        });
+    };
+    if (pendingTasks.length > 0) {
+        html += '<h3 style="margin:0 0 10px 0; font-size:1.1em;">📝 שיעורי בית:</h3>';
+        pendingTasks.forEach(t => { html += pendingHTML(t); });
+    } else {
+        html += '<p style="text-align:center; color:#888; margin:0 0 6px;">אין שיעורי בית פתוחים 🎉</p>';
+    }
+    if (oldTasks.length > 0) {
+        html += '<details class="hw-completed-section">';
+        html += '<summary class="hw-completed-title">🗂️ ישנים, לפני יותר משבוע (' + oldTasks.length + ')</summary>';
+        oldTasks.forEach(t => { html += pendingHTML(t); });
+        html += '</details>';
     }
 
     if (completedTasks.length > 0) {
         html += '<details class="hw-completed-section">';
         html += '<summary class="hw-completed-title">✅ הושלמו (' + completedTasks.length + ')</summary>';
         completedTasks.forEach(task => {
-            const dateHtml = task.completedDisplay 
-                ? `<span class="hw-date">הושלם ${escapeHTML(task.completedDisplay)}</span>` 
-                : '';
+            const dateHtml = task.completedDisplay
+                ? `<span class="hw-date">${task.byParent ? 'סומן בלוח ההורים' : 'הושלם'} ${escapeHTML(task.completedDisplay)}</span>`
+                : (task.byParent ? '<span class="hw-date">סומן בלוח ההורים</span>' : '');
             html += `
                 <div class="homework-item hw-done" id="task-${escapeHTML(task.id)}">
                     <div class="homework-info" style="width: 100%;">

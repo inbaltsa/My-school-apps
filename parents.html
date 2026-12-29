@@ -1136,8 +1136,11 @@ $$('#tabs button').forEach(b => b.onclick = () => {
 document.addEventListener('click', ev => {
     const hb = ev.target.closest('[data-hw-check]');
     if (hb && me) {
-        const k = hb.dataset.hwCheck, path = 'family/hw_checks/' + k;
-        (hwChecks[k] ? remove(ref(db, path)) : set(ref(db, path), checkStamp())).catch(showWriteError);
+        const k = hb.dataset.hwCheck, path = 'family/hw_checks/' + k, on = !hwChecks[k];
+        (on ? set(ref(db, path), checkStamp()) : remove(ref(db, path))).catch(showWriteError);
+        // עותק בלי שמות, כדי שגם בעמוד של הילדה זה יעבור ל"הושלמו" (homework_done: קריאה לכל מחובר)
+        const pub = ref(db, 'homework_done/' + k);
+        (on ? set(pub, { at: new Date().toISOString() }) : remove(pub)).catch(e => console.warn('homework_done', e.message));
         return;
     }
     const db_ = ev.target.closest('[data-del-hw]');
