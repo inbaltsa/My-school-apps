@@ -23,6 +23,10 @@ def load_kids_mapping():
 
 KIDS_MAPPING = load_kids_mapping()
 
+# ציונים: נאספים כאן בזמן הריצה ונשמרים רק ב-Firebase תחת family/grades (רק להורים).
+# ⚠️ המאגר והיומן של GitHub Actions ציבוריים: אסור להדפיס ציונים, מקצועות או שמות מבחנים, ואסור לכתוב אותם לקובץ.
+GRADES_BY_GRADE = {}   # { 4: [ {...}, ... ] } רק לבנות שמשיכת הציונים שלהן הצליחה
+
 BASE_URL = "https://web.mashov.info/api"
 
 def is_safe_ascii(s):
@@ -168,8 +172,76 @@ def update_homework():
         except Exception as e:
             print(f"   ⚠️ Error processing child: {e}")
             return None
-            
+
+        # ציונים: תקלה כאן לא עוצרת את שיעורי הבית
+        fetch_grades(clean_session, child_id, grade)
+
     return all_tasks
+
+def fetch_grades(session, child_id, grade):
+    try:
+        resp = session.get(f"{BASE_URL}/students/{child_id}/grades")
+        if resp.status_code != 200:
+            print(f"   ⚠️ Grades: failed (code {resp.status_code})")
+            return
+        items = []
+        for g in resp.json() or []:
+            num, rng = g.get('grade'), (g.get('rangeGrade') or '').strip()
+            if num is None and not rng:
+                continue
+            key = g.get('id') or g.get('gradingEventId')
+            if key is None:
+                continue
+            date = (g.get('eventDate') or g.get('timestamp') or '')[:10]
+            items.append({
+                "key": str(key),
+                "subject": (g.get('subjectName') or '').strip(),
+                "event": (g.get('gradingEvent') or '').strip(),
+                "type": (g.get('gradeType') or '').strip(),
+                "grade": num,
+                "range": rng,
+                "date": date,
+            })
+        GRADES_BY_GRADE[grade] = items
+        print(f"   📊 Grades: {len(items)} found")   # רק מספר, בלי הציונים עצמם
+    except Exception as e:
+        print(f"   ⚠️ Grades: error ({type(e).__name__})")
+
+
+def save_grades_to_firebase():
+    """שמירת הציונים ב-family/grades/{כיתה}/{מזהה}. רק ההורים יכולים לקרוא שם (לפי חוקי המסד)."""
+    if not GRADES_BY_GRADE:
+        print("📊 No grades to save")
+        return
+    cred_json = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+    if not cred_json:
+        print("::warning::FIREBASE_SERVICE_ACCOUNT secret is missing - grades were not saved")
+        return
+    try:
+        import firebase_admin
+        from firebase_admin import credentials, db
+        firebase_admin.initialize_app(credentials.Certificate(json.loads(cred_json)), {
+            'databaseURL': 'https://homework-barad-default-rtdb.europe-west1.firebasedatabase.app'
+        })
+        now = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
+        for grade, items in GRADES_BY_GRADE.items():
+            node = db.reference(f'family/grades/{grade}')
+            old = node.get() or {}
+            # תשובה ריקה כשכבר היו ציונים = כנראה תקלה זמנית. לא מוחקים.
+            if not items and old:
+                continue
+            data = {}
+            for it in items:
+                k = it.pop('key')
+                # first = מתי הציון הופיע אצלנו לראשונה (בשביל הסימון "חדש" בלוח)
+                it['first'] = (old.get(k) or {}).get('first') or now
+                data[k] = it
+            node.set(data)
+        db.reference('family/grades_meta').set({'at': now})
+        print(f"💾 Grades saved for {len(GRADES_BY_GRADE)} kids")
+    except Exception as e:
+        print(f"::warning::Saving grades failed ({type(e).__name__})")
+
 
 # הוסיפי את הפונקציה הזו מעל הבלוק של ה-if __name__ == "__main__":
 def add_personal_tasks(tasks_list):
@@ -208,3 +280,5 @@ if __name__ == "__main__":
         print(f"\n💾 SUCCESS! Saved {len(tasks)} tasks to homework_data.js")
     else:
         print("\n📁 Done. No future tasks found (File updated to empty list).")
+
+    save_grades_to_firebase()
