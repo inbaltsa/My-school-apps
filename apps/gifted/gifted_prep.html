@@ -134,6 +134,10 @@
             </div>
         </div>
         <div class="domains" id="domains"></div>
+        <div style="text-align:center; margin-top:15px;">
+            <button class="btn btn-light" id="reset-btn" onclick="resetProgress()">🔄 להתחיל מחדש</button>
+            <div id="reset-note" style="font-size:0.85em; color:#636e72; margin-top:6px;">מאפס את הרמות, את הסטטיסטיקה ואת השאלות שכבר הופיעו (רק במכשיר הזה)</div>
+        </div>
         <div class="panel" style="margin-top:15px; font-size:0.9em; line-height:1.7; color:#555;">
             <b>על המבחן:</b> מבחן הקבלה לתכניות המחוננים בכיתות ו׳–ט׳ הוא מבחן ממוחשב של שאלות רב־ברירה, עם 6 פרקים:
             השלמת משפטים, סדרות, אנלוגיות, הגיון, בעיות בחשבון וצורות. כאן מתרגלים את כל ששת הסוגים.
@@ -930,6 +934,13 @@ function renderHome() {
     showScreen('home-screen');
 }
 
+let resetArmed = 0;
+function resetProgress() {          // לחיצה ראשונה מבקשת אישור, לחיצה שנייה (תוך 5 שניות) מאפסת
+    const b = $('reset-btn');
+    if (Date.now() - resetArmed > 5000) { resetArmed = Date.now(); b.textContent = '⚠️ בטוחה? ללחוץ שוב כדי לאפס'; setTimeout(() => { if (Date.now() - resetArmed >= 5000) b.textContent = '🔄 להתחיל מחדש'; }, 5100); return; }
+    resetArmed = 0; state = { levels: {}, streak: {}, hist: [], seen: [] }; saveState();
+    b.textContent = '🔄 להתחיל מחדש'; renderHome(); $('reset-note').textContent = '✅ ההתקדמות אופסה. מתחילים מההתחלה, מהרמה הקלה.';
+}
 function markSeen(q) {          // זוכרים את 120 השאלות הכתובות האחרונות, כדי לא להחזיר אותן מהר
     if (!q.key) return;
     state.seen = state.seen.filter(k => k !== q.key); state.seen.push(q.key);
