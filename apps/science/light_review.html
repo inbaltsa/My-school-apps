@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מבחן במדעים – תכונות האור</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Rubik', sans-serif; background: linear-gradient(135deg, #fffde7 0%, #fff8e1 50%, #e8eaf6 100%); min-height: 100vh; padding: 12px; color: #2d3436; }
+.app { max-width: 760px; margin: 0 auto; }
+.back-link { display: inline-block; margin-bottom: 10px; color: #1565c0; text-decoration: none; font-weight: 600; }
+.header { text-align: center; padding: 20px 14px; border-radius: 20px; color: #fff; margin-bottom: 14px; background: linear-gradient(135deg, #5c6bc0, #f9a825); box-shadow: 0 4px 15px rgba(92,107,192,0.3); }
+.header h1 { font-size: 1.6em; font-weight: 800; }
+.header p { opacity: .92; margin-top: 4px; line-height: 1.5; }
+.topics { background: #fff; border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; line-height: 1.6; box-shadow: 0 3px 12px rgba(0,0,0,0.06); }
+.topics b { color: #3949ab; }
+.menu { display: grid; gap: 10px; }
+a.item { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 16px; padding: 14px 16px; text-decoration: none; color: inherit; box-shadow: 0 3px 12px rgba(0,0,0,0.08); border: 2px solid transparent; transition: transform .15s, border-color .15s; }
+a.item:hover { transform: translateY(-2px); border-color: #9fa8da; }
+.num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #e8eaf6; color: #3949ab; font-weight: 800; display: grid; place-items: center; }
+.ic { font-size: 2em; flex: none; }
+.t { font-weight: 700; font-size: 1.1em; }
+.d { color: #667; font-size: .92em; margin-top: 2px; line-height: 1.45; }
+.best { margin-top: 4px; font-size: .85em; color: #2e7d32; font-weight: 600; }
+.tip { text-align: center; color: #778; font-size: .9em; margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="app">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+    <div class="header">
+        <h1>💡 מבחן במדעים – תכונות האור</h1>
+        <p>מדע וטכנולוגיה, כיתה ו' · במבט חדש, פרק "אור וראייה"<br>סימולציות עם שאלות "מה יקרה אם"</p>
+    </div>
+    <div class="topics"><b>נושאים למבחן:</b> אנרגיית אור · מקורות אור טבעיים ומלאכותיים · תכונות האור: מעבר אור, אור וצל, החזרת אור, בליעת אור, שבירת אור, אור לבן · מבנה העין ותהליך הראייה</div>
+    <div class="menu" id="menu"></div>
+    <p class="tip">מומלץ לעבור לפי הסדר. בכל סימולציה קוראים הסבר קצר, מנסים בעצמך ועונים על השאלות.</p>
+</div>
+<script>
+{
+    const SIMS = [
+        ['light_shadow_sim.html', 'light-shadow-sim', '🔦', 'אור וצל', 'האור מתקדם בקווים ישרים · שקוף, שקוף למחצה ואטום · איך נוצר צל ומתי הוא גדל', 8],
+        ['light_reflect_sim.html', 'light-reflect-sim', '🪞', 'החזרת אור ובליעת אור', 'למה רואים גופים · מראה, נייר לבן ובד שחור · מד חום · פריסקופ', 8],
+        ['light_refract_sim.html', 'light-refract-sim', '🥄', 'שבירת אור', 'כפית "שבורה" בכוס מים · קרן לייזר שמשנה כיוון בין אוויר למים', 7],
+        ['light_white_sim.html', 'light-white-sim', '🌈', 'אור לבן וצבעי הקשת', 'מנסרה מפרקת · גלגל ניוטון מחבר · קשת בענן', 8],
+        ['light_eye_sim.html', 'light-eye-sim', '👁️', 'העין ותהליך הראייה', 'חלקי העין · האישון באור ובחושך · מסלול האור עד המוח · מה קורה אם חלק נפגע', 10]
+    ];
+    const menu = document.getElementById('menu');
+    SIMS.forEach(([href, id, ic, t, d, total], i) => {
+        const a = document.createElement('a');
+        a.className = 'item'; a.href = href;
+        let best = 0;
+        try { best = +localStorage.getItem(id + '-best') || 0; } catch (e) {}
+        a.innerHTML = `<span class="num">${i + 1}</span><span class="ic">${ic}</span><span><div class="t"></div><div class="d"></div>${best ? '<div class="best"></div>' : ''}</span>`;
+        a.querySelector('.t').textContent = t;
+        a.querySelector('.d').textContent = d;
+        if (best) a.querySelector('.best').textContent = `⭐ הכי טוב: ${best} מתוך ${total} בניסיון ראשון`;
+        menu.appendChild(a);
+    });
+}
+</script>
+</body>
+</html>
