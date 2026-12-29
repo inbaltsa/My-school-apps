@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מבחן מסכם – אור וראייה</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Rubik', sans-serif; background: linear-gradient(135deg, #fffde7 0%, #fff8e1 50%, #e8eaf6 100%); min-height: 100vh; padding: 12px; color: #2d3436; }
+.app { max-width: 760px; margin: 0 auto; }
+.back-link { display: inline-block; margin-bottom: 10px; color: #1565c0; text-decoration: none; font-weight: 600; }
+.header { text-align: center; padding: 18px 14px; border-radius: 20px; color: #fff; margin-bottom: 14px; background: linear-gradient(135deg, #5c6bc0, #f9a825); box-shadow: 0 4px 15px rgba(92,107,192,0.3); }
+.header h1 { font-size: 1.6em; font-weight: 800; }
+.header p { opacity: .92; margin-top: 4px; }
+.card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 3px 14px rgba(0,0,0,0.08); margin-bottom: 14px; }
+.btn { font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px; padding: 11px 18px; cursor: pointer; }
+.btn-primary { background: #3949ab; color: #fff; }
+.btn-green { background: #43a047; color: #fff; }
+.btn-orange { background: #fb8c00; color: #fff; }
+.btn-light { background: #eef1f8; color: #2d3436; text-decoration: none; display: inline-block; }
+.center { text-align: center; margin-top: 12px; }
+.bar { height: 10px; background: #eceff1; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+.bar div { height: 100%; background: linear-gradient(90deg, #5c6bc0, #f9a825); width: 0; transition: width .3s; }
+.meta { display: flex; justify-content: space-between; font-size: .9em; color: #778; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+.topic { background: #e8eaf6; color: #3949ab; border-radius: 99px; padding: 2px 10px; font-weight: 600; }
+.scen { background: #f5f7ff; border-right: 5px solid #5c6bc0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; line-height: 1.6; }
+.scen table { border-collapse: collapse; margin-top: 8px; background: #fff; }
+.scen th, .scen td { border: 1px solid #c5cae9; padding: 4px 10px; text-align: center; }
+.q { font-size: 1.15em; font-weight: 700; margin-bottom: 10px; line-height: 1.5; }
+.options { display: grid; gap: 8px; }
+.opt { font-family: inherit; font-size: 1em; text-align: right; padding: 11px 14px; border-radius: 12px; border: 2px solid #e0e3ec; background: #fff; cursor: pointer; line-height: 1.4; }
+.opt:hover:not(:disabled) { border-color: #9fa8da; }
+.opt.right { border-color: #43a047; background: #e8f5e9; }
+.opt.wrong { border-color: #e53935; background: #ffebee; }
+.fb { margin-top: 10px; padding: 10px 12px; border-radius: 12px; line-height: 1.55; }
+.fb.good { background: #e8f5e9; color: #1b5e20; }
+.fb.bad { background: #fff3e0; color: #8d4b00; }
+.score { font-size: 2.4em; font-weight: 800; text-align: center; color: #3949ab; }
+.topics-res { margin-top: 12px; display: grid; gap: 6px; }
+.topics-res div { display: flex; justify-content: space-between; background: #f5f7ff; border-radius: 10px; padding: 6px 12px; }
+.hidden { display: none !important; }
+ul.intro { list-style: none; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="app">
+    <a class="back-link" href="light_review.html">→ חזרה לתפריט הסימולציות</a>
+    <div class="header">
+        <h1>📝 מבחן מסכם – אור וראייה</h1>
+        <p>כל הנושאים למבחן, כולל שאלות על ניסויים</p>
+    </div>
+
+    <div class="card" id="startCard">
+        <ul class="intro">
+            <li>📋 <b id="qCount"></b> שאלות אמריקאיות, מכל הנושאים: מקורות אור, אנרגיית אור, מעבר אור וצל, החזרה ובליעה, שבירה, אור לבן, העין והראייה, וגם ניסויים.</li>
+            <li>💡 אחרי כל תשובה יופיע הסבר קצר.</li>
+            <li>🔁 בסוף אפשר לתרגל שוב רק את השאלות שטעית בהן.</li>
+        </ul>
+        <div class="center"><button class="btn btn-primary" id="startBtn">להתחיל את המבחן ←</button></div>
+    </div>
+
+    <div class="card hidden" id="qCard">
+        <div class="bar"><div id="barFill"></div></div>
+        <div class="meta"><span id="prog"></span><span class="topic" id="topic"></span></div>
+        <div class="scen hidden" id="scen"></div>
+        <div class="q" id="qText"></div>
+        <div class="options" id="opts"></div>
+        <div class="fb hidden" id="fb"></div>
+        <div class="center"><button class="btn btn-green hidden" id="nextBtn">לשאלה הבאה ←</button></div>
+    </div>
+
+    <div class="card hidden" id="doneCard">
+        <h2 style="text-align:center;color:#3949ab">🎉 סיימת את המבחן!</h2>
+        <div class="score" id="score"></div>
+        <p style="text-align:center" id="scoreMsg"></p>
+        <div class="topics-res" id="topicsRes"></div>
+        <div class="center">
+            <button class="btn btn-orange" id="mistakesBtn">🔁 לתרגל שוב את הטעויות</button>
+            <button class="btn btn-primary" id="againBtn">מבחן חדש</button>
+        </div>
+        <div class="center"><a class="btn btn-light" href="light_review.html">📋 לתפריט הסימולציות</a></div>
+    </div>
+</div>
+
+<script>
+{
+const APP_ID = 'light-test';
+const $ = id => document.getElementById(id);
+// correct answer is always o[0]; s = scenario (our own HTML)
+const SCEN_CLOTH = 'נועה רצתה לבדוק אם צבע הבד משפיע על התחממות המים בשמש. היא לקחה 3 בקבוקים זהים, מילאה בכל אחד 300 מ"ל מים, ועטפה כל בקבוק בבד בצבע אחר: שחור, אדום ולבן. היא הניחה את שלושתם יחד בשמש, ומדדה את טמפרטורת המים אחרי שעה.';
+const SCEN_CLOTH_RES = SCEN_CLOTH + '<table><tr><th>צבע הבד</th><th>שחור</th><th>אדום</th><th>לבן</th></tr><tr><td>טמפרטורה אחרי שעה</td><td>38°</td><td>33°</td><td>28°</td></tr></table>';
+const SCEN_SHADOW = 'יואב שם בובה מול קיר, והאיר עליה בפנס ממרחקים שונים. בכל פעם הוא מדד את גובה הצל על הקיר.<table><tr><th>מרחק הפנס מהבובה (ס"מ)</th><th>10</th><th>20</th><th>40</th></tr><tr><td>גובה הצל (ס"מ)</td><td>30</td><td>18</td><td>12</td></tr></table>';
+const BANK = [
+    { tp: 'מקורות אור', q: 'מה מהבאים הוא גוף מפיק אור (מקור אור)?', o: ['נורה דולקת', 'הירח', 'מראה', 'דף לבן'], e: 'נורה דולקת מפיקה אור בעצמה. הירח, המראה והדף רק מחזירים אור שפוגע בהם.' },
+    { tp: 'מקורות אור', q: 'איזה מהבאים הוא מקור אור טבעי?', o: ['השמש', 'פנס', 'נר', 'מסך מחשב'], e: 'השמש קיימת בטבע ומפיקה אור. פנס, נר ומסך הם מקורות אור מלאכותיים שהאדם יצר.' },
+    { tp: 'מקורות אור', q: 'למה אנחנו רואים את הירח בלילה?', o: ['כי הוא מחזיר את אור השמש שפוגע בו', 'כי הוא מפיק אור בעצמו', 'כי הוא בוער', 'כי הוא קרוב לכדור הארץ'], e: 'הירח אינו מקור אור. אור השמש פוגע בו, חוזר ממנו ומגיע לעיניים שלנו.' },
+    { tp: 'אנרגיית אור', q: 'תא סולרי במחשבון הופך אנרגיית אור ל...', o: ['אנרגיה חשמלית', 'אנרגיית קול', 'אנרגיית גובה', 'אור לבן'], e: 'התא הסולרי ממיר אנרגיית אור לאנרגיה חשמלית, ולכן המחשבון עובד בלי סוללה.' },
+    { tp: 'אנרגיית אור', q: 'מה קורה לאנרגיית האור שנבלעת בקולט של דוד השמש?', o: ['היא הופכת לחום שמחמם את המים', 'היא הופכת לחשמל', 'היא חוזרת כולה לשמיים', 'היא הופכת לקול'], e: 'הקולט השחור בולע את האור, ואנרגיית האור הופכת לחום.' },
+    { tp: 'אנרגיית אור', q: 'למה צמחים צריכים אור?', o: ['כדי לייצר מזון: אנרגיית האור הופכת לאנרגיה כימית', 'כדי להתקרר', 'כדי לשתות מים', 'הם לא צריכים אור'], e: 'בעזרת אנרגיית האור הצמח מייצר מזון (סוכר). זו המרה של אנרגיית אור לאנרגיה כימית.' },
+    { tp: 'מעבר אור וצל', q: 'איך מתקדם האור?', o: ['בקווים ישרים ולכל הכיוונים', 'בקווים מעוקלים', 'רק כלפי מטה', 'רק לכיוון אחד'], e: 'האור מתקדם בקווים ישרים ולכל הכיוונים. לכן אפשר לראות נורה מכל מקום בחדר.' },
+    { tp: 'מעבר אור וצל', q: 'איזה מהבאים הוא גוף אטום?', o: ['קרש עץ', 'זכוכית של חלון', 'מים צלולים', 'אוויר'], e: 'האור לא עובר דרך קרש עץ, ולכן הוא אטום. זכוכית, מים צלולים ואוויר הם שקופים.' },
+    { tp: 'מעבר אור וצל', q: 'נייר פרגמנט מעביר רק חלק מהאור. איזה סוג גוף הוא?', o: ['שקוף למחצה', 'שקוף', 'אטום', 'מקור אור'], e: 'גוף שמעביר רק חלק מהאור נקרא שקוף למחצה. דרכו רואים רק צורות מטושטשות.' },
+    { tp: 'מעבר אור וצל', q: 'מהו צל?', o: ['אזור חשוך מאחורי גוף אטום, שהאור אינו מגיע אליו', 'אור שחור שיוצא מהחפץ', 'השתקפות של החפץ', 'חלק מהחפץ שנדבק לקיר'], e: 'צל נוצר כי האור מתקדם בקווים ישרים ולא מתעקל מסביב לגוף האטום.' },
+    { tp: 'ניסוי', s: SCEN_SHADOW, q: 'מה אפשר להסיק מהתוצאות של יואב?', o: ['ככל שהפנס רחוק יותר מהבובה, הצל קטן יותר', 'ככל שהפנס רחוק יותר, הצל גדל', 'המרחק לא משפיע על הצל', 'הצל תלוי רק בצבע הבובה'], e: 'בטבלה רואים שכשהמרחק גדל (10, 20, 40), גובה הצל קטן (30, 18, 12).' },
+    { tp: 'החזרה ובליעה', q: 'למה אפשר לראות ספר בחדר מואר, אף שהוא לא מקור אור?', o: ['כי אור פוגע בו וחוזר ממנו אל העין', 'כי הוא מפיק אור חלש', 'כי העין מאירה עליו', 'כי הוא בולע את כל האור'], e: 'רואים גוף שאינו מקור אור כשהאור מוחזר ממנו אל העין. בחושך לא רואים אותו.' },
+    { tp: 'החזרה ובליעה', q: 'במה שונה מראה מדף לבן?', o: ['המראה מחזירה את האור בכיוון אחד, והדף מפזר אותו לכל הכיוונים', 'המראה בולעת את האור והדף מחזיר', 'המראה מפיקה אור', 'אין הבדל'], e: 'המראה חלקה, ולכן כל הקרניים חוזרות יחד. הדף מחוספס מקרוב ומפזר את האור לכל הכיוונים.' },
+    { tp: 'החזרה ובליעה', q: 'איזו חולצה תתחמם יותר בשמש?', o: ['חולצה שחורה', 'חולצה לבנה', 'חולצה בצבע כסף מבריק', 'כולן אותו דבר'], e: 'גוף כהה בולע יותר אור, והאור שנבלע הופך לחום.' },
+    { tp: 'החזרה ובליעה', q: 'איך בנוי פריסקופ?', o: ['צינור עם שתי מראות באלכסון, מקבילות זו לזו', 'צינור עם עדשה אחת', 'צינור עם נורה בפנים', 'צינור עם שתי מנסרות'], e: 'המראה העליונה מחזירה את האור למטה, והתחתונה מחזירה אותו לעין. כך רואים מעל קיר.' },
+    { tp: 'ניסוי', s: SCEN_CLOTH, q: 'מה שאלת החקר של נועה?', o: ['האם צבע הבד משפיע על התחממות המים בשמש?', 'כמה מים נכנסים לבקבוק?', 'איזה בקבוק הכי יפה?', 'האם השמש חמה?'], e: 'נועה משנה את צבע הבד ומודדת את הטמפרטורה. לכן היא שואלת אם צבע הבד משפיע על ההתחממות.' },
+    { tp: 'ניסוי', s: SCEN_CLOTH, q: 'מה הגורם שנועה משנה בניסוי?', o: ['צבע הבד', 'כמות המים', 'גודל הבקבוק', 'הזמן בשמש'], e: 'הדבר היחיד שנועה משנה הוא צבע הבד. כל השאר נשאר זהה.' },
+    { tp: 'ניסוי', s: SCEN_CLOTH, q: 'למה נועה השתמשה בבקבוקים זהים עם אותה כמות מים, ושמה אותם יחד בשמש?', o: ['כדי שרק צבע הבד ישתנה, וכך נדע שהוא גרם להבדל', 'כדי שיהיה לה פחות עבודה', 'כי היו לה רק שלושה בקבוקים', 'כדי שהמים יתחממו מהר יותר'], e: 'אלה גורמים קבועים. אם רק גורם אחד משתנה, ההבדל בתוצאות נובע ממנו.' },
+    { tp: 'ניסוי', s: SCEN_CLOTH_RES, q: 'מה המסקנה מהתוצאות?', o: ['ככל שצבע הבד כהה יותר, המים מתחממים יותר', 'בד לבן מחמם הכי הרבה', 'צבע הבד לא משפיע', 'בד אדום תמיד הכי חם'], e: 'הבד השחור בולע הכי הרבה אור, ולכן המים בו הכי חמים (38°). הלבן מחזיר הכי הרבה אור (28°).' },
+    { tp: 'שבירת אור', q: 'למה כפית בכוס מים נראית שבורה?', o: ['בגלל שבירת אור: האור משנה כיוון כשהוא עובר ממים לאוויר', 'כי המים מכופפים את הכפית', 'כי המים בולעים את האור', 'בגלל הצל של הכפית'], e: 'זו שבירת אור. הכפית עצמה ישרה, רק נראית שבורה.' },
+    { tp: 'שבירת אור', q: 'מתי קורית שבירת אור?', o: ['כשאור עובר מחומר שקוף אחד לחומר שקוף אחר', 'כשאור פוגע בגוף אטום', 'כשאור פוגע במראה', 'כשמכבים את האור'], e: 'שבירת אור היא שינוי בכיוון האור במעבר בין חומרים שקופים, למשל מאוויר למים.' },
+    { tp: 'אור לבן', q: 'מה קורה לאור לבן שעובר דרך מנסרה?', o: ['הוא מתפרק לצבעי הקשת', 'הוא נשאר לבן', 'הוא הופך לשחור', 'הוא נבלע'], e: 'המנסרה מפרקת את האור הלבן לצבעים שמהם הוא מורכב.' },
+    { tp: 'אור לבן', q: 'מה רואים כשמסובבים גלגל ניוטון מהר מאוד?', o: ['גלגל שנראה לבן', 'גלגל שחור', 'רק את הצבע האדום', 'קשת בשמיים'], e: 'הצבעים מתערבבים בעין, ושוב רואים לבן. זה מראה שאור לבן הוא כל הצבעים יחד.' },
+    { tp: 'אור לבן', q: 'מה צריך כדי שתופיע קשת בענן?', o: ['שמש וטיפות מים באוויר', 'רק עננים', 'רק רוח', 'לילה'], e: 'כל טיפה פועלת כמו מנסרה קטנה ומפרקת את אור השמש לצבעים.' },
+    { tp: 'העין והראייה', q: 'מה התפקיד של האישון?', o: ['פתח שדרכו נכנס האור לעין', 'קולט את האור והופך אותו לאותות', 'מעביר אותות למוח', 'נותן לעין את הצבע'], e: 'האישון הוא הפתח במרכז הקשתית. באור חזק הוא קטן, ובחושך הוא גדל.' },
+    { tp: 'העין והראייה', q: 'איזה חלק בעין קולט את האור והופך אותו לאותות עצביים?', o: ['הרשתית', 'העדשה', 'הקשתית', 'העפעף'], e: 'הרשתית נמצאת בדופן האחורית של העין, והיא קולטת את הגירוי (אור).' },
+    { tp: 'העין והראייה', q: 'מה יקרה לאישון כשנכנסים לחדר חשוך?', o: ['הוא יגדל, כדי להכניס יותר אור', 'הוא יקטן', 'הוא ייסגר', 'הוא לא ישתנה'], e: 'בחושך האישון גדל, כדי שייכנס לעין כמה שיותר מהאור המעט שיש.' },
+    { tp: 'העין והראייה', q: 'מה יקרה אם עצב הראייה ייפגע?', o: ['המידע לא יגיע למוח, ולא נראה', 'נראה כרגיל', 'נראה הכול הפוך', 'האישון יגדל'], e: 'עצב הראייה מעביר את האותות מהרשתית למוח. בלעדיו המוח לא מקבל את המידע.' },
+    { tp: 'העין והראייה', q: 'מה הסדר הנכון בתהליך הראייה?', o: ['אור ← אישון ← עדשה ← רשתית ← עצב הראייה ← מוח', 'אור ← רשתית ← אישון ← עדשה ← מוח ← עצב הראייה', 'מוח ← עצב הראייה ← רשתית ← עדשה ← אישון ← אור', 'אור ← עדשה ← מוח ← רשתית ← אישון ← עצב הראייה'], e: 'האור נכנס דרך האישון, העדשה מרכזת אותו על הרשתית, ועצב הראייה מעביר את האותות למוח.' },
+    { tp: 'העין והראייה', q: 'מה עוזר לשמור על בריאות העיניים?', o: ['להרכיב משקפי שמש ולא להסתכל ישר אל השמש', 'לשפשף את העיניים בידיים מלוכלכות', 'לקרוא בחושך', 'להסתכל אל השמש דרך משקפת'], e: 'אור שמש חזק עלול לפגוע בעיניים. גם בדיקת ראייה, משקפי מגן ושמירה על ניקיון עוזרים.' }
+];
+
+let list = [], qi = 0, score = 0, wrong = [], answered = false;
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function start(items) {
+    list = items; qi = 0; score = 0; wrong = [];
+    $('startCard').classList.add('hidden'); $('doneCard').classList.add('hidden'); $('qCard').classList.remove('hidden');
+    show();
+}
+function show() {
+    const Q = list[qi]; answered = false;
+    $('barFill').style.width = (qi / list.length * 100) + '%';
+    $('prog').textContent = `שאלה ${qi + 1} מתוך ${list.length}`;
+    $('topic').textContent = Q.tp;
+    if (Q.s) { $('scen').innerHTML = Q.s; $('scen').classList.remove('hidden'); } else $('scen').classList.add('hidden');
+    $('qText').textContent = Q.q;
+    $('fb').className = 'fb hidden'; $('nextBtn').classList.add('hidden');
+    const box = $('opts'); box.innerHTML = '';
+    shuffle(Q.o.map((t, i) => ({ t, ok: i === 0 }))).forEach(op => {
+        const b = document.createElement('button'); b.className = 'opt'; b.textContent = op.t; b.dataset.ok = op.ok ? '1' : '';
+        b.addEventListener('click', () => answer(b, op.ok, Q));
+        box.appendChild(b);
+    });
+}
+function answer(btn, ok, Q) {
+    if (answered) return; answered = true;
+    $('opts').querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.ok) b.classList.add('right'); });
+    if (ok) score++; else { btn.classList.add('wrong'); wrong.push(Q); }
+    $('fb').className = 'fb ' + (ok ? 'good' : 'bad');
+    $('fb').textContent = (ok ? '✅ נכון! ' : '❌ התשובה הנכונה מסומנת בירוק. ') + Q.e;
+    $('nextBtn').classList.remove('hidden');
+    $('nextBtn').textContent = qi + 1 < list.length ? 'לשאלה הבאה ←' : 'לתוצאות ←';
+}
+$('nextBtn').addEventListener('click', () => {
+    qi++;
+    if (qi < list.length) { show(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    finish();
+});
+function finish() {
+    $('qCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+    $('score').textContent = `${score} / ${list.length}`;
+    const pct = score / list.length;
+    $('scoreMsg').textContent = pct === 1 ? 'מושלם! את מוכנה למבחן 🌟' : pct >= 0.8 ? 'כל הכבוד! עוד קצת תרגול על הטעויות.' : 'כדאי לחזור לסימולציות של הנושאים שבהם טעית, ולתרגל שוב.';
+    const byTopic = {};
+    list.forEach(q => { byTopic[q.tp] = byTopic[q.tp] || [0, 0]; byTopic[q.tp][1]++; });
+    list.forEach(q => { if (!wrong.includes(q)) byTopic[q.tp][0]++; });
+    const res = $('topicsRes'); res.innerHTML = '';
+    Object.entries(byTopic).forEach(([t, [a, n]]) => {
+        const d = document.createElement('div');
+        const s1 = document.createElement('span'); s1.textContent = (a === n ? '✅ ' : '🔸 ') + t;
+        const s2 = document.createElement('span'); s2.textContent = `${a} / ${n}`;
+        d.appendChild(s1); d.appendChild(s2); res.appendChild(d);
+    });
+    $('mistakesBtn').classList.toggle('hidden', wrong.length === 0);
+    if (list.length === BANK.length) {
+        try { const best = +localStorage.getItem(APP_ID + '-best') || 0; if (score > best) localStorage.setItem(APP_ID + '-best', score); } catch (e) {}
+        if (typeof saveAppScore === 'function') saveAppScore(APP_ID, score, list.length);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('qCount').textContent = BANK.length;
+$('startBtn').addEventListener('click', () => start(BANK.slice()));
+$('againBtn').addEventListener('click', () => start(BANK.slice()));
+$('mistakesBtn').addEventListener('click', () => start(wrong.slice()));
+}
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
