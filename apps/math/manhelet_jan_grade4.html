@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מבחן מנהלת בחשבון – ינואר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap">
+<style>
+/* Layout: graph-paper notebook — topic index of 11 tiles on top, one open worksheet below */
+:root{
+  --paper:#f4f7fb; --grid:#e1e8f1; --card:#ffffff; --ink:#18222e; --muted:#566677; --line:#cdd7e3;
+  --accent:#1f56c4; --accent-ink:#ffffff; --accent-soft:#e2eafa; --sun:#f3b600; --sun-soft:#fff3cc;
+  --good:#18834a; --good-soft:#dcf3e6; --bad:#c23a2e; --bad-soft:#fbe3e0;
+  --fig-fill:#e9effa; --bar:#3d74dc;
+  --display:"Rubik","Heebo",system-ui,sans-serif; --body:"Heebo",system-ui,"Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0f141b; --grid:#18212c; --card:#161e28; --ink:#e5ecf4; --muted:#95a5b7; --line:#2b3848;
+  --accent:#78a2ff; --accent-ink:#0d1522; --accent-soft:#1b2944; --sun:#f5c542; --sun-soft:#3a3113;
+  --good:#52c486; --good-soft:#15301f; --bad:#ff8074; --bad-soft:#3a1916; --fig-fill:#1d2a3d; --bar:#6f9cff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f141b; --grid:#18212c; --card:#161e28; --ink:#e5ecf4; --muted:#95a5b7; --line:#2b3848;
+  --accent:#78a2ff; --accent-ink:#0d1522; --accent-soft:#1b2944; --sun:#f5c542; --sun-soft:#3a3113;
+  --good:#52c486; --good-soft:#15301f; --bad:#ff8074; --bad-soft:#3a1916; --fig-fill:#1d2a3d; --bar:#6f9cff; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;}
+.wrap{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:28px 64px;display:grid;gap:28px}
+header h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,42px);line-height:1.15;margin:0;text-wrap:balance}
+header h1 .hl{background:linear-gradient(transparent 62%,var(--sun) 62%);padding-inline:4px}
+header p{margin:8px 0 0;color:var(--muted);max-width:60ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(165px,100%),1fr));gap:10px}
+.tile{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 12px;min-width:0}
+.tile:hover{border-color:var(--accent)}
+.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tile[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tile .n{font-family:var(--display);font-weight:800;font-size:15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);grid-row:span 2}
+.tile[aria-current="true"] .n{background:var(--accent);color:var(--accent-ink)}
+.tile .t{font-family:var(--display);font-weight:700;font-size:15.5px;line-height:1.3}
+.tile .s{font-size:13px;color:var(--muted);line-height:1.35;display:flex;gap:6px;flex-wrap:wrap}
+.tile .best{font-weight:700;color:var(--good)}
+.tile.mix .n{background:var(--sun-soft);color:var(--ink)}
+.sheet{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.sheet-h{padding:22px 22px 18px;border-bottom:1.5px dashed var(--line);display:grid;gap:6px}
+.eyebrow{font-size:13px;letter-spacing:.06em;color:var(--muted);font-weight:500}
+.sheet-h h2{font-family:var(--display);font-weight:800;font-size:clamp(22px,4.5vw,30px);margin:0;line-height:1.2;text-wrap:balance}
+.tip{background:var(--sun-soft);border-radius:8px;padding:10px 14px;font-size:15.5px;max-width:70ch}
+.tip b{font-family:var(--display)}
+ol.qs{list-style:none;margin:0;padding:6px 22px 8px;counter-reset:q}
+.q{padding-block:18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:34px 1fr;gap:4px 12px;counter-increment:q}
+.q:last-child{border-bottom:0}
+.q::before{content:counter(q);font-family:var(--display);font-weight:700;font-size:15px;width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+.q.ok::before{content:"✓";background:var(--good);border-color:var(--good);color:var(--card)}
+.q.no::before{content:"✗";background:var(--bad);border-color:var(--bad);color:var(--card)}
+.qb{min-width:0;display:grid;gap:10px}
+.qt{font-size:17.5px}
+.intro{color:var(--muted);font-size:15.5px}
+.m{font-family:var(--body);font-weight:700;font-size:1.12em;letter-spacing:.01em;white-space:nowrap;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.qt .m{display:inline-block;margin-top:4px}
+.figbox{overflow-x:auto;max-width:100%}
+.angsym{width:.95em;height:.8em;vertical-align:-.02em;margin-inline-end:1px}
+svg.fig{max-width:100%;height:auto;display:block;direction:rtl;font-family:var(--body)}
+svg .shape{fill:var(--fig-fill);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+svg .nofill{fill:none}
+svg .arc{fill:var(--sun);opacity:.85;stroke:none}
+svg .ray,svg .ln{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg .dot{fill:var(--ink)}
+svg .ax{stroke:var(--ink);stroke-width:2}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .arrow{stroke:var(--accent);stroke-width:3}
+svg .arrowhead{fill:var(--accent)}
+svg text{fill:var(--ink)}
+svg .vl{font-weight:700;font-size:16px;direction:ltr}
+svg .sl{font-size:14px;font-weight:500}
+svg .nl{font-size:15px;font-weight:700;direction:ltr}
+svg .rn{font-size:12px;direction:ltr}
+svg .small{font-size:11px;direction:rtl}
+svg .cat{font-size:13.5px;font-weight:500}
+svg .objl{font-size:11.5px;font-weight:700}
+svg .bar{fill:var(--bar)}
+svg .ruler{fill:var(--sun-soft);stroke:var(--ink);stroke-width:1.5}
+svg .tick{stroke:var(--ink);stroke-width:1.2}
+svg .guide{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+svg .obj0{fill:var(--bar);stroke:var(--ink);stroke-width:1.2}
+svg .obj1{fill:var(--sun);stroke:var(--ink);stroke-width:1.2}
+svg .tip{fill:var(--ink)}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ans label{display:flex;align-items:center;gap:8px;font-size:15.5px;color:var(--muted)}
+.ans input{font:inherit;font-weight:700;font-size:18px;width:7.5em;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+.ans input:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts.long{flex-direction:column;align-items:stretch}
+.opt{font:inherit;font-size:16px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 16px;text-align:start}
+.opts.long .opt{border-radius:10px}
+.opt:hover{border-color:var(--accent)}
+.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.q.ok .opt[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--card)}
+.q.no .opt[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.q.ok input{border-color:var(--good);background:var(--good-soft)}
+.q.no input{border-color:var(--bad);background:var(--bad-soft)}
+.reveal{font-size:15.5px;color:var(--bad);font-weight:500}
+.bar-actions{position:sticky;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:14px 22px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-family:var(--display);font-weight:700;font-size:16px;cursor:pointer;border-radius:10px;padding:9px 18px;border:1.5px solid var(--accent);background:var(--card);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.score{margin-inline-start:auto;font-family:var(--display);font-weight:700;font-size:17px}
+.score.full{color:var(--good)}
+footer{color:var(--muted);font-size:14px}
+@media (max-width:520px){.q{grid-template-columns:30px 1fr}ol.qs{padding-inline:14px}.sheet-h{padding-inline:16px}.bar-actions{padding-inline:14px}.score{margin-inline-start:0;width:100%}}
+@media (prefers-reduced-motion:no-preference){.opt,.tile,.btn{transition:background .15s,border-color .15s,color .15s}}
+</style>
+<style>
+.digits{display:flex;gap:4px;direction:ltr;align-items:flex-end;flex-wrap:nowrap}
+.digits .dg{font:inherit;font-weight:800;font-size:28px;width:42px;height:52px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:50%}
+.digits .dg:hover{border-color:var(--accent)}
+.digits .dg[aria-pressed="true"]{border:3px solid var(--accent);background:var(--accent-soft)}
+.q.ok .dg[aria-pressed="true"]{border-color:var(--good);background:var(--good-soft)}
+.q.no .dg[aria-pressed="true"]{border-color:var(--bad);background:var(--bad-soft)}
+.digits .cm{font-weight:800;font-size:28px}
+.expl{font-size:15px;color:var(--muted);background:var(--paper);border-radius:8px;padding:8px 12px}
+.q.no .expl{color:var(--ink);background:var(--bad-soft)}
+.q.ok .expl{background:var(--good-soft)}
+.back-link{display:inline-block;color:var(--accent);font-weight:700;text-decoration:none;font-family:var(--display)}
+.exam-date{display:inline-block;background:var(--bad-soft);color:var(--bad);font-weight:700;border-radius:8px;padding:2px 10px;font-size:15px;margin-top:6px}
+.rk{font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 3px}
+</style>
+</head>
+<body>
+<div class="wrap" dir="rtl" lang="he">
+  <header>
+    <a class="back-link" href="../../grade-4.html">→ חזרה לכיתה ד'</a>
+    <h1>תרגול ל<span class="hl">מבחן מנהלת</span> בחשבון</h1>
+    <span class="exam-date">📅 המבחן: יום רביעי, 13.1.2027</span>
+    <p>9 הנושאים מהחזרה בכיתה, דף תרגול לכל נושא. בכל „דף חדש״ יש תרגילים חדשים. עונים, לוחצים „בדיקה״, וקוראים את ההסבר. בסוף כדאי לעשות את „המבחן המעורב״.</p>
+  </header>
+  <nav class="tiles" id="tiles" aria-label="נושאי המבחן"></nav>
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+  <footer>טיפ להורים: את החיבור, החיסור והכפל כדאי לפתור גם במחברת במאונך, כמו במבחן, ורק אז להקליד את התשובה.</footer>
+</div>
+<script>
+let rand=Math.random;
+const R=(a,b)=>a+Math.floor(rand()*(b-a+1));
+const P=a=>a[Math.floor(rand()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const F=n=>n>=1000?n.toLocaleString('en-US'):String(n);
+const M=s=>`<bdi class="m" dir="ltr">${s}</bdi>`;
+function num(text,ans,e,o={}){return {kind:'num',text,ans,e,...o}}
+function ch(text,opts,correct,e,o={}){const list=o.fixed?opts:shuf([...new Set(opts)]);return {kind:'ch',text,opts:list,ans:list.indexOf(correct),e,...o}}
+function ansText(q){
+  if(q.kind==='num')return F(q.ans);
+  if(q.kind==='pick')return 'הספרה '+q.digits[q.ans]+' במקום של ה'+PLACE[q.digits.length-1-q.ans];
+  return q.opts[q.ans];
+}
+
+/* ---------- שמות המקומות ---------- */
+const PLACE=['יחידות','עשרות','מאות','אלפים','עשרות אלפים'];
+const VAL=[1,10,100,1000,10000];
+const digitsOf=n=>String(n).split('').map(Number);
+function rndNum(len){let s=String(R(1,9));for(let i=1;i<len;i++)s+=R(0,9);return +s}
+
+/* ---------- מספרים במילים ---------- */
+const ONE_F=['','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע'];
+const TEEN_F=['עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה'];
+const ONE_M=['','אחד','שניים','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה'];
+const TEEN_M=['עשרה','אחד עשר','שנים עשר','שלושה עשר','ארבעה עשר','חמישה עשר','שישה עשר','שבעה עשר','שמונה עשר','תשעה עשר'];
+const TENS=['','','עשרים','שלושים','ארבעים','חמישים','שישים','שבעים','שמונים','תשעים'];
+const HUND=['','מאה','מאתיים','שלוש מאות','ארבע מאות','חמש מאות','שש מאות','שבע מאות','שמונה מאות','תשע מאות'];
+const THOU=['','אלף','אלפיים','שלושת אלפים','ארבעת אלפים','חמשת אלפים','ששת אלפים','שבעת אלפים','שמונת אלפים','תשעת אלפים','עשרת אלפים'];
+// מחזיר {w:מילים, compound:האם כבר יש בו ו' פנימית (כמו "עשרים ושלוש")}
+function below100(n,masc){const ONE=masc?ONE_M:ONE_F,TEEN=masc?TEEN_M:TEEN_F;
+  if(n===0)return null;if(n<10)return {w:ONE[n],c:false};if(n<20)return {w:TEEN[n-10],c:false};
+  const t=Math.floor(n/10),u=n%10;return u?{w:TENS[t]+' ו'+ONE[u],c:true}:{w:TENS[t],c:false}}
+function words(n){const th=Math.floor(n/1000),h=Math.floor(n%1000/100),r=n%100;const parts=[];
+  if(th){if(th<=10)parts.push(THOU[th]);else parts.push(below100(th,true).w+' אלף')}
+  if(h)parts.push(HUND[h]);
+  const low=below100(r,false);
+  if(low){parts.push(parts.length&&!low.c?'ו'+low.w:low.w)}
+  else if(h&&parts.length>1){parts[parts.length-1]='ו'+parts[parts.length-1]}
+  return parts.join(' ')}
+
+/* ---------- 1. ערך הספרה ---------- */
+function pickQ(n,pos,e){const d=digitsOf(n);return {kind:'pick',digits:d,ans:d.length-1-pos,e,text:''}}
+function t1(){const out=[];
+  for(let k=0;k<3;k++){let n,pos,len=P([4,5,5]);
+    if(k===0){const d=R(2,9);n=+String(d).repeat(len);pos=R(0,len-1)}
+    else{do{n=rndNum(len);pos=R(0,len-1)}while(digitsOf(n)[len-1-pos]===0||digitsOf(n).filter(x=>x===digitsOf(n)[len-1-pos]).length<2&&k===1)}
+    const d=digitsOf(n)[len-1-pos];
+    const q=pickQ(n,pos,`הספרה ${d} נמצאת במקום של ה${PLACE[pos]}, ולכן היא שווה ${M(F(d*VAL[pos]))}. (מימין לשמאל: יחידות, עשרות, מאות, אלפים, עשרות אלפים)`);
+    q.text=`לחצו על הספרה שמייצגת <b>${d} ${PLACE[pos]}</b>:`;out.push(q)}
+  for(let k=0;k<2;k++){let n,pos;const len=P([4,5]);do{n=rndNum(len);pos=R(1,len-1)}while(digitsOf(n)[len-1-pos]===0);
+    const d=digitsOf(n)[len-1-pos];
+    out.push(num(`מה הערך של הספרה <b>${d}</b> במקום של ה${PLACE[pos]} במספר ${M(F(n))}?`,d*VAL[pos],`${d} ${PLACE[pos]} = ${M(F(d*VAL[pos]))}.`))}
+  {const n=rndNum(5),pos=R(0,4),d=digitsOf(n)[4-pos];
+   out.push(ch(`במספר ${M(F(n))}, באיזה מקום נמצאת הספרה ${M(d)} שמסומנת כאן?<br>${M(digitsOf(n).map((x,i)=>i===4-pos?`<span class="rk">${x}</span>`:x).join(''))}`,PLACE.map(p=>p),PLACE[pos],`ספרים מימין: יחידות, עשרות, מאות, אלפים, עשרות אלפים. הספרה המסומנת במקום ה${PLACE[pos]}.`,{fixed:true}))}
+  return out}
+
+/* ---------- 2. כתיבת מספרים בספרות ---------- */
+function niceNum(){const t=R(0,5);
+  if(t===0)return R(11,99)*1000+R(1,9)*10;               // 32,050
+  if(t===1)return R(1,9)*10000+R(1,9)*100+R(1,9);         // 30,407
+  if(t===2)return R(2,9)*1000+R(1,9)*10+R(1,9);           // 2,061
+  if(t===3)return R(11,99)*1000+R(1,9)*100+R(0,9)*10+R(1,9);
+  if(t===4)return R(3,10)*1000+R(1,9)*100;               // 3,500
+  return R(10,99)*1000+R(1,19)}
+function t2(){const out=[];const seen=new Set();
+  while(out.length<5){const n=niceNum();if(seen.has(n))continue;seen.add(n);
+    out.push(num(`כתבו בספרות: <b>${words(n)}</b>`,n,`${words(n)} = ${M(F(n))}. כשאין מאות או עשרות, כותבים במקומן 0.`))}
+  {const n=R(1,9)*10000+R(1,9)*100+R(1,9);const s=String(n);
+   const wrong=[+(s[0]+s[2]+s[4]), +(s[0]+'0'+s[2]+s[4]+'0'), +(s[0]+s[2]+'0'+s[4])];
+   out.push(ch(`איזה מספר הוא <b>${words(n)}</b>?`,[n,...wrong].filter(x=>x>0).map(v=>M(F(v))),M(F(n)),`${M(F(n))}: ${s[0]} עשרות אלפים, 0 אלפים, ${s[2]} מאות, 0 עשרות ו-${s[4]} יחידות.`))}
+  return out}
+
+/* ---------- 3. ספרה חסרה באי-שוויון ---------- */
+function holeStr(n,pos){const d=digitsOf(n);const L=d.length;let s='';d.forEach((x,i)=>{s+=(L-1-i===pos)?'□':x;if((L-1-i)%3===0&&L-1-i>0&&L>=4)s+=','});return s}
+function withDigit(n,pos,x){const d=digitsOf(n);d[d.length-1-pos]=x;return +d.join('')}
+function t3(){const out=[];let tries=0;
+  while(out.length<5&&tries++<500){const len=P([4,4,5]);const B=rndNum(len);let A=B;
+    const pos=R(0,len-2);// לא הספרה הראשונה
+    const q=R(0,pos-1>=0?pos-1:0);
+    if(pos>0&&rand()<.7)A=withDigit(A,q,(digitsOf(B)[len-1-q]+R(1,9))%10);
+    const gt=rand()<.5,holeLeft=rand()<.6;
+    const ok=[];for(let x=0;x<=9;x++){const a=withDigit(A,pos,x);if(holeLeft?(gt?a>B:a<B):(gt?B>a:B<a))ok.push(x)}
+    if(ok.length<1||ok.length>8)continue;
+    const L=holeLeft?holeStr(A,pos):F(B),Rr=holeLeft?F(B):holeStr(A,pos);
+    const expr=M(`${L} &nbsp;${gt?'&gt;':'&lt;'}&nbsp; ${Rr}`);
+    const range=ok.length===1?`רק הספרה ${ok[0]}`:(ok[ok.length-1]-ok[0]===ok.length-1?`הספרות ${ok[0]} עד ${ok[ok.length-1]}`:`הספרות ${ok.join(', ')}`);
+    const e=`משווים ספרה-ספרה משמאל לימין, מהמקום הגדול. כאן מתאימות ${range}.`;
+    if(out.length%2===0){const bad=[];for(let x=0;x<=9;x++)if(!ok.includes(x))bad.push(x);if(bad.length<3)continue;
+      const c=P(ok);out.push(ch(`איזו ספרה אפשר לכתוב במקום □ כדי שאי-השוויון יתקיים?<br>${expr}`,[c,...shuf(bad).slice(0,3)].map(String),String(c),e))}
+    else{const askMin=ok[0]>0||rand()<.5;const ans=askMin?ok[0]:ok[ok.length-1];if(askMin&&ok[0]===0&&ok.length===10)continue;
+      out.push(num(`מה הספרה <b>${askMin?'הקטנה':'הגדולה'} ביותר</b> שאפשר לכתוב במקום □?<br>${expr}`,ans,e))}}
+  return out}
+
+/* ---------- 4. משנים ספרה: בכמה גדל או קטן ---------- */
+function t4(){const out=[];
+  for(let k=0;k<5;k++){const len=P([4,4,5]);let n,pos,d,d2;
+    do{n=rndNum(len);pos=R(0,len-1);d=digitsOf(n)[len-1-pos];d2=R(0,9)}while(d2===d||(pos===len-1&&d2===0));
+    const diff=(d2-d)*VAL[pos],abs=Math.abs(diff),up=diff>0;const m=withDigit(n,pos,d2);
+    const e=`הספרה ${d} נמצאת במקום ה${PLACE[pos]}, והיא הופכת ל-${d2}. ההפרש: ${Math.abs(d2-d)} ${PLACE[pos]} = ${M(F(abs))}. בדיקה: ${M(`${F(n)} ${up?'+':'−'} ${F(abs)} = ${F(m)}`)}`;
+    const text=`במספר ${M(F(n))} מחליפים את הספרה ${d} שבמקום ה${PLACE[pos]} בספרה ${d2}. מה יקרה למספר?`;
+    const opt=(u,v)=>`${u?'יגדל':'יקטן'} ב-${F(v)}`;
+    const wrongs=[opt(!up,abs),opt(up,Math.abs(d2-d)),opt(up,pos>0?abs/10:abs*10),opt(up,d2*VAL[pos])].filter(w=>w!==opt(up,abs));
+    if(k<3)out.push(ch(text,[opt(up,abs),...shuf([...new Set(wrongs)]).slice(0,3)],opt(up,abs),e,{long:true}));
+    else out.push(num(text.replace('מה יקרה למספר?',`המספר ${up?'יגדל':'יקטן'}. בכמה?`),abs,e))}
+  return out}
+
+/* ---------- 5. הרכבת מספר ---------- */
+function t5(){const out=[];
+  {const th=P([10,20,30,40,50,60,70,80,90]),u=R(1,9),n=th*1000+u;
+   const opts=[n,th*100+u,th/10*1000+u,th*1000+u*10,th*10000+u];
+   out.push(ch(`סמנו את המספר השווה ל-<b>${u} יחידות ו-${th} אלפים</b>:`,opts.map(v=>M(F(v))),M(F(n)),`${th} אלפים = ${M(F(th*1000))}, ועוד ${u} יחידות: ${M(F(n))}.`))}
+  for(let k=0;k<4;k++){const names=[['עשרות אלפים',10000],['אלפים',1000],['מאות',100],['עשרות',10],['יחידות',1]];
+    let parts=shuf(names).slice(0,R(2,3)).map(([nm,v])=>[R(1,9),nm,v]);
+    if(rand()<.4){parts=parts.filter(p=>p[2]!==1000&&p[2]!==10000);parts.push([R(11,99),'אלפים',1000])}
+    const n=parts.reduce((s,p)=>s+p[0]*p[2],0);if(n>99999){k--;continue}
+    const txt=parts.map(p=>`${p[0]} ${p[1]}`);
+    out.push(num(`איזה מספר בנוי מ: <b>${txt.slice(0,-1).join(', ')} ו-${txt[txt.length-1]}</b>?`,n,parts.map(p=>`${p[0]} ${p[1]} = ${M(F(p[0]*p[2]))}`).join(' · ')+` · ביחד: ${M(F(n))}`))}
+  return out}
+
+/* ---------- 6. חיבור ---------- */
+function t6(){const out=[];
+  for(let k=0;k<5;k++){let a,b,c=0;
+    if(k<3){a=R(10000,60000);b=R(1000,30000)}
+    else{a=R(100,999);b=R(1000,9999);c=R(2,9)}
+    const s=a+b+c;const expr=[a,b,c].filter(x=>x).map(F).join(' + ');
+    out.push(num(`פתרו: ${M(expr+' =')}`,s,`כותבים במאונך: יחידות מתחת ליחידות, עשרות מתחת לעשרות... ומתחילים מהיחידות.<br>${M(expr+' = '+F(s))}`))}
+  return out}
+
+/* ---------- 7. חיסור ---------- */
+function t7(){const out=[];
+  for(let k=0;k<5;k++){let a,b;
+    if(k===0){a=R(2,9)*1000+R(1,9)*100;b=R(1,a/100-1)*100-R(1,99)}             // 1,200 − 601
+    else if(k<3){a=R(3000,9800);b=R(1000,a-500)}
+    else{a=R(20000,90000);b=R(5000,a-1000)}
+    if(b<=0){k--;continue}
+    const r=a-b;out.push(num(`פתרו: ${M(F(a)+' − '+F(b)+' =')}`,r,`כשאין מספיק, פורטים מהמקום שמשמאל. בדיקה: ${M(F(r)+' + '+F(b)+' = '+F(a))} ✓`))}
+  return out}
+
+/* ---------- 8. כפל דו-ספרתי בחד-ספרתי ---------- */
+function t8(){const out=[];
+  for(let k=0;k<5;k++){const a=R(13,98),b=R(3,9);if(a%10===0){k--;continue}
+    const t=Math.floor(a/10)*10,u=a%10;
+    out.push(num(`פתרו: ${M(a+' × '+b+' =')}`,a*b,`מפרקים: ${M(`${t} × ${b} + ${u} × ${b} = ${t*b} + ${u*b} = ${a*b}`)}`))}
+  return out}
+
+/* ---------- 9. המספר החסר ---------- */
+function t9(){const out=[];const forms=shuf([0,1,2,3,4,5,6,7]).slice(0,6);
+  forms.forEach(t=>{let e,x,ex;
+    if(t===0){const a=R(150,900),b=R(200,900);x=b;e=`${a} + □ = ${F(a+b)}`;ex=`חיסור: ${M(`${F(a+b)} − ${a} = ${b}`)}`}
+    else if(t===1){const a=R(300,900),b=R(150,900);x=a;e=`□ + ${b} = ${F(a+b)}`;ex=`חיסור: ${M(`${F(a+b)} − ${b} = ${a}`)}`}
+    else if(t===2){const b=R(300,900),c=R(300,900);x=b+c;e=`□ − ${b} = ${c}`;ex=`חיבור: ${M(`${c} + ${b} = ${F(b+c)}`)}`}
+    else if(t===3){const a=R(800,2000),c=R(100,a-100);x=a-c;e=`${F(a)} − □ = ${F(c)}`;ex=`חיסור: ${M(`${F(a)} − ${F(c)} = ${F(a-c)}`)}`}
+    else if(t===4){const b=R(3,10),c=R(3,10);x=b*c;e=`□ : ${b} = ${c}`;ex=`כפל: ${M(`${b} × ${c} = ${b*c}`)}`}
+    else if(t===5){const b=R(3,10),q=R(3,10);x=b;e=`${b*q} : □ = ${q}`;ex=`חילוק: ${M(`${b*q} : ${q} = ${b}`)}`}
+    else if(t===6){const a=R(3,10),b=R(3,10);x=a;e=`□ × ${b} = ${a*b}`;ex=`חילוק: ${M(`${a*b} : ${b} = ${a}`)}`}
+    else{const a=R(3,10),b=R(3,10);x=b;e=`${a} × □ = ${a*b}`;ex=`חילוק: ${M(`${a*b} : ${a} = ${b}`)}`}
+    out.push(num(`השלימו את המספר החסר:<br>${M(e)}`,x,`פותרים בפעולה ההפוכה – ${ex}`))});
+  return out}
+
+const TOPICS=[
+ {id:1,title:'ערך הספרה',sub:'איזו ספרה מייצגת מה',gen:t1,tip:'מימין לשמאל: יחידות, עשרות, מאות, אלפים, עשרות אלפים. במספר 55,555 כל ספרה שווה משהו אחר: 5 מאות היא הספרה השלישית מימין.'},
+ {id:2,title:'כתיבת מספרים בספרות',sub:'ממילים לספרות',gen:t2,tip:'כותבים קודם את האלפים, אחר כך מאות, עשרות ויחידות. מקום שחסר בו משהו מקבל 0. למשל: שלושים אלף ארבע מאות ושבע = 30,407.'},
+ {id:3,title:'ספרה חסרה באי-שוויון',sub:'איזו ספרה מתאימה ב-□',gen:t3,tip:'משווים את הספרות משמאל לימין. הספרה הראשונה שונה היא זו שמחליטה מי גדול יותר. הפה של הסימן פתוח תמיד לעבר המספר הגדול.'},
+ {id:4,title:'משנים ספרה',sub:'בכמה המספר גדל או קטן',gen:t4,tip:'בודקים באיזה מקום הספרה. 5,703: אם 0 הופך ל-6 במקום העשרות, המספר גדל ב-6 עשרות = 60.'},
+ {id:5,title:'הרכבת מספר',sub:'מאלפים, מאות, עשרות ויחידות',gen:t5,tip:'הופכים כל חלק למספר ומחברים. 8 יחידות ו-40 אלפים = 40,000 + 8 = 40,008.'},
+ {id:6,title:'חיבור',sub:'עד עשרות אלפים',gen:t6,tip:'כותבים במאונך, יחידות מתחת ליחידות. מתחילים מהיחידות, וכשיש 10 או יותר מעבירים 1 למקום הבא.'},
+ {id:7,title:'חיסור',sub:'עם פריטה',gen:t7,tip:'כותבים במאונך ומתחילים מהיחידות. כשהספרה למעלה קטנה מדי, פורטים 1 מהמקום שמשמאל. בודקים בחיבור.'},
+ {id:8,title:'כפל דו-ספרתי בחד-ספרתי',sub:'בדרך הפירוק',gen:t8,tip:'מפרקים לעשרות ויחידות: 27 × 4 = 20 × 4 + 7 × 4 = 80 + 28 = 108.'},
+ {id:9,title:'המספר החסר',sub:'בארבע הפעולות',gen:t9,tip:'פותרים בפעולה ההפוכה: חיבור ↔ חיסור, כפל ↔ חילוק. למשל 56 : □ = 7 ← 56 : 7 = 8. בסוף בודקים בהצבה.'},
+];
+</script>
+<script>
+const MIX={id:'mix',title:'מבחן מעורב',sub:'שאלה אחת או שתיים מכל נושא',tip:'דף שמערבב את כל הנושאים, כמו במבחן. בסוף אפשר לתרגל שוב רק את הטעויות.'};
+const store={get(){try{return JSON.parse(localStorage.getItem('mnhlt-jan-best')||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem('mnhlt-jan-best',JSON.stringify(o))}catch(e){}}};
+let best=store.get(),cur=null,qs=[],checked=false,saved=false,retry=false;
+function genMix(){const out=[];TOPICS.forEach(t=>{const a=shuf(t.gen());const n=(t.id===3||t.id===4)?2:1;a.slice(0,n).forEach(q=>{q.topic=t.id;out.push(q)})});return out}
+function renderTiles(){const el=document.getElementById('tiles');el.innerHTML='';
+  [...TOPICS,MIX].forEach(t=>{const b=document.createElement('button');b.className='tile'+(t.id==='mix'?' mix':'');b.type='button';b.id='tile-'+t.id;
+    const bs=best[t.id];b.innerHTML=`<span class="n">${t.id==='mix'?'★':t.id}</span><span class="t">${t.title}</span><span class="s">${bs?`<span class="best">שיא: ${bs}</span>`:''}${t.sub}</span>`;
+    b.setAttribute('aria-current',cur&&cur.id===t.id?'true':'false');b.onclick=()=>open(t,true);el.appendChild(b)})}
+function open(t,scroll,list){cur=t;checked=false;saved=false;retry=!!list;qs=list||(t.id==='mix'?genMix():t.gen());renderTiles();renderSheet();try{history.replaceState(null,'','#t'+t.id)}catch(e){}
+  if(scroll)document.getElementById('sheet').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+function qHTML(q,i){let a='';
+  if(q.kind==='num')a=`<div class="ans"><label>תשובה: <input id="a${i}" inputmode="numeric" autocomplete="off" dir="ltr" aria-label="תשובה לתרגיל ${i+1}"></label></div>`;
+  else if(q.kind==='pick'){const L=q.digits.length;a=`<div class="digits" role="group">${q.digits.map((d,k)=>`<button type="button" class="dg opt" aria-pressed="false" data-i="${i}" data-k="${k}">${d}</button>${(L-1-k)%3===0&&L-1-k>0?'<span class="cm">,</span>':''}`).join('')}</div>`}
+  else a=`<div class="opts${q.long?' long':''}" role="group">${q.opts.map((o,k)=>`<button type="button" class="opt" aria-pressed="false" data-i="${i}" data-k="${k}">${o}</button>`).join('')}</div>`;
+  const tag=q.topic?`<span class="eyebrow">נושא ${q.topic}: ${TOPICS[q.topic-1].title}</span>`:'';
+  return `<li class="q" id="q${i}"><div class="qb">${tag}<div class="qt">${q.text}</div>${a}<div class="reveal" id="r${i}" hidden></div><div class="expl" id="x${i}" hidden></div></div></li>`}
+function renderSheet(){const t=cur,el=document.getElementById('sheet');
+  el.innerHTML=`<div class="sheet-h"><span class="eyebrow">${retry?'תרגול הטעויות':(t.id==='mix'?'כל הנושאים':'נושא '+t.id+' מתוך 9')}</span><h2>${t.title}</h2><div class="tip"><b>מה חשוב לזכור: </b>${t.tip}</div></div>
+  <ol class="qs">${qs.map(qHTML).join('')}</ol>
+  <div class="bar-actions"><button class="btn primary" id="check" type="button">בדיקה</button><button class="btn" id="show" type="button" hidden>הצגת תשובות</button><button class="btn" id="mist" type="button" hidden>לתרגל שוב את הטעויות</button><button class="btn" id="fresh" type="button">דף חדש</button><span class="score" id="score"></span></div>`;
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;el.querySelectorAll(`[data-i="${i}"]`).forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');qs[i].sel=+b.dataset.k;if(checked)grade()});
+  el.querySelectorAll('input').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter')grade()}));
+  document.getElementById('check').onclick=grade;document.getElementById('fresh').onclick=()=>open(cur,false);
+  document.getElementById('show').onclick=()=>qs.forEach((q,i)=>{if(!document.getElementById('q'+i).classList.contains('ok')){const r=document.getElementById('r'+i);r.hidden=false;r.textContent='התשובה הנכונה: ';r.insertAdjacentHTML('beforeend',ansText(q));document.getElementById('x'+i).hidden=false}});
+  document.getElementById('mist').onclick=()=>{const wrong=qs.filter((q,i)=>!document.getElementById('q'+i).classList.contains('ok')).map(q=>({...q,sel:null}));if(wrong.length)open(cur,true,wrong)}}
+const val=id=>{const v=(document.getElementById(id).value||'').replace(/[,\s]/g,'');return v===''?null:Number(v)};
+function grade(){checked=true;let ok=0;
+  qs.forEach((q,i)=>{let good,answered=true;
+    if(q.kind==='num'){const v=val('a'+i);answered=v!==null;good=v===q.ans}
+    else{answered=q.sel!=null;good=q.sel===q.ans}
+    const li=document.getElementById('q'+i);li.classList.toggle('ok',good);li.classList.toggle('no',answered&&!good);
+    const x=document.getElementById('x'+i);if(answered){x.hidden=false;x.innerHTML=(good?'✓ ':'')+q.e}
+    if(good){ok++;document.getElementById('r'+i).hidden=true}});
+  const s=document.getElementById('score');s.textContent=`${ok} מתוך ${qs.length} נכונים`+(ok===qs.length?' — כל הכבוד!':'');s.classList.toggle('full',ok===qs.length);
+  document.getElementById('show').hidden=ok===qs.length;document.getElementById('mist').hidden=ok===qs.length;
+  if(cur.id==='mix'&&!retry&&!saved){saved=true;if(typeof saveAppScore==='function')saveAppScore('manhelet_jan_grade4',ok,qs.length)}
+  if(retry)return;
+  const key=cur.id,prev=best[key]?+best[key].split('/')[0]:-1;if(ok>prev){best[key]=`${ok}/${qs.length}`;store.set(best);renderTilesKeep()}}
+function renderTilesKeep(){const t=document.querySelector('#tile-'+cur.id+' .s');if(!t)return;let b=t.querySelector('.best');if(!b){t.insertAdjacentHTML('afterbegin','<span class="best"></span>');b=t.querySelector('.best')}b.textContent='שיא: '+best[cur.id]}
+const h=(location.hash||'').replace('#t','');open([...TOPICS,MIX].find(t=>String(t.id)===h)||TOPICS[0],false);
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
