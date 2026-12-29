@@ -102,6 +102,63 @@
 
         .hidden { display: none !important; }
 
+        /* ===== מסך שאלה בעיצוב של המבחן הממוחשב ===== */
+        body.exam-mode { background: #fff; padding: 0; font-family: Arial, 'Rubik', sans-serif; }
+        body.exam-mode .app-container { max-width: none; }
+        body.exam-mode .back-link, body.exam-mode .app-header { display: none; }
+        .ex-top { background: #93c9e3; color: #22707a; display: flex; align-items: center; gap: 12px; padding: 8px 16px; font-weight: 700; font-size: 1.15em; }
+        .ex-title { flex: 1; }
+        .ex-timer { color: #12485e; }
+        .ex-timer.low { color: #c62828; }
+        .ex-icon { background: none; border: none; cursor: pointer; font-family: inherit; font-size: 0.95em; color: #12485e; padding: 2px 6px; }
+        .ex-icon.on { color: #c62828; }
+        .ex-bar { background: #efefef; display: flex; align-items: center; gap: 10px 14px; padding: 8px 16px; flex-wrap: wrap; }
+        .ex-part select { font-family: inherit; font-size: 1em; padding: 5px 6px; border: 1px solid #999; border-radius: 4px; background: #fff; margin-right: 4px; }
+        .ex-nums { display: flex; gap: 6px; flex-wrap: wrap; }
+        .ex-num { width: 42px; height: 42px; border: 1px solid #c8c8c8; background: #f6f6f6; font-family: inherit; font-size: 1em; color: #333; cursor: pointer; position: relative; }
+        .ex-num.done { background: #d6e6f5; }
+        .ex-num.ok { background: #d9efd5; }
+        .ex-num.bad { background: #f7d4d4; }
+        .ex-num.cur { background: #e8ad55; border-color: #e8ad55; color: #fff; font-weight: 700; }
+        .ex-num.flag::after { content: '⚑'; position: absolute; top: 0; left: 3px; font-size: 0.7em; color: #c62828; }
+        .ex-nav { display: flex; gap: 12px; margin-right: auto; }
+        .ex-btn { background: #8fb0db; color: #14233d; border: none; padding: 7px 14px; font-family: inherit; font-size: 1.05em; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 2px 2px 4px rgba(0,0,0,0.18); }
+        .ex-btn .arr { background: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.3em; line-height: 1; }
+        .ex-btn:disabled { opacity: 0.4; cursor: default; }
+        .ex-btn.go { background: #2f7f80; color: #fff; }
+        .ex-page { padding: 26px 30px 40px; max-width: 1050px; }
+        .ex-h1 { color: #2f7f80; font-size: 2.5em; font-weight: 400; line-height: 1.2; }
+        .ex-h2 { color: #2f7f80; font-size: 1.6em; font-weight: 400; margin-top: 18px; }
+        .ex-hr { border: none; border-top: 4px solid #d3d3d3; margin: 12px 0 26px; max-width: 760px; }
+        .ex-intro { font-size: 1.3em; line-height: 1.7; margin-bottom: 14px; max-width: 800px; }
+        .ex-strip { background: #f0f0f0; display: inline-block; padding: 7px 14px; font-size: 1.12em; margin-bottom: 22px; }
+        body.exam-mode .q-text { font-weight: 400; font-size: 1.4em; line-height: 1.8; margin: 0 0 22px; }
+        body.exam-mode .q-fig { text-align: right; }
+        body.exam-mode .options { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+        body.exam-mode .option { background: none; border: none; border-radius: 0; justify-content: flex-start; text-align: right; min-height: 0; padding: 4px; font-size: 1.3em; gap: 18px; }
+        body.exam-mode .option:hover:not(:disabled) { background: #f3f8fc; }
+        body.exam-mode .option.correct, body.exam-mode .option.wrong { background: none; }
+        .option .radio { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #bdbdbd; background: #fafafa; flex: none; box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); }
+        .option.sel .radio { background: radial-gradient(circle, #2a6ebb 0 42%, #fafafa 47%); border-color: #2a6ebb; }
+        .option.sel .otext { background: #ffff3d; }
+        .option.correct .otext { background: #c9efc6; }
+        .option.wrong .otext { background: #ffd2d2; }
+        body.exam-mode .options.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+        body.exam-mode .options.figs .option { flex-direction: column; align-items: center; gap: 8px; }
+        body.exam-mode .options.figs .option svg { width: 130px; max-width: 100%; height: auto; }
+        body.exam-mode .q-fig svg { min-width: 160px; }
+        .ex-end-row { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #e3e3e3; font-size: 1.08em; max-width: 520px; }
+        @media (max-width: 600px) {
+            .ex-page { padding: 16px 14px 30px; }
+            .ex-h1 { font-size: 1.8em; }
+            .ex-num { width: 36px; height: 36px; }
+            .ex-nav { width: 100%; justify-content: space-between; margin-right: 0; }
+            body.exam-mode .q-text { font-size: 1.1em; }
+            body.exam-mode .option { font-size: 1.05em; gap: 12px; }
+            body.exam-mode .options.figs { grid-template-columns: 1fr 1fr; }
+        }
+
+
         @media (max-width: 480px) {
             .app-header h1 { font-size: 1.3em; }
             .q-text { font-size: 1.06em; }
@@ -130,7 +187,7 @@
                 <div class="i">🎲</div><div class="t">אימון מעורב</div><div class="d">8 שאלות מכל הסוגים, בלי שעון</div>
             </div>
             <div class="mode-card" style="--c:#00897b" onclick="startTest()">
-                <div class="i">⏱️</div><div class="t">מבחן קצר</div><div class="d">10 שאלות · 12 דקות · כמו במבחן</div>
+                <div class="i">⏱️</div><div class="t">מבחן כמו האמיתי</div><div class="d">6 חלקים · 18 שאלות · 24 דקות</div>
             </div>
         </div>
         <div class="domains" id="domains"></div>
@@ -147,24 +204,22 @@
 
     <!-- ===== שאלה ===== -->
     <div id="quiz-screen" class="hidden">
-        <div class="panel">
-            <div class="q-meta">
-                <span id="q-counter"></span>
-                <span class="tag" id="q-domain"></span>
-                <span id="q-right"></span>
-            </div>
-            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
-            <div class="q-text" id="q-text"></div>
-            <div class="q-fig" id="q-fig"></div>
-            <div class="options" id="options"></div>
-            <div class="feedback" id="feedback"></div>
-            <div id="toast"></div>
-            <div class="actions">
-                <button class="btn btn-light" onclick="confirmHome()">🏠 לבית</button>
-                <button class="btn btn-light hidden" id="skip-btn" onclick="skipQuestion()">⏭️ לדלג</button>
-                <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">לשאלה הבאה ←</button>
+        <div class="ex-top">
+            <span class="ex-title" id="ex-title"></span>
+            <span class="ex-timer" id="q-right"></span>
+            <button class="ex-icon" id="flag-btn" onclick="toggleFlag()" title="לסמן את השאלה כדי לחזור אליה">⚑ לסמן</button>
+            <button class="ex-icon" onclick="confirmHome()">🏠 יציאה</button>
+        </div>
+        <div class="ex-bar">
+            <label class="ex-part" id="ex-part"><b>חלק</b><select id="part-sel" onchange="goPart(this.value)"></select></label>
+            <b>שאלות:</b>
+            <div class="ex-nums" id="ex-nums"></div>
+            <div class="ex-nav">
+                <button class="ex-btn" id="prev-btn" onclick="prevPage()"><span class="arr">›</span> הקודם</button>
+                <button class="ex-btn" id="next-btn" onclick="nextPage()">הבא <span class="arr">‹</span></button>
             </div>
         </div>
+        <div class="ex-page" id="ex-page"></div>
     </div>
 
     <!-- ===== סיכום ===== -->
@@ -1038,10 +1093,21 @@ function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d
 // ============================================================
 // מהלך
 // ============================================================
-let quiz = [], qi = 0, right = 0, mode = 'practice', domainIdx = null, timerId = null, deadline = 0, answered = false, perDomain = {}, toastMsg = '';
-const TEST_SECONDS = 12 * 60;
+let quiz = [], pages = [], pi = 0, right = 0, mode = 'practice', domainIdx = null, timerId = null, deadline = 0, submitted = false, perDomain = {}, toastMsg = '';
+const TEST_SECONDS = 24 * 60, TEST_PER_PART = 3;
+const EXAM_ORDER = ['sentence', 'series', 'logic', 'analogy', 'math', 'shapes'];          // הסדר של הפרקים במבחן הדוגמה
+const dom = id => DOMAINS.find(d => d.id === id);
+const INTRO = {
+    sentence: 'בכל שאלה יש משפט שחסרות בו מילים, ואחריו ארבע אפשרויות. בוחרים את האפשרות שיוצרת את המשפט ההגיוני ביותר.',
+    series: 'בכל שאלה יש סדרה של מספרים או של צורות, שנבנית לפי חוק. מוצאים את החוק ובוחרים מה חסר.',
+    logic: 'בכל שאלה יש מידע, ומסיקים ממנו מסקנה. בוחרים את התשובה שבטוח נכונה לפי המידע שבשאלה בלבד.',
+    analogy: 'בכל שאלה יש זוג מילים שיש ביניהן קשר. בוחרים את הזוג (או את המילה) שיש בו בדיוק אותו קשר.',
+    math: 'בכל שאלה יש בעיה בחשבון. פותרים ובוחרים את התשובה הנכונה. אפשר לחשב על דף טיוטה.',
+    shapes: 'בכל שאלה יש צורות שמשתנות לפי חוק. מוצאים את החוק ובוחרים את הצורה המתאימה.'
+};
+const STRIP = { sentence: 'בחרו את ההשלמה שיוצרת את המשפט ההגיוני ביותר:', analogy: 'בחרו את התשובה שיש בה אותו קשר:' };
 
-function showScreen(id) { ['home-screen', 'quiz-screen', 'result-screen'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); }
+function showScreen(id) { ['home-screen', 'quiz-screen', 'result-screen'].forEach(s => $(s).classList.toggle('hidden', s !== id)); document.body.classList.toggle('exam-mode', id === 'quiz-screen'); window.scrollTo(0, 0); }
 
 function renderHome() {
     const ws = weekStart(), week = state.hist.filter(h => h.t >= ws);
@@ -1079,38 +1145,99 @@ function makeQ(d) {
     }
     return { ...d.gen(levelOf(d.id)), domain: d.id, domainTitle: d.title, icon: d.icon };
 }
-function begin(m, list) { mode = m; quiz = []; list.forEach(d => quiz.push(makeQ(d))); qi = 0; right = 0; perDomain = {}; showScreen('quiz-screen'); clearInterval(timerId);
-    if (m === 'test') { deadline = Date.now() + TEST_SECONDS * 1000; timerId = setInterval(tick, 500); }
-    render(); }
-function startDomain(i) { domainIdx = i; begin('practice', Array(10).fill(DOMAINS[i])); }
-function startMixed() { domainIdx = null; begin('mixed', shuffle([...DOMAINS, ...shuffle(DOMAINS).slice(0, 2)])); }
-function startTest() { domainIdx = null; begin('test', shuffle([...DOMAINS, ...shuffle(DOMAINS).slice(0, 4)])); }
+function begin(m, list, intros) {
+    mode = m; quiz = []; pages = []; pi = 0; right = 0; perDomain = {}; submitted = false; clearInterval(timerId);
+    let last = null;
+    list.forEach(d => {
+        if (intros && d.id !== last) pages.push({ t: 'intro', d: d.id });
+        last = d.id;
+        const q = makeQ(d); q.part = d.id; q.order = shuffle(q.o.map((_, k) => k)); q.chosen = null; q.flag = false;
+        quiz.push(q); pages.push({ t: 'q', i: quiz.length - 1 });
+    });
+    if (m === 'test') { pages.push({ t: 'end' }); deadline = Date.now() + TEST_SECONDS * 1000; timerId = setInterval(tick, 500); }
+    showScreen('quiz-screen'); render();
+}
+function startDomain(i) { domainIdx = i; begin('practice', Array(10).fill(DOMAINS[i]), true); }
+function startMixed() { domainIdx = null; begin('mixed', shuffle([...DOMAINS, ...shuffle(DOMAINS).slice(0, 2)]), false); }
+function startTest() { domainIdx = null; begin('test', EXAM_ORDER.flatMap(id => Array(TEST_PER_PART).fill(dom(id))), true); }
 
 function tick() {
+    if (mode !== 'test' || submitted) return;
     const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
-    const el = $('q-right'); el.className = 'timer' + (left < 60 ? ' low' : '');
+    const el = $('q-right'); el.className = 'ex-timer' + (left < 60 ? ' low' : '');
     el.textContent = `⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-    if (left <= 0) { clearInterval(timerId); finish(true); }
+    if (left <= 0) submitTest(true);
 }
 
+const partOf = p => p.t === 'intro' ? p.d : p.t === 'q' ? quiz[p.i].part : 'end';
+const locked = it => mode === 'test' ? submitted : it.chosen !== null;          // בתרגול – אחרי תשובה; במבחן – רק אחרי הגשה
+
 function render() {
-    const it = quiz[qi]; answered = false; toastMsg = '';
-    $('q-counter').textContent = `שאלה ${qi + 1} מתוך ${quiz.length}`;
-    $('q-domain').textContent = `${it.icon} ${it.domainTitle}`;
-    if (mode !== 'test') { $('q-right').className = ''; $('q-right').textContent = `✅ ${right}`; } else tick();
-    $('progress-bar').style.width = (qi / quiz.length * 100) + '%';
-    $('q-text').innerHTML = it.q;
-    $('q-fig').innerHTML = it.fig || '';
-    $('feedback').className = 'feedback'; $('feedback').innerHTML = ''; $('toast').innerHTML = '';
-    $('next-btn').classList.add('hidden');
-    $('skip-btn').classList.toggle('hidden', mode !== 'test');
-    const opts = $('options'); opts.innerHTML = ''; opts.className = 'options' + (it.list ? ' list' : '');
-    const letters = ['א', 'ב', 'ג', 'ד'];
-    shuffle(it.o.map((html, idx) => ({ html, idx }))).forEach((op, k) => {
-        const b = document.createElement('button'); b.className = 'option'; b.dataset.idx = op.idx;
-        b.innerHTML = `<span class="letter">${letters[k]}.</span> <span>${op.html}</span>`;
-        b.onclick = () => answer(b, op.idx === 0); opts.appendChild(b);
-    });
+    const pg = pages[pi], cur = partOf(pg);
+    $('ex-title').textContent = mode === 'test' ? (submitted ? 'מבחן כמו האמיתי · התשובות' : 'מבחן כמו האמיתי') : mode === 'mixed' ? 'אימון מעורב' : 'תרגול · ' + DOMAINS[domainIdx].title;
+    if (mode !== 'test' || submitted) { $('q-right').className = 'ex-timer'; $('q-right').textContent = mode === 'test' ? `✅ ${right} מתוך ${quiz.length}` : `✅ ${right}`; } else tick();
+    // בחירת חלק (רק במבחן, כמו במבחן הממוחשב)
+    $('ex-part').classList.toggle('hidden', mode !== 'test');
+    if (mode === 'test') {
+        $('part-sel').innerHTML = EXAM_ORDER.map(p => `<option value="${p}">${dom(p).title}</option>`).join('') + '<option value="end">סיום המבחן</option>';
+        $('part-sel').value = cur;
+    }
+    // כפתורי השאלות: במבחן – של החלק הנוכחי; בתרגול – של כל התרגול
+    let n = 0;
+    $('ex-nums').innerHTML = pages.map((p, k) => ({ p, k })).filter(({ p }) => p.t !== 'end' && (mode !== 'test' || partOf(p) === cur)).map(({ p, k }) => {
+        let cls = 'ex-num', lab = '📄';
+        if (p.t === 'q') {
+            const it = quiz[p.i]; lab = ++n;
+            if (it.chosen !== null) cls += (mode === 'test' && !submitted) ? ' done' : it.chosen === 0 ? ' ok' : ' bad';
+            if (it.flag && !submitted) cls += ' flag';
+        }
+        if (k === pi) cls += ' cur';
+        return `<button class="${cls}" onclick="goPage(${k})" aria-label="${p.t === 'q' ? 'שאלה ' + lab : 'הסבר'}">${lab}</button>`;
+    }).join('');
+    $('prev-btn').disabled = pi === 0;
+    const last = pi === pages.length - 1;
+    $('next-btn').classList.toggle('hidden', mode === 'test' && last);
+    $('next-btn').innerHTML = last ? 'לסיכום <span class="arr">🏁</span>' : 'הבא <span class="arr">‹</span>';
+    $('flag-btn').classList.toggle('hidden', !(mode === 'test' && !submitted && pg.t === 'q'));
+    $('flag-btn').classList.toggle('on', pg.t === 'q' && quiz[pg.i].flag);
+
+    const page = $('ex-page');
+    if (pg.t === 'intro') {
+        const d = dom(pg.d);
+        page.innerHTML = `<h1 class="ex-h1">${d.icon} ${d.title}</h1><hr class="ex-hr"><p class="ex-intro">${INTRO[d.id]}</p>` +
+            (mode === 'test' ? `<p class="ex-intro">בחלק הזה ${TEST_PER_PART} שאלות. אפשר לעבור בין השאלות, לשנות תשובה ולסמן ⚑ שאלה כדי לחזור אליה.</p>` : '') +
+            `<p class="ex-intro">לחצו על "הבא" כדי להמשיך.</p>`;
+    } else if (pg.t === 'end') {
+        const rows = EXAM_ORDER.map(p => { const qs = quiz.filter(q => q.part === p), a = qs.filter(q => q.chosen !== null).length, f = qs.filter(q => q.flag).length;
+            return `<div class="ex-end-row"><span>${dom(p).icon} ${dom(p).title}</span><span>ענית על ${a} מתוך ${qs.length}${f ? ` · ⚑ ${f}` : ''}</span></div>`; }).join('');
+        const open = quiz.filter(q => q.chosen === null).length;
+        page.innerHTML = `<h1 class="ex-h1">סיום המבחן</h1><hr class="ex-hr">${rows}<p class="ex-intro" style="margin-top:16px">` +
+            (submitted ? 'המבחן הוגש. אפשר לעבור על השאלות ולקרוא את ההסברים.' : open ? `נשארו ${open} שאלות בלי תשובה. אפשר לחזור אליהן דרך "חלק", או להגיש עכשיו.` : 'ענית על כל השאלות. אפשר לבדוק שוב, או להגיש.') + '</p>' +
+            (submitted ? `<button class="ex-btn go" onclick="finish(false)">לתוצאות 🏁</button>` : `<button class="ex-btn go" onclick="submitTest(false)">להגיש את המבחן ✔</button>`);
+    } else {
+        const it = quiz[pg.i], lock = locked(it), showAns = lock;
+        const qtext = it.part === 'sentence' ? it.q.replace(/^איזו השלמה הכי מתאימה\?<br>/, '') : it.q;
+        const figs = it.o.some(h => /<svg/.test(h));
+        page.innerHTML = `<div class="ex-strip">${STRIP[it.part] || 'בחרו את התשובה הנכונה:'}</div>
+            <div class="q-text">${qtext}</div><div class="q-fig">${it.fig || ''}</div>
+            <div class="options${figs ? ' figs' : ''}" id="options"></div><div class="feedback" id="feedback"></div><div id="toast"></div>`;
+        const opts = $('options');
+        it.order.forEach(idx => {
+            const b = document.createElement('button'); b.className = 'option'; b.dataset.idx = idx;
+            if (it.chosen === idx) b.classList.add(showAns ? (idx === 0 ? 'correct' : 'wrong') : 'sel');
+            if (showAns && idx === 0) b.classList.add('correct');
+            if (showAns && it.chosen === idx) b.classList.add('sel');
+            b.innerHTML = `<span class="radio"></span><span class="otext">${it.o[idx]}</span>`;
+            b.disabled = lock; b.onclick = () => choose(idx); opts.appendChild(b);
+        });
+        if (showAns) {
+            const ok = it.chosen === 0, fb = $('feedback');
+            fb.className = 'feedback show ' + (ok ? 'good' : 'bad');
+            fb.innerHTML = (ok ? '<b>✅ נכון!</b>' : it.chosen === null ? '<b>⏭️ לא ענית – והנה איך חושבים:</b>' : '<b>💭 לא הפעם – והנה איך חושבים:</b>') + `<span class="how">🧠 ${it.e}</span>`;
+            if (it.toast) $('toast').innerHTML = `<div class="toast">${it.toast}</div>`;
+        }
+    }
+    window.scrollTo(0, 0);
 }
 
 function record(it, ok) {
@@ -1126,36 +1253,33 @@ function record(it, ok) {
     saveState();
 }
 
-function answer(btn, ok) {
-    if (answered) return; answered = true;
-    const it = quiz[qi];
-    document.querySelectorAll('.option').forEach(b => { b.disabled = true; if (b.dataset.idx === '0') b.classList.add('correct'); });
-    if (!ok) btn.classList.add('wrong');
-    record(it, ok);
-    if (mode === 'test') { setTimeout(nextQuestion, 350); return; }     // במבחן – בלי משוב באמצע, כמו במבחן אמיתי
-    const fb = $('feedback');
-    fb.className = 'feedback show ' + (ok ? 'good' : 'bad');
-    fb.innerHTML = (ok ? '<b>✅ נכון!</b>' : '<b>💭 לא הפעם – והנה איך חושבים:</b>') + `<span class="how">🧠 ${it.e}</span>`;
-    if (toastMsg) $('toast').innerHTML = `<div class="toast">${toastMsg}</div>`;
-    $('q-right').textContent = `✅ ${right}`;
-    $('next-btn').textContent = qi + 1 < quiz.length ? 'לשאלה הבאה ←' : 'לסיכום 🏁';
-    $('next-btn').classList.remove('hidden');
+function choose(idx) {
+    const it = quiz[pages[pi].i];
+    if (locked(it)) return;
+    it.chosen = idx;
+    if (mode !== 'test') { toastMsg = ''; record(it, idx === 0); it.toast = toastMsg; }
+    render();
 }
-
-function skipQuestion() {                 // במבחן: מעבירים את השאלה לסוף התור
-    if (answered) return;
-    const it = quiz.splice(qi, 1)[0]; it.skipped = (it.skipped || 0) + 1;
-    if (it.skipped > 1) { quiz.splice(qi, 0, it); return; }   // דילוג פעם אחת לכל שאלה
-    quiz.push(it); render();
+function goPage(k) { pi = Math.max(0, Math.min(pages.length - 1, k)); render(); }
+function goPart(p) { goPage(pages.findIndex(x => partOf(x) === p)); }
+function prevPage() { if (pi > 0) goPage(pi - 1); }
+function nextPage() { if (pi < pages.length - 1) goPage(pi + 1); else finish(false); }
+function toggleFlag() { const pg = pages[pi]; if (pg.t === 'q') { quiz[pg.i].flag = !quiz[pg.i].flag; render(); } }
+function submitTest(timeUp) {
+    if (submitted) return;
+    submitted = true; clearInterval(timerId); right = 0; perDomain = {};
+    usedSecAtSubmit = Math.min(TEST_SECONDS, Math.round(TEST_SECONDS - (deadline - Date.now()) / 1000));
+    quiz.forEach(it => { if (it.chosen !== null) record(it, it.chosen === 0); });
+    finish(timeUp);
 }
-
-function nextQuestion() { qi++; if (qi < quiz.length) render(); else finish(false); }
-function confirmHome() { if (mode === 'test' && qi < quiz.length && !confirm('לצאת מהמבחן הקצר?')) return; clearInterval(timerId); renderHome(); }
+let usedSecAtSubmit = 0;
+function reviewTest() { goPage(pages.findIndex(p => p.t === 'q')); showScreen('quiz-screen'); render(); }
+function confirmHome() { if (mode === 'test' && !submitted && !confirm('לצאת מהמבחן? התשובות לא יישמרו.')) return; clearInterval(timerId); renderHome(); }
 
 function finish(timeUp) {
     clearInterval(timerId);
     const total = quiz.length, answeredCount = Object.values(perDomain).reduce((s, d) => s + d.total, 0);
-    const usedSec = mode === 'test' ? Math.min(TEST_SECONDS, Math.round(TEST_SECONDS - (deadline - Date.now()) / 1000)) : 0;
+    const usedSec = mode === 'test' ? usedSecAtSubmit : 0;
     let msg;
     if (mode === 'test') {
         msg = timeUp ? `⏱️ הזמן נגמר – ענית על ${answeredCount} מתוך ${total}. זה בדיוק מה שמתרגלים כאן: קצב. בפעם הבאה – לדלג מהר יותר על שאלות קשות.`
@@ -1163,7 +1287,7 @@ function finish(timeUp) {
         if (typeof saveAppScore === 'function') saveAppScore('gifted-prep', right, total);
     } else msg = right >= total * 0.75 ? 'מצוין! דרך החשיבה עובדת 💪' : right >= total * 0.5 ? 'יפה מאוד! כל שאלה שלא הצליחה היא הזדמנות ללמוד דרך חשיבה חדשה.' : 'כל הכבוד על ההתמדה! לקרוא את ההסברים זה בדיוק התרגול 🧠';
     const rows = Object.values(perDomain).map(d => `<div class="breakdown-row"><span>${d.icon} ${d.title}</span><span>${d.ok} מתוך ${d.total}</span></div>`).join('');
-    const again = mode === 'test' ? `<button class="btn btn-teal" onclick="startTest()">⏱️ עוד מבחן קצר</button>`
+    const again = mode === 'test' ? `<button class="btn btn-teal" onclick="startTest()">⏱️ עוד מבחן</button>`
         : mode === 'mixed' ? `<button class="btn btn-primary" onclick="startMixed()">🎲 עוד סבב מעורב</button>`
         : `<button class="btn btn-primary" onclick="startDomain(${domainIdx})">🔄 עוד סבב ב${DOMAINS[domainIdx].title}</button>`;
     $('result-panel').innerHTML = `
@@ -1172,7 +1296,7 @@ function finish(timeUp) {
         <div class="result-msg">${msg}</div>
         <div class="breakdown">${rows}</div>
         <div class="tip-box">${pick(TIPS)}</div>
-        <div class="actions">${again}<button class="btn btn-light" onclick="renderHome()">🏠 לבית</button></div>`;
+        <div class="actions">${mode === 'test' ? '<button class="btn btn-light" onclick="reviewTest()">📋 לעבור על התשובות</button>' : ''}${again}<button class="btn btn-light" onclick="renderHome()">🏠 לבית</button></div>`;
     showScreen('result-screen');
 }
 
