@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מקורות אור ואנרגיית אור – סימולציה</title>
+<meta name="claude:search" content="תרגול מדעי בעברית לכיתה ו על מקורות אור ואנרגיית אור. ממיינים חפצים לגופים מפיקי אור ומחזירי אור, ומקורות טבעיים ומלאכותיים, ומאירים דוד שמש, תא סולרי ועלה כדי לראות למה הופכת אנרגיית האור. יש גם שאלות מה יקרה אם.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Rubik', sans-serif;
+    background: linear-gradient(135deg, #fffde7 0%, #fff8e1 50%, #e8eaf6 100%);
+    min-height: 100vh; padding: 12px; color: #2d3436;
+}
+.app { max-width: 860px; margin: 0 auto; }
+.back-link { display: inline-block; margin-bottom: 10px; color: #1565c0; text-decoration: none; font-weight: 600; }
+.header {
+    text-align: center; padding: 18px 14px; border-radius: 20px; color: #fff; margin-bottom: 14px;
+    background: linear-gradient(135deg, #5c6bc0, #f9a825);
+    box-shadow: 0 4px 15px rgba(92,107,192,0.3);
+}
+.header h1 { font-size: 1.6em; font-weight: 800; }
+.header p { opacity: .92; margin-top: 4px; }
+.card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 3px 14px rgba(0,0,0,0.08); margin-bottom: 14px; }
+.card h2 { font-size: 1.25em; margin-bottom: 10px; color: #3949ab; }
+.intro ul { list-style: none; }
+.intro li { padding: 8px 10px; margin: 6px 0; border-radius: 12px; background: #f5f7ff; line-height: 1.55; }
+.intro .def { background: #fff3e0; border-right: 5px solid #fb8c00; font-weight: 500; }
+.btn {
+    font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px;
+    padding: 11px 18px; cursor: pointer; transition: transform .15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: #3949ab; color: #fff; }
+.btn-green { background: #43a047; color: #fff; }
+.btn-light { background: #eef1f8; color: #2d3436; }
+.center { text-align: center; margin-top: 12px; }
+
+/* simulation */
+.stage { display: grid; grid-template-columns: 2.2fr 1fr; gap: 10px; }
+.panel { background: #fafafa; border-radius: 14px; padding: 6px; border: 1px solid #e3e6ee; }
+.panel-title { font-size: .85em; color: #667; text-align: center; margin-bottom: 4px; font-weight: 600; }
+svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+.readout { text-align: center; font-size: .95em; margin-top: 6px; min-height: 1.4em; color: #3949ab; font-weight: 600; }
+.controls { margin-top: 12px; display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row label.lbl { font-weight: 600; min-width: 120px; }
+.row input[type=range] { flex: 1; min-width: 160px; accent-color: #f9a825; height: 28px; }
+.chip {
+    font-family: inherit; font-size: .95em; border: 2px solid #d5d9e6; background: #fff; border-radius: 999px;
+    padding: 7px 13px; cursor: pointer; font-weight: 500;
+}
+.chip.on { border-color: #3949ab; background: #e8eaf6; color: #283593; font-weight: 700; }
+.end { font-size: .85em; color: #778; }
+.tip { font-size: .85em; color: #778; }
+
+/* questions */
+.q-progress { font-size: .9em; color: #778; margin-bottom: 6px; }
+.q-text { font-size: 1.15em; font-weight: 700; margin-bottom: 4px; line-height: 1.5; }
+.q-try { font-size: .92em; color: #6d4c41; background: #fff8e1; border-radius: 10px; padding: 7px 10px; margin: 8px 0 10px; }
+.options { display: grid; gap: 8px; }
+.opt {
+    font-family: inherit; font-size: 1em; text-align: right; padding: 11px 14px; border-radius: 12px;
+    border: 2px solid #e0e3ec; background: #fff; cursor: pointer; line-height: 1.4;
+}
+.opt:hover:not(:disabled) { border-color: #9fa8da; }
+.opt.right { border-color: #43a047; background: #e8f5e9; }
+.opt.wrong { border-color: #e53935; background: #ffebee; }
+.opt:disabled { cursor: default; }
+.feedback { margin-top: 10px; padding: 10px 12px; border-radius: 12px; line-height: 1.55; display: none; }
+.feedback.good { display: block; background: #e8f5e9; color: #1b5e20; }
+.feedback.bad { display: block; background: #fff3e0; color: #8d4b00; }
+.done-score { font-size: 2.2em; font-weight: 800; text-align: center; color: #3949ab; margin: 8px 0; }
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+    .stage { grid-template-columns: 1fr; }
+    #wallView { max-width: 190px; margin: 0 auto; }
+    .header h1 { font-size: 1.35em; }
+    .row label.lbl { min-width: 0; width: 100%; }
+}
+h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
+.sort-card { background: #f5f7ff; border-radius: 16px; padding: 14px; text-align: center; }
+.sort-q { font-weight: 700; font-size: 1.1em; color: #3949ab; }
+.sort-item { font-size: 1.5em; font-weight: 700; margin: 12px 0; }
+.sort-item .em { font-size: 2.2em; display: block; }
+.sort-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.sort-btns .btn { min-width: 150px; }
+.sort-fb { margin-top: 10px; min-height: 2.6em; line-height: 1.5; border-radius: 12px; padding: 6px 10px; }
+.sort-fb.good { background: #e8f5e9; color: #1b5e20; }
+.sort-fb.bad { background: #fff3e0; color: #8d4b00; }
+.lab3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.lab3 .readout { font-size: .88em; min-height: 3em; }
+@media (max-width: 640px) { .lab3 { grid-template-columns: 1fr; } .lab3 svg { max-width: 260px; margin: 0 auto; } }
+</style>
+</head>
+<body>
+<div class="app">
+    <a class="back-link" href="light_review.html">→ חזרה לתפריט הסימולציות</a>
+    <div class="header">
+        <h1>☀️ מקורות אור ואנרגיית אור</h1>
+        <p>מדע וטכנולוגיה, כיתה ו' · במבט חדש, פרק "אור וראייה" · עמ' 130–135</p>
+    </div>
+
+    <div class="card intro" id="intro">
+        <h2>📖 קודם נזכרים</h2>
+        <ul>
+            <li>⚡ <b>אור הוא סוג של אנרגיה</b>: אנרגיית אור (אנרגיית קרינה). בלי אור אי אפשר לראות.</li>
+            <li>💡 <b>גוף מפיק אור (מקור אור)</b> הוא גוף שמפיק אור בעצמו: שמש, כוכבים, נורה דולקת, נר, אש, גחלילית.</li>
+            <li>🌙 <b>גוף מחזיר אור</b> לא מפיק אור, רק מחזיר אור שפוגע בו: הירח, כדור הארץ, מראה, ספר, וכמעט כל מה שסביבנו. <b>הירח אינו מקור אור!</b> הוא מחזיר את אור השמש.</li>
+            <li>🌿 <b>מקור אור טבעי</b> קיים בטבע בלי שאדם יצר אותו: שמש, כוכבים, ברק, גחלילית.</li>
+            <li>🏭 <b>מקור אור מלאכותי</b> נוצר על ידי האדם: נורה, נר, פנס, מסך, רמזור. אמצעי תאורה שיפרו מאוד את איכות החיים.</li>
+            <li class="def">🔄 <b>אנרגיית אור יכולה להפוך לאנרגיה אחרת:</b><br>☀️ ← 🔥 חום (הקולט בדוד השמש) · ☀️ ← 🔌 חשמל (תא סולרי) · ☀️ ← 🍎 אנרגיה כימית במזון (צמחים)</li>
+        </ul>
+        <p class="tip" style="margin-top:10px">בסימולציה יש שני חלקים: משחק מיון, ומעבדה שבה מאירים שלושה דברים ורואים למה הופכת אנרגיית האור.</p>
+        <div class="center"><button class="btn btn-primary" id="startBtn">לסימולציה ולשאלות ←</button></div>
+    </div>
+
+    <div class="card hidden" id="simCard">
+        <h2>🔬 הסימולציה</h2>
+        <h3 class="sub">🗂️ חלק א: משחק מיון</h3>
+        <div class="sort-card" id="sortCard">
+            <div class="sort-q" id="sortQ"></div>
+            <div class="sort-item" id="sortItem"></div>
+            <div class="sort-btns" id="sortBtns"></div>
+            <div class="sort-fb" id="sortFb"></div>
+            <div class="tip center" id="sortProg"></div>
+        </div>
+
+        <h3 class="sub" style="margin-top:22px">🔬 חלק ב: למה הופכת אנרגיית האור?</h3>
+        <div class="row" style="margin-bottom:10px">
+            <button class="chip on" id="sunBtn">☀️ השמש מאירה</button>
+            <span class="tip">כבי את השמש והדליקי אותה, ותראי מה קורה לכל אחד.</span>
+        </div>
+        <div class="lab3">
+            <div class="panel"><div class="panel-title">🛁 דוד שמש</div><svg id="heater" viewBox="0 0 200 170" aria-label="דוד שמש"></svg><div class="readout" id="heaterTxt"></div></div>
+            <div class="panel"><div class="panel-title">🧮 מחשבון סולרי</div><svg id="calc" viewBox="0 0 200 170" aria-label="מחשבון עם תא סולרי"></svg><div class="readout" id="calcTxt"></div></div>
+            <div class="panel"><div class="panel-title">🌱 צמח</div><svg id="plant" viewBox="0 0 200 170" aria-label="צמח"></svg><div class="readout" id="plantTxt"></div></div>
+        </div>
+    </div>
+
+    <div class="card hidden" id="qCard">
+        <h2>🤔 מה יקרה אם...?</h2>
+        <div class="q-progress" id="qProg"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-try" id="qTry"></div>
+        <div class="options" id="qOpts"></div>
+        <div class="feedback" id="qFb"></div>
+        <div class="center"><button class="btn btn-green hidden" id="nextBtn">לשאלה הבאה ←</button></div>
+    </div>
+
+    <div class="card hidden" id="doneCard">
+        <h2>🎉 סיימת!</h2>
+        <p style="text-align:center">תשובות נכונות בניסיון הראשון:</p>
+        <div class="done-score" id="doneScore"></div>
+        <p id="doneMsg" style="text-align:center;line-height:1.6"></p>
+        <div class="center">
+            <button class="btn btn-primary" id="againBtn">לענות שוב על כל השאלות</button>
+        </div>
+        <div class="center"><a class="btn btn-light" href="light_review.html" style="display:inline-block;text-decoration:none">📋 לתפריט הסימולציות</a></div>
+    </div>
+</div>
+
+<script>
+const APP_ID = 'light-sources-sim';
+const DONE_MSG = 'מושלם! את מבחינה בין מקורות אור לגופים מחזירי אור, ויודעת למה הופכת אנרגיית האור.';
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+}
+
+// ---- simulation ----
+// [name, emoji, emits light?, natural?, note]
+const ITEMS = [
+    ['השמש', '☀️', true, true, 'השמש מפיקה אור בעצמה, והיא קיימת בטבע.'],
+    ['הירח', '🌙', false, null, 'הירח לא מפיק אור! הוא מחזיר את אור השמש שפוגע בו.'],
+    ['נורה דולקת', '💡', true, false, 'נורה מפיקה אור, והאדם יצר אותה.'],
+    ['גחלילית', '🪲', true, true, 'הגחלילית היא חרק שמפיק אור בעצמו. מקור אור טבעי!'],
+    ['מראה', '🪞', false, null, 'מראה רק מחזירה אור שפוגע בה. בחושך היא לא מאירה.'],
+    ['נר דולק', '🕯️', true, false, 'הנר מפיק אור, והאדם יצר אותו.'],
+    ['ברק', '🌩️', true, true, 'ברק מפיק אור, והוא קורה בטבע.'],
+    ['פס מחזיר אור על אופניים', '🚲', false, null, 'המחזיר לא מאיר בעצמו. הוא מחזיר את האור של פנסי המכוניות, וכך רואים את האופניים בלילה.'],
+    ['מסך טלפון דולק', '📱', true, false, 'מסך דולק מפיק אור, והאדם יצר אותו.'],
+    ['כוכב בשמיים', '⭐', true, true, 'כוכבים הם שמשות רחוקות, ומפיקים אור בעצמם.'],
+    ['ספר', '📕', false, null, 'רואים את הספר רק כשאור פוגע בו וחוזר ממנו לעין.'],
+    ['פנס דולק', '🔦', true, false, 'פנס מפיק אור, והאדם יצר אותו.']
+];
+let si = 0, stage = 1, sortScore = 0;
+function shuffleArr(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let deck = shuffleArr(ITEMS);
+function showSort() {
+    const box = $('sortBtns'); box.innerHTML = ''; $('sortFb').className = 'sort-fb'; $('sortFb').textContent = '';
+    if (si >= deck.length) {
+        $('sortQ').textContent = '🎉 סיימת את המיון!';
+        $('sortItem').textContent = `${sortScore} נכונות מתוך ${deck.length * 2 - deck.filter(x => !x[2]).length}`;
+        const again = document.createElement('button'); again.className = 'btn btn-light'; again.textContent = '🔁 למיין שוב';
+        again.addEventListener('click', () => { deck = shuffleArr(ITEMS); si = 0; stage = 1; sortScore = 0; showSort(); });
+        box.appendChild(again); $('sortProg').textContent = ''; track('sort_done'); return;
+    }
+    const [n, em] = deck[si];
+    $('sortItem').innerHTML = ''; const e = document.createElement('span'); e.className = 'em'; e.textContent = em; $('sortItem').appendChild(e); $('sortItem').appendChild(document.createTextNode(n));
+    $('sortProg').textContent = `פריט ${si + 1} מתוך ${deck.length}`;
+    const opts = stage === 1 ? [['💡 מפיק אור', true], ['🔁 מחזיר אור', false]] : [['🌿 טבעי', true], ['🏭 מלאכותי', false]];
+    $('sortQ').textContent = stage === 1 ? 'האם זה גוף מפיק אור (מקור אור) או גוף מחזיר אור?' : 'זה מקור אור. האם הוא טבעי או מלאכותי?';
+    opts.forEach(([label, val]) => {
+        const b = document.createElement('button'); b.className = 'btn btn-primary'; b.textContent = label;
+        b.addEventListener('click', () => sortAnswer(val));
+        box.appendChild(b);
+    });
+}
+function sortAnswer(val) {
+    const it = deck[si], right = stage === 1 ? it[2] : it[3];
+    const ok = val === right;
+    if (ok) sortScore++;
+    $('sortFb').className = 'sort-fb ' + (ok ? 'good' : 'bad');
+    $('sortFb').textContent = (ok ? '✅ נכון! ' : '❌ לא בדיוק. ') + it[4];
+    $('sortBtns').querySelectorAll('button').forEach(b => b.disabled = true);
+    track('sorted_' + it[0]);
+    setTimeout(() => {
+        if (stage === 1 && it[2]) { stage = 2; }
+        else { stage = 1; si++; }
+        showSort();
+    }, ok ? 1400 : 2600);
+}
+
+const L = { sun: true, temp: 20, charge: 0, sugar: 0 };
+function drawHeater() {
+    const svg = $('heater'); svg.innerHTML = '';
+    svgEl('rect', { x: 0, y: 0, width: 200, height: 170, fill: L.sun ? '#e3f2fd' : '#37474f' }, svg);
+    if (L.sun) { svgEl('circle', { cx: 25, cy: 25, r: 16, fill: '#ffeb3b' }, svg); svgEl('line', { x1: 40, y1: 38, x2: 85, y2: 95, stroke: '#fbc02d', 'stroke-width': 4, 'stroke-dasharray': '6 5' }, svg); }
+    svgEl('polygon', { points: '60,130 140,130 120,80 40,80', fill: '#212121', stroke: '#616161', 'stroke-width': 2 }, svg);
+    for (let i = 0; i < 4; i++) svgEl('line', { x1: 50 + i * 20, y1: 82, x2: 66 + i * 20, y2: 128, stroke: '#424242', 'stroke-width': 2 }, svg);
+    svgEl('rect', { x: 130, y: 40, width: 60, height: 34, rx: 16, fill: '#eceff1', stroke: '#90a4ae', 'stroke-width': 2 }, svg);
+    const t = svgEl('text', { x: 160, y: 63, 'font-size': 16, 'text-anchor': 'middle', fill: '#e53935', 'font-weight': 700 }, svg); t.textContent = Math.round(L.temp) + '°';
+    if (L.sun && L.temp > 30) for (let i = 0; i < 3; i++) svgEl('path', { d: `M${70 + i * 25},76 q6,-8 0,-16 q-6,-8 0,-16`, stroke: '#e53935', 'stroke-width': 2.5, fill: 'none' }, svg);
+    $('heaterTxt').textContent = L.sun ? '☀️ ← 🔥 הקולט השחור בולע את האור, והאור הופך לחום שמחמם את המים' : 'אין אור: המים לא מתחממים';
+}
+function drawCalc() {
+    const svg = $('calc'); svg.innerHTML = '';
+    svgEl('rect', { x: 0, y: 0, width: 200, height: 170, fill: L.sun ? '#e3f2fd' : '#37474f' }, svg);
+    if (L.sun) { svgEl('circle', { cx: 25, cy: 25, r: 16, fill: '#ffeb3b' }, svg); svgEl('line', { x1: 40, y1: 36, x2: 90, y2: 52, stroke: '#fbc02d', 'stroke-width': 4, 'stroke-dasharray': '6 5' }, svg); }
+    svgEl('rect', { x: 55, y: 40, width: 100, height: 120, rx: 10, fill: '#546e7a' }, svg);
+    svgEl('rect', { x: 85, y: 47, width: 40, height: 12, fill: '#1a237e' }, svg);
+    for (let i = 0; i < 4; i++) svgEl('line', { x1: 85 + i * 10, y1: 47, x2: 85 + i * 10, y2: 59, stroke: '#3949ab', 'stroke-width': 1 }, svg);
+    const on = L.sun;
+    svgEl('rect', { x: 65, y: 66, width: 80, height: 24, rx: 3, fill: on ? '#c5e1a5' : '#263238' }, svg);
+    if (on) { const t = svgEl('text', { x: 140, y: 84, 'font-size': 16, 'text-anchor': 'end', fill: '#1b5e20', direction: 'ltr' }, svg); t.textContent = '12+30=42'; }
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) svgEl('rect', { x: 66 + c * 20, y: 98 + r * 19, width: 15, height: 14, rx: 3, fill: '#cfd8dc' }, svg);
+    $('calcTxt').textContent = on ? '☀️ ← 🔌 התא הסולרי (הפס הכחול) הופך את האור לאנרגיה חשמלית, והמחשבון עובד' : 'אין אור: התא הסולרי לא מפיק חשמל, והמסך כבוי';
+}
+function drawPlant() {
+    const svg = $('plant'); svg.innerHTML = '';
+    svgEl('rect', { x: 0, y: 0, width: 200, height: 170, fill: L.sun ? '#e3f2fd' : '#37474f' }, svg);
+    if (L.sun) { svgEl('circle', { cx: 25, cy: 25, r: 16, fill: '#ffeb3b' }, svg); svgEl('line', { x1: 40, y1: 36, x2: 95, y2: 70, stroke: '#fbc02d', 'stroke-width': 4, 'stroke-dasharray': '6 5' }, svg); }
+    svgEl('rect', { x: 60, y: 135, width: 80, height: 30, rx: 4, fill: '#8d6e63' }, svg);
+    svgEl('line', { x1: 100, y1: 135, x2: 100, y2: 60, stroke: '#2e7d32', 'stroke-width': 5 }, svg);
+    svgEl('ellipse', { cx: 120, cy: 80, rx: 28, ry: 13, fill: L.sun ? '#43a047' : '#2e4d31', transform: 'rotate(-25 120 80)' }, svg);
+    svgEl('ellipse', { cx: 78, cy: 100, rx: 26, ry: 12, fill: L.sun ? '#43a047' : '#2e4d31', transform: 'rotate(25 78 100)' }, svg);
+    if (L.sun) { const t = svgEl('text', { x: 160, y: 60, 'font-size': 22, 'text-anchor': 'middle' }, svg); t.textContent = '🍬'; }
+    $('plantTxt').textContent = L.sun ? '☀️ ← 🍎 העלה קולט את האור והצמח מייצר ממנו מזון (סוכר): אנרגיה כימית' : 'אין אור: הצמח לא מייצר מזון';
+}
+function drawLab() { drawHeater(); drawCalc(); drawPlant(); }
+let lastT = 0;
+function tickLab(ts) {
+    const dt = lastT ? Math.min(0.1, (ts - lastT) / 1000) : 0; lastT = ts;
+    const target = L.sun ? 55 : 20;
+    const before = Math.round(L.temp);
+    L.temp += (target - L.temp) * 0.12 * dt;
+    if (Math.round(L.temp) !== before) drawHeater();
+    requestAnimationFrame(tickLab);
+}
+function initSim() {
+    showSort();
+    $('sunBtn').addEventListener('click', () => {
+        L.sun = !L.sun; $('sunBtn').classList.toggle('on', L.sun);
+        $('sunBtn').textContent = L.sun ? '☀️ השמש מאירה' : '🌑 לילה, אין אור';
+        track(L.sun ? 'sun_on' : 'sun_off'); drawLab();
+    });
+    drawLab(); requestAnimationFrame(tickLab);
+}
+
+// ---- what-if questions (correct answer always o[0]) ----
+const QUESTIONS = [
+    { q: 'האם הירח הוא מקור אור?',
+      t: 'במשחק המיון, חכי שהירח יופיע (או מייני שוב), וקראי את ההסבר.',
+      o: ['לא. הוא מחזיר את אור השמש שפוגע בו', 'כן, הוא מאיר בלילה', 'כן, הוא מקור אור טבעי', 'כן, אבל רק בירח מלא'],
+      e: 'נכון! הירח אינו מפיק אור בעצמו. אנחנו רואים אותו כי אור השמש פוגע בו וחוזר ממנו אלינו.' },
+    { q: 'מה מהבאים הוא מקור אור טבעי?',
+      t: 'חשבי מה מפיק אור בעצמו וגם קיים בטבע בלי שאדם יצר אותו.',
+      o: ['גחלילית', 'נורה', 'ירח', 'מראה'],
+      e: 'נכון! הגחלילית היא חרק שמפיק אור בעצמו. הנורה היא מקור אור מלאכותי, והירח והמראה רק מחזירים אור.' },
+    { q: 'מה מהבאים הוא מקור אור מלאכותי?',
+      t: 'חשבי מה מפיק אור בעצמו ונוצר על ידי האדם.',
+      o: ['נר דולק', 'ברק', 'כוכב', 'ספר'],
+      e: 'נכון! את הנר יצר האדם, והוא מפיק אור כשהוא דולק. ברק וכוכב הם מקורות אור טבעיים, וספר רק מחזיר אור.' },
+    { q: 'למה פס מחזיר אור על אופניים עוזר לראות אותם בלילה?',
+      t: 'במשחק המיון, קראי את ההסבר על הפס המחזיר.',
+      o: ['כי הוא מחזיר את אור הפנסים של המכוניות', 'כי הוא מפיק אור בעצמו', 'כי הוא בולע את האור', 'כי הוא חם'],
+      e: 'נכון! המחזיר אינו מקור אור. הוא מחזיר חזרה את האור שפוגע בו, ולכן הנהג רואה את האופניים.' },
+    { q: 'מה קורה לאנרגיית האור שפוגעת בקולט השחור של דוד השמש?',
+      t: 'בחלק ב, הסתכלי על דוד השמש כשהשמש מאירה.',
+      o: ['היא הופכת לחום שמחמם את המים', 'היא הופכת לחשמל', 'היא חוזרת לשמיים', 'היא נעלמת'],
+      e: 'נכון! הקולט השחור בולע את האור, ואנרגיית האור הופכת לחום (אנרגיית חום) שמחמם את המים.' },
+    { q: 'מה עושה התא הסולרי באנרגיית האור?',
+      t: 'בחלק ב, הסתכלי על המחשבון הסולרי.',
+      o: ['הופך אותה לאנרגיה חשמלית', 'הופך אותה לחום בלבד', 'הופך אותה לאנרגיית קול', 'מחזיר אותה כמו מראה'],
+      e: 'נכון! התא הסולרי ממיר אנרגיית אור לאנרגיה חשמלית. כך עובדים מחשבונים סולריים ולוחות סולריים על גגות.' },
+    { q: 'מה עושה הצמח באנרגיית האור?',
+      t: 'בחלק ב, הסתכלי על הצמח.',
+      o: ['מייצר ממנה מזון, כלומר אנרגיה כימית', 'הופך אותה לחשמל', 'מחזיר את כולה', 'לא משתמש בה בכלל'],
+      e: 'נכון! הצמח קולט את האור בעלים ומייצר ממנו מזון (סוכר). אנרגיית האור הופכת לאנרגיה כימית.' },
+    { q: 'מה יקרה למחשבון הסולרי בחושך?',
+      t: 'בחלק ב, כבי את השמש.',
+      o: ['הוא יפסיק לעבוד, כי אין אור להפוך לחשמל', 'הוא ימשיך לעבוד כרגיל', 'הוא יתחמם', 'המסך יאיר חזק יותר'],
+      e: 'נכון! בלי אור התא הסולרי לא מפיק חשמל, ולכן המחשבון כבה. גם הצמח לא מייצר מזון והמים בדוד לא מתחממים.' }
+];
+
+let order = [], qi = 0, firstTry = 0, tries = 0;
+const used = new Set();
+function track(k) { used.add(k); }
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startQuestions() {
+    order = QUESTIONS.map((_, i) => i); qi = 0; firstTry = 0;
+    $('doneCard').classList.add('hidden'); $('qCard').classList.remove('hidden');
+    showQ();
+}
+function showQ() {
+    const Q = QUESTIONS[order[qi]]; tries = 0;
+    $('qProg').textContent = `שאלה ${qi + 1} מתוך ${order.length}`;
+    $('qText').textContent = Q.q;
+    $('qTry').textContent = '🔬 נסי בסימולציה: ' + Q.t;
+    $('qFb').className = 'feedback'; $('qFb').textContent = '';
+    $('nextBtn').classList.add('hidden');
+    const box = $('qOpts'); box.innerHTML = '';
+    shuffle(Q.o.map((text, i) => ({ text, right: i === 0 }))).forEach(op => {
+        const b = document.createElement('button');
+        b.className = 'opt'; b.textContent = op.text;
+        b.addEventListener('click', () => answer(b, op.right, Q));
+        box.appendChild(b);
+    });
+}
+function answer(btn, right, Q) {
+    tries++;
+    if (right) {
+        if (tries === 1) firstTry++;
+        btn.classList.add('right');
+        $('qOpts').querySelectorAll('.opt').forEach(b => b.disabled = true);
+        $('qFb').className = 'feedback good'; $('qFb').textContent = '✅ ' + Q.e;
+        $('nextBtn').classList.remove('hidden');
+        $('nextBtn').textContent = qi + 1 < order.length ? 'לשאלה הבאה ←' : 'לסיום ←';
+    } else {
+        btn.classList.add('wrong'); btn.disabled = true;
+        $('qFb').className = 'feedback bad';
+        $('qFb').textContent = '🤔 לא בדיוק. ' + Q.t + ' ואז נסי לענות שוב.';
+    }
+}
+$('nextBtn').addEventListener('click', () => {
+    qi++;
+    if (qi < order.length) { showQ(); return; }
+    $('qCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+    $('doneScore').textContent = `${firstTry} / ${order.length}`;
+    $('doneMsg').textContent = firstTry === order.length
+        ? DONE_MSG
+        : 'כל הכבוד על הניסוי! כדאי לענות שוב ולנסות לקלוע בניסיון הראשון.';
+    try { const best = +localStorage.getItem(APP_ID + '-best') || 0; if (firstTry > best) localStorage.setItem(APP_ID + '-best', firstTry); } catch (e) {}
+    if (typeof saveAppScore === 'function') saveAppScore(APP_ID, firstTry, order.length);
+    $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('againBtn').addEventListener('click', () => { startQuestions(); $('qCard').scrollIntoView({ behavior: 'smooth' }); });
+
+$('startBtn').addEventListener('click', () => {
+    $('simCard').classList.remove('hidden');
+    $('intro').querySelector('.center').classList.add('hidden');
+    startQuestions();
+    $('simCard').scrollIntoView({ behavior: 'smooth' });
+});
+
+if (typeof initSim === 'function') initSim();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>

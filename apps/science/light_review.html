@@ -40,11 +40,13 @@ a.item:hover { transform: translateY(-2px); border-color: #9fa8da; }
 <script>
 {
     const SIMS = [
+        ['light_sources_sim.html', 'light-sources-sim', '☀️', 'מקורות אור ואנרגיית אור', 'מפיק אור או מחזיר אור · טבעי או מלאכותי · למה הופכת אנרגיית האור', 8],
         ['light_shadow_sim.html', 'light-shadow-sim', '🔦', 'אור וצל', 'האור מתקדם בקווים ישרים · שקוף, שקוף למחצה ואטום · איך נוצר צל ומתי הוא גדל', 8],
         ['light_reflect_sim.html', 'light-reflect-sim', '🪞', 'החזרת אור ובליעת אור', 'למה רואים גופים · מראה, נייר לבן ובד שחור · מד חום · פריסקופ', 8],
         ['light_refract_sim.html', 'light-refract-sim', '🥄', 'שבירת אור', 'כפית "שבורה" בכוס מים · קרן לייזר שמשנה כיוון בין אוויר למים', 7],
         ['light_white_sim.html', 'light-white-sim', '🌈', 'אור לבן וצבעי הקשת', 'מנסרה מפרקת · גלגל ניוטון מחבר · קשת בענן', 8],
-        ['light_eye_sim.html', 'light-eye-sim', '👁️', 'העין ותהליך הראייה', 'חלקי העין · האישון באור ובחושך · מסלול האור עד המוח · מה קורה אם חלק נפגע', 10]
+        ['light_eye_sim.html', 'light-eye-sim', '👁️', 'העין ותהליך הראייה', 'חלקי העין · האישון באור ובחושך · מסלול האור עד המוח · מה קורה אם חלק נפגע', 10],
+        ['light_test.html', 'light-test', '📝', 'מבחן מסכם', 'כל הנושאים יחד, כולל שאלות על ניסויים · אחרי זה אפשר לתרגל שוב את הטעויות', 30]
     ];
     const menu = document.getElementById('menu');
     SIMS.forEach(([href, id, ic, t, d, total], i) => {
@@ -55,7 +57,7 @@ a.item:hover { transform: translateY(-2px); border-color: #9fa8da; }
         a.innerHTML = `<span class="num">${i + 1}</span><span class="ic">${ic}</span><span><div class="t"></div><div class="d"></div>${best ? '<div class="best"></div>' : ''}</span>`;
         a.querySelector('.t').textContent = t;
         a.querySelector('.d').textContent = d;
-        if (best) a.querySelector('.best').textContent = `⭐ הכי טוב: ${best} מתוך ${total} בניסיון ראשון`;
+        if (best) a.querySelector('.best').textContent = id === 'light-test' ? `⭐ הכי טוב: ${best} מתוך ${total}` : `⭐ הכי טוב: ${best} מתוך ${total} בניסיון ראשון`;
         menu.appendChild(a);
     });
 }
