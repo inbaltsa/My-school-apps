@@ -115,7 +115,18 @@
     .score.lo { background: #FDECEA; color: #c62828; }
     .new-tag { background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
     .avg { font-size: .9rem; color: var(--soft); margin: 0 0 6px; }
-    h3.kid-h { margin: 14px 0 4px; font-size: 1rem; }
+    .grades-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+    .grades-cols .box { margin: 0; }
+    .grades-cols h2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    details.subj { border-top: 1px dashed var(--line); padding: 6px 0; }
+    details.subj:first-of-type { border-top: none; }
+    details.subj > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; list-style: none; }
+    details.subj > summary::-webkit-details-marker { display: none; }
+    details.subj > summary::before { content: '◂'; color: var(--soft); font-size: .8rem; transition: transform .15s; }
+    details.subj[open] > summary::before { transform: rotate(-90deg); }
+    .subj-name { font-weight: 700; flex: 1; min-width: 0; }
+    .subj-sub { color: var(--soft); font-size: .8rem; font-weight: 400; }
+    details.subj ul.list { margin: 4px 22px 0 0; }
     li.is-done .li-title { text-decoration: line-through; color: var(--soft); }
 
     .exam-date {
@@ -264,7 +275,7 @@
                     <div id="today-exams"></div>
                 </div>
                 <div class="box" id="today-grades-box" hidden>
-                    <h2>📊 ציונים חדשים</h2>
+                    <h2>📊 ציונים מהשבועיים האחרונים</h2>
                     <div id="today-grades"></div>
                 </div>
             </div>
@@ -417,13 +428,9 @@
 
         <!-- ציונים (מהמשו"ב, נשמרים רק ב-family/grades) -->
         <section class="panel" id="panel-grades">
-            <div class="filter" id="grades-filter"></div>
-            <div class="box">
-                <h2>📊 ציונים מהמשו"ב</h2>
-                <p class="muted" id="grades-meta"></p>
-                <div id="grades-list"></div>
-                <p class="note">הציונים מתעדכנים פעם ביום (בערך ב-14:00) ונשמרים רק במסד המוגן של ההורים, לא באתר ולא בקוד. "חדש" = ציון שעוד לא ראית בלוח.</p>
-            </div>
+            <p class="muted" id="grades-meta"></p>
+            <div class="grades-cols" id="grades-cols"></div>
+            <p class="note">לוחצים על מקצוע כדי לראות את כל הציונים בו, מהחדש לישן. הציונים מתעדכנים פעם ביום (בערך ב-14:00) ונשמרים רק במסד המוגן של ההורים, לא באתר ולא בקוד. "חדש" = ציון שעוד לא ראית בלוח.</p>
         </section>
 
         <!-- הגדרות -->
@@ -584,7 +591,6 @@ let schoolFilter = 'all';
 let grades = {};             // family/grades/{grade}/{id} = {subject, event, type, grade, range, date, first}
 let gradesMeta = {};         // family/grades_meta = {at}
 let gradesSeen = null;       // מתי ראיתי לאחרונה את לשונית הציונים (family/grades_seen/{uid}), כפי שהיה בטעינה
-let gradesFilter = 'all';
 let weekFilter = 'all';
 const unsub = [];
 
@@ -1182,44 +1188,67 @@ function scoreHTML(it) {
     if (n == null) return `<span class="score text">${escapeHTML(it.range || '')}</span>`;
     return `<span class="score${n >= 90 ? ' hi' : n < 60 ? ' lo' : ''}">${escapeHTML(String(n))}</span>`;
 }
-function gradesHTML(list, showKid) {
+function gradesHTML(list, showKid, showSubj = true) {
     if (!list.length) return '';
     return '<ul class="list">' + list.map(it => `<li>
         <div class="li-main">
             <div class="li-title">${escapeHTML(it.event || it.type || 'ציון')} ${isNewGrade(it) ? '<span class="new-tag">חדש</span>' : ''}</div>
-            <div class="li-sub">${showKid ? kidBadge(it.kid) + ' ' : ''}${escapeHTML(it.subject || '')}${it.when ? ' · ' + shortDate(it.when) : ''}${it.type && it.event ? ' · ' + escapeHTML(it.type) : ''}</div>
+            <div class="li-sub">${[showKid ? kidBadge(it.kid) : '', showSubj ? escapeHTML(it.subject || '') : '', it.when ? shortDate(it.when) : ''].filter(Boolean).join(' · ')}${it.type && it.event ? ' · ' + escapeHTML(it.type) : ''}</div>
         </div><div>${scoreHTML(it)}</div></li>`).join('') + '</ul>';
 }
 function avgText(list) {
     const nums = list.map(x => x.grade).filter(n => typeof n === 'number');
     if (!nums.length) return '';
-    return `ממוצע ${Math.round(nums.reduce((a, b) => a + b, 0) / nums.length)} (${nums.length} ציונים)`;
+    return 'ממוצע ' + Math.round(nums.reduce((a, b) => a + b, 0) / nums.length);
+}
+// מתי הציון התקבל. בטעינה הראשונה כל הציונים "הגיעו" באותו יום, אז בשבילם לוקחים את תאריך המבחן
+function receivedDate(it, firstImportDay) {
+    const f = it.first ? new Date(it.first) : null;
+    if (!f || ymd(f) === firstImportDay) return it.when || f;
+    return f;
 }
 function renderGrades() {
     const all = gradeList();
     const newCount = all.filter(isNewGrade).length;
     const tab = $('#grades-tab');
     if (tab) tab.textContent = '📊 ציונים' + (newCount === 1 ? ' (1 חדש)' : newCount ? ` (${newCount} חדשים)` : '');
-    // בלשונית "היום": רק החדשים
-    const fresh = all.filter(isNewGrade);
-    $('#today-grades-box').hidden = !fresh.length;
-    $('#today-grades').innerHTML = gradesHTML(fresh.slice(0, 6), true);
 
-    filterButtons($('#grades-filter'), gradesFilter, k => { gradesFilter = k; renderGrades(); });
+    // בלשונית "היום": מה שהתקבל בשבועיים האחרונים
+    const firsts = all.map(x => x.first).filter(Boolean).sort();
+    const firstImportDay = firsts.length ? ymd(new Date(firsts[0])) : '';
+    const from = addDays(startOfDay(new Date()), -14);
+    const recent = all.filter(it => { const r = receivedDate(it, firstImportDay); return r && r >= from; });
+    $('#today-grades-box').hidden = !recent.length;
+    $('#today-grades').innerHTML = gradesHTML(recent, true);
+
     $('#grades-meta').textContent = gradesMeta.at
         ? 'עודכן לאחרונה: ' + new Date(gradesMeta.at).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
         : '';
     if (!all.length) {
-        $('#grades-list').innerHTML = '<div class="empty">עוד לא הגיעו ציונים מהמשו"ב. הם נמשכים פעם ביום יחד עם שיעורי הבית.</div>';
+        $('#grades-cols').innerHTML = '<div class="box"><div class="empty">עוד לא הגיעו ציונים מהמשו"ב. הם נמשכים פעם ביום יחד עם שיעורי הבית.</div></div>';
         return;
     }
-    const kids = gradesFilter === 'all' ? GRADES.map(g => g.key) : [gradesFilter];
-    $('#grades-list').innerHTML = kids.map(k => {
+    // טור לכל בת שיש לה ציונים (מהגדולה לקטנה), ובו מקצוע לכל קופסה מקופלת: המקצוע עם הציון האחרון למעלה
+    $('#grades-cols').innerHTML = GRADES.map(g => g.key).reverse().map(k => {
         const list = all.filter(x => x.kid === k);
-        const head = gradesFilter === 'all' ? `<h3 class="kid-h">${kidBadge(k)}</h3>` : '';
-        if (!list.length) return gradesFilter === 'all' ? '' : '<div class="empty">אין ציונים במשו"ב עדיין.</div>';
+        if (!list.length) return '';
+        const bySubj = new Map();
+        for (const it of list) {
+            const name = it.subject || 'כללי';
+            if (!bySubj.has(name)) bySubj.set(name, []);
+            bySubj.get(name).push(it);
+        }
+        const subjects = [...bySubj.entries()];   // הרשימה כבר ממוינת מהחדש לישן, אז גם סדר המקצועות
         const avg = avgText(list);
-        return head + (avg ? `<p class="avg">${avg}</p>` : '') + gradesHTML(list, false);
+        return `<div class="box"><h2>${kidBadge(k)} <span class="subj-sub">${list.length} ציונים${avg ? ' · ' + avg : ''}</span></h2>` +
+            subjects.map(([name, items]) => {
+                const hasNew = items.some(isNewGrade);
+                const sAvg = items.length > 1 ? avgText(items) : '';
+                return `<details class="subj"${hasNew ? ' open' : ''}><summary>
+                    <span class="subj-name">${escapeHTML(name)} ${hasNew ? '<span class="new-tag">חדש</span>' : ''}
+                        <span class="subj-sub" style="display:block">${items.length === 1 ? 'ציון אחד' : items.length + ' ציונים'}${sAvg ? ' · ' + sAvg : ''}${items[0].when ? ' · אחרון ' + shortDate(items[0].when) : ''}</span></span>
+                    ${scoreHTML(items[0])}</summary>${gradesHTML(items, false, false)}</details>`;
+            }).join('') + '</div>';
     }).join('');
 }
 // פתיחת הלשונית = "ראיתי". הסימון "חדש" נשאר עד שטוענים את הלוח מחדש
