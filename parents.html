@@ -167,6 +167,10 @@
     }
     .check.on { background: var(--ok); border-color: var(--ok); }
     .parent-done { color: var(--primary); font-weight: 700; font-size: .85rem; }
+    details.done-box { margin-top: 10px; border-top: 2px solid var(--line); padding-top: 8px; }
+    details.done-box > summary { cursor: pointer; font-weight: 700; color: var(--ok); }
+    details.done-box[hidden] { display: none; }
+    .done-sub { font-weight: 700; font-size: .9rem; color: var(--soft); margin: 8px 0 0; }
     .study { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
     .study .check { width: 30px; height: 30px; font-size: .85rem; font-weight: 700; }
     .study-label { font-size: .8rem; color: var(--soft); margin-inline-start: 4px; }
@@ -284,6 +288,10 @@
                 <h2>📚 שיעורי בית</h2>
                 <p class="muted">מהמשו"ב, מהמשימות הידניות באתר ומה שהוספתם כאן, משבוע שעבר והלאה. ☐ = לסמן "בוצע" (רואים מי סימן). "סימנה עשיתי" = הילדה סימנה באתר.</p>
                 <div id="school-homework"></div>
+                <details class="done-box" id="school-done-box" hidden>
+                    <summary id="school-done-title"></summary>
+                    <div id="school-done"></div>
+                </details>
                 <div class="error-line" id="done-error"></div>
             </div>
         </section>
@@ -354,6 +362,12 @@
                 <h2>📚 שיעורי הבית מהשבוע האחרון</h2>
                 <div class="muted" id="tasks-hw-count"></div>
                 <div id="tasks-homework"></div>
+            </div>
+            <div class="box" id="tasks-done-wrap" hidden>
+                <details class="done-box" id="tasks-done-box" style="margin:0;border:0;padding:0">
+                    <summary id="tasks-done-title"></summary>
+                    <div id="tasks-done"></div>
+                </details>
             </div>
             <div class="box">
                 <details class="adder" id="task-adder">
@@ -731,16 +745,24 @@ function upcomingExams(kid) {
 function renderSchool() {
     filterButtons($('#school-filter'), schoolFilter, k => { schoolFilter = k; renderSchool(); });
     $('#school-exams').innerHTML = examsHTML(upcomingExams(schoolFilter));
-    $('#school-homework').innerHTML = homeworkHTML(homeworkList().filter(h => schoolFilter === 'all' || h.grade === schoolFilter));
+    const hw = homeworkList().filter(h => schoolFilter === 'all' || h.grade === schoolFilter);
+    const fin = hw.filter(isHwFinished);
+    $('#school-homework').innerHTML = homeworkHTML(hw.filter(h => !isHwFinished(h)),
+        hw.length ? 'הכול בוצע 👏' : 'אין שיעורי בית מהשבוע האחרון.');
+    $('#school-done-box').hidden = !fin.length;
+    $('#school-done-title').textContent = `✅ בוצעו (${fin.length})`;
+    $('#school-done').innerHTML = fin.length ? homeworkHTML(fin) : '';
 }
-function homeworkHTML(hw) {
-    if (!hw.length) return '<div class="empty">אין שיעורי בית מהשבוע האחרון.</div>';
+// בוצע = הילדה סימנה "עשיתי" או שהורה סימן "בוצע". אלה עוברים לרשימה מקופלת
+function isHwFinished(h) { return isHwDone(h) || !!hwChecks[hwKey(h)]; }
+function homeworkHTML(hw, emptyText = 'אין שיעורי בית מהשבוע האחרון.') {
+    if (!hw.length) return `<div class="empty">${emptyText}</div>`;
     return '<ul class="list">' + hw.map(h => {
         const done = isHwDone(h), pc = hwChecks[hwKey(h)];
         const status = h.parentAdded ? `<button class="small" data-del-hw="${escapeHTML(h.key)}" aria-label="מחיקה">🗑️</button>`
                      : doneByGrade == null ? '' : done ? '<span class="done-tag">✔ סימנה עשיתי</span>' : pc ? ''
                      : (daysUntil(h.when) < 0 ? '<span class="late">עוד לא</span>' : '<span class="muted">עוד לא</span>');
-        return `<li class="${pc ? 'is-done' : ''}">
+        return `<li class="${pc || done ? 'is-done' : ''}">
             <button class="check${pc ? ' on' : ''}" data-hw-check="${escapeHTML(hwKey(h))}" aria-label="בוצע">${pc ? '✓' : ''}</button>
             <div class="li-main">
             <div class="li-title">${escapeHTML(h.task)}</div>
@@ -752,9 +774,21 @@ function homeworkHTML(hw) {
 function renderTasksHomework() {
     const el = $('#tasks-homework'); if (!el) return;
     const hw = homeworkList();
-    const open = hw.filter(h => !hwChecks[hwKey(h)]).length;
-    $('#tasks-hw-count').textContent = !hw.length ? '' : open ? `${open} עוד לא סומנו "בוצע"` : 'הכול בוצע 👏';
-    el.innerHTML = homeworkHTML(hw);
+    const open = hw.filter(h => !isHwFinished(h));
+    $('#tasks-hw-count').textContent = !hw.length ? '' : open.length ? `${open.length} עוד לא בוצעו` : '';
+    el.innerHTML = homeworkHTML(open, hw.length ? 'הכול בוצע 👏' : 'אין שיעורי בית מהשבוע האחרון.');
+    renderTasksDone();
+}
+// רשימה אחת מקופלת בלשונית המשימות: משימות שסומנו + שיעורי בית שבוצעו (ע"י הילדה או הורה)
+function renderTasksDone() {
+    const t = weekTasks().filter(x => taskCheck(x)), h = homeworkList().filter(isHwFinished);
+    const n = t.length + h.length;
+    $('#tasks-done-wrap').hidden = !n;
+    $('#tasks-done-title').textContent = `✅ בוצעו (${n})`;
+    $('#tasks-done').innerHTML = !n ? '' :
+        (t.length ? '<div class="done-sub">משימות</div><ul class="list">' + t.map(x => taskHTML(x, true)).join('') + '</ul>' : '') +
+        (h.length ? '<div class="done-sub">שיעורי בית</div>' + homeworkHTML(h) : '');
+    bindTaskButtons($('#tasks-done'));
 }
 
 function eventsForDate(date, kid = 'all') {
@@ -897,9 +931,11 @@ function renderTasks() {
     $('#tasks-week-title').textContent = `משימות השבוע (${shortDate(sun)} עד ${shortDate(sat)})`;
     $('#tasks-progress').style.width = list.length ? (100 * done / list.length) + '%' : '0';
     $('#tasks-count').textContent = list.length ? `בוצעו ${done} מתוך ${list.length}` : '';
-    $('#tasks-list').innerHTML = list.length ? '<ul class="list">' + list.map(t => taskHTML(t, true)).join('') + '</ul>'
-        : '<div class="empty">עוד אין משימות. אפשר להוסיף למטה.</div>';
+    const open = list.filter(t => !taskCheck(t));
+    $('#tasks-list').innerHTML = open.length ? '<ul class="list">' + open.map(t => taskHTML(t, true)).join('') + '</ul>'
+        : `<div class="empty">${list.length ? 'כל המשימות בוצעו 👏' : 'עוד אין משימות. אפשר להוסיף למטה.'}</div>`;
     bindTaskButtons($('#tasks-list'));
+    renderTasksDone();
 }
 
 function renderToday() {
