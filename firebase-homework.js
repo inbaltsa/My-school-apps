@@ -420,12 +420,12 @@ window.doLogout = async function() {
 // --- פונקציות Firebase ---
 
 function saveTaskDone(taskId, taskInfo) {
-    if (!currentUser) return;
+    if (!currentUser) return Promise.resolve();
 
     const now = new Date();
     const displayDate = now.toLocaleDateString('he-IL') + ' ' + now.toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'});
 
-    db.ref('done/' + currentUser + '/' + taskId).set({
+    const saved = db.ref('done/' + currentUser + '/' + taskId).set({
         completedAt: now.toISOString(),
         completedAtDisplay: displayDate
     });
@@ -439,6 +439,7 @@ function saveTaskDone(taskId, taskInfo) {
         userName: currentDisplayName,
         userEmail: currentEmail
     });
+    return saved;
 }
 
 async function getDoneData() {
@@ -447,13 +448,6 @@ async function getDoneData() {
     const snapshot = await db.ref('done/' + currentUser).once('value');
     return snapshot.val() || {};
 }
-
-// מה שהורה סימן "בוצע" בלוח ההורים: homework_done/{g<grade>_<id>} = {at}. קריאה לכל מחובר, כתיבה רק להורים
-async function getParentDone() {
-    try { return (await db.ref('homework_done').once('value')).val() || {}; }
-    catch (e) { return {}; }   // לפני שהכלל נוסף במסד
-}
-function parentDoneKey(task) { return String('g' + task.grade + '_' + task.id).replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 120); }
 
 // תאריך "DD/MM" → Date (אם החודש רחוק קדימה, זו השנה הקודמת)
 const OLD_HOMEWORK_DAYS = 7;
@@ -535,7 +529,7 @@ async function renderHomework(grade, containerId) {
     const manual = (typeof manualTasks !== 'undefined') ? manualTasks : [];
     const tasks = auto.concat(manual);
 
-    const [doneData, parentDone] = await Promise.all([getDoneData(), getParentDone()]);
+    const doneData = await getDoneData();
 
     const pendingTasks = [];
     const oldTasks = [];         // ישנים (עבר יותר משבוע) שלא סומנו: ברשימה מקופלת
@@ -543,12 +537,7 @@ async function renderHomework(grade, containerId) {
 
     tasks.filter(t => t.grade === grade).forEach(task => {
         const doneInfo = doneData[task.id];
-        const pd = parentDone[parentDoneKey(task)];
-        if (!doneInfo && pd) {
-            const at = pd && pd.at ? new Date(pd.at) : null;
-            completedTasks.push({ ...task, byParent: true,
-                completedDisplay: at && !isNaN(at) ? at.getDate() + '/' + (at.getMonth() + 1) : null });
-        } else if (!doneInfo) {
+        if (!doneInfo) {
             (isOldHomework(task) ? oldTasks : pendingTasks).push(task);
         } else {
             const completedAt = typeof doneInfo === 'object' ? doneInfo.completedAt : null;
@@ -603,8 +592,8 @@ async function renderHomework(grade, containerId) {
         html += '<summary class="hw-completed-title">✅ הושלמו (' + completedTasks.length + ')</summary>';
         completedTasks.forEach(task => {
             const dateHtml = task.completedDisplay
-                ? `<span class="hw-date">${task.byParent ? 'סומן בלוח ההורים' : 'הושלם'} ${escapeHTML(task.completedDisplay)}</span>`
-                : (task.byParent ? '<span class="hw-date">סומן בלוח ההורים</span>' : '');
+                ? `<span class="hw-date">הושלם ${escapeHTML(task.completedDisplay)}</span>`
+                : '';
             html += `
                 <div class="homework-item hw-done" id="task-${escapeHTML(task.id)}">
                     <div class="homework-info" style="width: 100%;">
@@ -636,7 +625,7 @@ window.markHomeworkDone = function(id) {
     const tasks = auto.concat(manual);
     const taskInfo = tasks.find(t => t.id === id) || {};
 
-    saveTaskDone(id, taskInfo);
+    const saved = saveTaskDone(id, taskInfo);
 
     const taskItem = document.getElementById("task-" + id);
     if (taskItem) {
@@ -657,6 +646,9 @@ window.markHomeworkDone = function(id) {
             }
         }, 300);
     }
+    // אחרי רגע של הצגת הסימון, המשימה עוברת לרשימה המקופלת "✅ הושלמו"
+    Promise.all([saved, new Promise(r => setTimeout(r, 1200))])
+        .then(() => renderHomeworkForUser()).catch(() => {});
 };
 
 // --- רינדור שיעורי בית לפי כיתת המשתמש ---
