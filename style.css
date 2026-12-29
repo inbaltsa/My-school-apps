@@ -706,3 +706,40 @@ details.subject-box .exam-alert { margin: 4px 16px 16px; }
 
 /* --- קופסת מקצוע בלי אף כרטיסייה מוסתרת אוטומטית --- */
 details.subject-box:not(:has(.card)) { display: none; }
+
+/* --- מבחנים שעברו: שורות קטנות בתחתית הקופסה (exam-manager.js) --- */
+.past-list {
+    margin: 0 16px 16px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.past-label { font-size: .85em; color: var(--soft); font-weight: 600; margin-bottom: 2px; }
+.card.past {
+    min-height: 0;
+    padding: 7px 12px;
+    border-radius: 12px;
+    border-width: 1px;
+    box-shadow: none;
+    text-align: right;
+    background: color-mix(in srgb, var(--card-bg) 70%, #f3f3f3);
+}
+.card.past:hover { transform: none; box-shadow: none; }
+.card.past .card-main { display: flex; align-items: center; gap: 10px; }
+.card.past .card-main > .icon {
+    width: 28px; height: 28px; font-size: 1em; margin: 0; flex-shrink: 0;
+}
+.card.past .card-title { font-size: .95em; margin: 0; flex: 1; font-weight: 600; }
+.card.past .card-desc { display: none; }
+.card.past .past-date { font-size: .8em; color: var(--soft); white-space: nowrap; }
+.card.past .app-score-badge { position: static; box-shadow: none; background: none; padding: 0; align-self: center; }
+.card.past.app-completed::after { display: none; }
+.card.past:has(.app-score-badge) { flex-direction: row; align-items: center; gap: 8px; }
+@media (max-width: 520px) {
+    .past-list { margin: 0 12px 14px; }
+    .card.past .card-main { display: flex; }
+}
+.apps-grid:not(:has(.card)) { display: none; }
+details.subject-box .apps-grid:not(:has(.card)) + .past-list { border-top: 0; padding-top: 0; }
