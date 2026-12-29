@@ -318,6 +318,42 @@
         });
     }
 
+
+    // --- כרטיסים של מבחנים שכבר עברו → שורות קטנות בתחתית הקופסה ---
+    // הכרטיס עצמו עובר (לא עותק), כך שהקישור והכוכבים נשמרים.
+    function compactPastCards(subjectBox) {
+        if (subjectBox.querySelector('.past-list')) return;
+        const past = Array.from(subjectBox.querySelectorAll('.apps-grid > .card[data-exam-date]'))
+            .filter(card => !isExamUpcoming(card.getAttribute('data-exam-date')));
+        if (past.length === 0) return;
+
+        // הכי חדש למעלה
+        past.sort((a, b) => b.getAttribute('data-exam-date').localeCompare(a.getAttribute('data-exam-date')));
+
+        const list = document.createElement('div');
+        list.className = 'past-list';
+        const label = document.createElement('div');
+        label.className = 'past-label';
+        label.textContent = '✔️ כבר עברנו';
+        list.appendChild(label);
+
+        past.forEach(card => {
+            card.classList.add('past');
+            const main = card.querySelector('.card-main');
+            if (main && !main.querySelector('.past-date')) {
+                const d = new Date(card.getAttribute('data-exam-date') + 'T00:00:00');
+                const date = document.createElement('span');
+                date.className = 'past-date';
+                date.textContent = `${d.getDate()}.${d.getMonth() + 1}`;
+                main.appendChild(date);
+            }
+            list.appendChild(card);
+        });
+
+        const grids = subjectBox.querySelectorAll('.apps-grid');
+        grids[grids.length - 1].insertAdjacentElement('afterend', list);
+    }
+
     // --- עיבוד ראשי ---
     function processExams() {
         injectStyles();
@@ -327,6 +363,7 @@
         
         subjects.forEach(subjectBox => {
             cleanupExamStyling(subjectBox);
+            compactPastCards(subjectBox);
 
             // מוצאים את המבחן הקרוב ביותר (מכרטיסיות או מ-section)
             const exam = findNextExam(subjectBox);
