@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>החזרת אור ובליעת אור – סימולציה</title>
+<meta name="claude:search" content="סימולציה מדעית בעברית לכיתה ו על החזרת אור ובליעת אור. מאירים מראה, נייר לבן ובד שחור, רואים לאן חוזר האור ומד חום מראה מי מתחמם. יש גם פריסקופ עם שתי מראות שמסובבים, ושאלות מה יקרה אם.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Rubik', sans-serif;
+    background: linear-gradient(135deg, #fffde7 0%, #fff8e1 50%, #e8eaf6 100%);
+    min-height: 100vh; padding: 12px; color: #2d3436;
+}
+.app { max-width: 860px; margin: 0 auto; }
+.back-link { display: inline-block; margin-bottom: 10px; color: #1565c0; text-decoration: none; font-weight: 600; }
+.header {
+    text-align: center; padding: 18px 14px; border-radius: 20px; color: #fff; margin-bottom: 14px;
+    background: linear-gradient(135deg, #5c6bc0, #f9a825);
+    box-shadow: 0 4px 15px rgba(92,107,192,0.3);
+}
+.header h1 { font-size: 1.6em; font-weight: 800; }
+.header p { opacity: .92; margin-top: 4px; }
+.card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 3px 14px rgba(0,0,0,0.08); margin-bottom: 14px; }
+.card h2 { font-size: 1.25em; margin-bottom: 10px; color: #3949ab; }
+.intro ul { list-style: none; }
+.intro li { padding: 8px 10px; margin: 6px 0; border-radius: 12px; background: #f5f7ff; line-height: 1.55; }
+.intro .def { background: #fff3e0; border-right: 5px solid #fb8c00; font-weight: 500; }
+.btn {
+    font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px;
+    padding: 11px 18px; cursor: pointer; transition: transform .15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: #3949ab; color: #fff; }
+.btn-green { background: #43a047; color: #fff; }
+.btn-light { background: #eef1f8; color: #2d3436; }
+.center { text-align: center; margin-top: 12px; }
+
+/* simulation */
+.stage { display: grid; grid-template-columns: 2.2fr 1fr; gap: 10px; }
+.panel { background: #fafafa; border-radius: 14px; padding: 6px; border: 1px solid #e3e6ee; }
+.panel-title { font-size: .85em; color: #667; text-align: center; margin-bottom: 4px; font-weight: 600; }
+svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+.readout { text-align: center; font-size: .95em; margin-top: 6px; min-height: 1.4em; color: #3949ab; font-weight: 600; }
+.controls { margin-top: 12px; display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row label.lbl { font-weight: 600; min-width: 120px; }
+.row input[type=range] { flex: 1; min-width: 160px; accent-color: #f9a825; height: 28px; }
+.chip {
+    font-family: inherit; font-size: .95em; border: 2px solid #d5d9e6; background: #fff; border-radius: 999px;
+    padding: 7px 13px; cursor: pointer; font-weight: 500;
+}
+.chip.on { border-color: #3949ab; background: #e8eaf6; color: #283593; font-weight: 700; }
+.end { font-size: .85em; color: #778; }
+.tip { font-size: .85em; color: #778; }
+
+/* questions */
+.q-progress { font-size: .9em; color: #778; margin-bottom: 6px; }
+.q-text { font-size: 1.15em; font-weight: 700; margin-bottom: 4px; line-height: 1.5; }
+.q-try { font-size: .92em; color: #6d4c41; background: #fff8e1; border-radius: 10px; padding: 7px 10px; margin: 8px 0 10px; }
+.options { display: grid; gap: 8px; }
+.opt {
+    font-family: inherit; font-size: 1em; text-align: right; padding: 11px 14px; border-radius: 12px;
+    border: 2px solid #e0e3ec; background: #fff; cursor: pointer; line-height: 1.4;
+}
+.opt:hover:not(:disabled) { border-color: #9fa8da; }
+.opt.right { border-color: #43a047; background: #e8f5e9; }
+.opt.wrong { border-color: #e53935; background: #ffebee; }
+.opt:disabled { cursor: default; }
+.feedback { margin-top: 10px; padding: 10px 12px; border-radius: 12px; line-height: 1.55; display: none; }
+.feedback.good { display: block; background: #e8f5e9; color: #1b5e20; }
+.feedback.bad { display: block; background: #fff3e0; color: #8d4b00; }
+.done-score { font-size: 2.2em; font-weight: 800; text-align: center; color: #3949ab; margin: 8px 0; }
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+    .stage { grid-template-columns: 1fr; }
+    #wallView { max-width: 190px; margin: 0 auto; }
+    .header h1 { font-size: 1.35em; }
+    .row label.lbl { min-width: 0; width: 100%; }
+}
+h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
+.thermo-panel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; }
+.temp { font-size: 2.6em; font-weight: 800; color: #e53935; }
+.results { border-collapse: collapse; font-size: .9em; width: 100%; margin-top: 6px; }
+.results th, .results td { border-bottom: 1px solid #e3e6ee; padding: 5px 4px; text-align: center; }
+.peri-wrap { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; align-items: center; margin-top: 8px; }
+.peri-controls { display: grid; gap: 14px; }
+.peri-controls .chip { margin-top: 6px; }
+@media (max-width: 640px) { .peri-wrap { grid-template-columns: 1fr; } .peri-controls { grid-template-columns: 1fr 1fr; text-align: center; } }
+</style>
+</head>
+<body>
+<div class="app">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+    <div class="header">
+        <h1>🪞 החזרת אור ובליעת אור</h1>
+        <p>מדע וטכנולוגיה, כיתה ו' · במבט חדש, פרק "אור וראייה" · עמ' 142–149, 169</p>
+    </div>
+
+    <div class="card intro" id="intro">
+        <h2>📖 קודם נזכרים</h2>
+        <ul>
+            <li>🌞 <b>מקור אור</b> מפיק אור בעצמו: שמש, נורה, נר, אש. רוב הגופים סביבנו <b>אינם</b> מקורות אור.</li>
+            <li>👀 אנחנו רואים גוף שאינו מקור אור כי <b>אור פוגע בו וחוזר ממנו אל העין</b>. גם הירח לא מאיר בעצמו: הוא מחזיר את אור השמש.</li>
+            <li>🪞 <b>מראה</b> וגופים חלקים ומבריקים מחזירים כמעט את כל האור, בכיוון אחד מסודר.</li>
+            <li>⚪ <b>גוף בהיר</b> מחזיר הרבה מהאור, לכל הכיוונים.</li>
+            <li>⚫ <b>גוף כהה</b> בולע את רוב האור. האור שנבלע הופך לחום, ולכן גוף כהה מתחמם יותר. על זה מבוסס הקולט השחור בדוד השמש.</li>
+            <li class="def">🔁 <b>החזרת אור:</b> האור פוגע בגוף וחוזר ממנו.<br>🔥 <b>בליעת אור:</b> האור נכנס לגוף ולא חוזר, ואנרגיית האור הופכת לחום.</li>
+        </ul>
+        <p class="tip" style="margin-top:10px">בסימולציה יש שני חלקים: מעבדה עם מנורה, משטחים ומד חום, ופריסקופ עם שתי מראות שאפשר לסובב.</p>
+        <div class="center"><button class="btn btn-primary" id="startBtn">לסימולציה ולשאלות ←</button></div>
+    </div>
+
+    <div class="card hidden" id="simCard">
+        <h2>🔬 הסימולציה</h2>
+        <h3 class="sub">🔦 חלק א: מעבדת המשטחים</h3>
+        <div class="stage">
+            <div class="panel">
+                <div class="panel-title">מנורה מאירה על משטח</div>
+                <svg id="lab" viewBox="0 0 600 330" aria-label="מנורה מאירה על משטח, עין ומד חום"></svg>
+                <div class="readout" id="seeTxt"></div>
+            </div>
+            <div class="panel thermo-panel">
+                <div class="panel-title">🌡️ מד החום</div>
+                <div class="temp" id="tempTxt">20°</div>
+                <div class="tip center" id="timeTxt"></div>
+                <table class="results" aria-label="תוצאות">
+                    <tr><th>משטח</th><th>אחרי 10 שניות</th></tr>
+                    <tr><td>🪞 מראה</td><td id="r_mirror">–</td></tr>
+                    <tr><td>⚪ נייר לבן</td><td id="r_white">–</td></tr>
+                    <tr><td>⚫ בד שחור</td><td id="r_black">–</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="row">
+                <span class="lbl" style="font-weight:600">המשטח:</span>
+                <button class="chip on" data-surf="mirror">🪞 מראה</button>
+                <button class="chip" data-surf="white">⚪ נייר לבן</button>
+                <button class="chip" data-surf="black">⚫ בד שחור</button>
+            </div>
+            <div class="row">
+                <button class="chip on" id="lightBtn">💡 המנורה דולקת</button>
+                <span class="tip">כל פעם שמחליפים משטח, מד החום מתחיל שוב מ־20°.</span>
+            </div>
+        </div>
+
+        <h3 class="sub" style="margin-top:22px">🔭 חלק ב: פריסקופ</h3>
+        <p class="tip">פריסקופ הוא צינור עם שתי מראות. בעזרתו אפשר לראות מעל קיר. סובבי את המראות עד שהאור מהציפור יגיע לעין.</p>
+        <div class="peri-wrap">
+            <div class="panel" style="max-width:340px;margin:0 auto">
+                <svg id="peri" viewBox="0 0 320 400" aria-label="פריסקופ עם שתי מראות"></svg>
+                <div class="readout" id="periTxt"></div>
+            </div>
+            <div class="peri-controls">
+                <div><b>המראה העליונה</b><br>
+                    <button class="chip" data-rot="top" data-d="-15">↺ לסובב</button>
+                    <button class="chip" data-rot="top" data-d="15">↻ לסובב</button></div>
+                <div><b>המראה התחתונה</b><br>
+                    <button class="chip" data-rot="bot" data-d="-15">↺ לסובב</button>
+                    <button class="chip" data-rot="bot" data-d="15">↻ לסובב</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card hidden" id="qCard">
+        <h2>🤔 מה יקרה אם...?</h2>
+        <div class="q-progress" id="qProg"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-try" id="qTry"></div>
+        <div class="options" id="qOpts"></div>
+        <div class="feedback" id="qFb"></div>
+        <div class="center"><button class="btn btn-green hidden" id="nextBtn">לשאלה הבאה ←</button></div>
+    </div>
+
+    <div class="card hidden" id="doneCard">
+        <h2>🎉 סיימת!</h2>
+        <p style="text-align:center">תשובות נכונות בניסיון הראשון:</p>
+        <div class="done-score" id="doneScore"></div>
+        <p id="doneMsg" style="text-align:center;line-height:1.6"></p>
+        <div class="center">
+            <button class="btn btn-primary" id="againBtn">לענות שוב על כל השאלות</button>
+        </div>
+        <p class="center tip" style="margin-top:14px">סימולציות נוספות על אור וראייה נמצאות בעמוד של כיתה ו', בקופסת המדעים.</p>
+    </div>
+</div>
+
+<script>
+const APP_ID = 'light-reflect-sim';
+const DONE_MSG = 'מושלם! את מבינה מתי האור חוזר ומתי הוא נבלע.';
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+}
+
+// ---- simulation ----
+const S = { surf: 'mirror', on: true, temp: 20, t: 0, top: 0, bot: 135 };
+const SURF = {
+    mirror: { name: 'מראה', fill: '#cfd8dc', rate: 0.08, max: 24 },
+    white:  { name: 'נייר לבן', fill: '#ffffff', rate: 0.12, max: 29 },
+    black:  { name: 'בד שחור', fill: '#212121', rate: 0.16, max: 46 }
+};
+const results = {};
+const LAMP = [110, 60], HIT = [300, 262], EYE = [490, 60];
+
+function drawLab() {
+    const svg = $('lab'); svg.innerHTML = '';
+    const on = S.on, sf = SURF[S.surf];
+    svgEl('rect', { x: 0, y: 0, width: 600, height: 330, fill: on ? '#fffef5' : '#263238' }, svg);
+    svgEl('rect', { x: 0, y: 290, width: 600, height: 40, fill: on ? '#d7ccc8' : '#3e2723' }, svg);
+    // surface
+    svgEl('rect', { x: 170, y: 262, width: 260, height: 26, rx: 4, fill: sf.fill, stroke: '#90a4ae', 'stroke-width': 2 }, svg);
+    if (S.surf === 'mirror') for (let i = 0; i < 5; i++) svgEl('line', { x1: 190 + i * 50, y1: 284, x2: 210 + i * 50, y2: 266, stroke: '#fff', 'stroke-width': 3, opacity: .9 }, svg);
+    const lbl = svgEl('text', { x: 300, y: 312, 'font-size': 18, 'text-anchor': 'middle', fill: on ? '#4e342e' : '#a1887f' }, svg);
+    lbl.textContent = sf.name;
+    if (on) {
+        // incoming beam
+        svgEl('line', { x1: LAMP[0], y1: LAMP[1], x2: HIT[0], y2: HIT[1], stroke: '#fbc02d', 'stroke-width': 9, opacity: .85, 'stroke-linecap': 'round' }, svg);
+        if (S.surf === 'mirror') {
+            svgEl('line', { x1: HIT[0], y1: HIT[1], x2: EYE[0], y2: EYE[1] + 6, stroke: '#fbc02d', 'stroke-width': 8, opacity: .8, 'stroke-linecap': 'round' }, svg);
+        } else if (S.surf === 'white') {
+            for (let i = 0; i < 11; i++) {
+                const a = Math.PI + 0.2 + i * (Math.PI - 0.4) / 10;
+                svgEl('line', { x1: HIT[0], y1: HIT[1], x2: HIT[0] + 170 * Math.cos(a), y2: HIT[1] + 170 * Math.sin(a), stroke: '#fbc02d', 'stroke-width': 3, opacity: .7, 'stroke-dasharray': '8 5' }, svg);
+            }
+        } else {
+            for (let i = 0; i < 3; i++) {
+                const a = Math.PI + 0.9 + i * 0.6;
+                svgEl('line', { x1: HIT[0], y1: HIT[1], x2: HIT[0] + 55 * Math.cos(a), y2: HIT[1] + 55 * Math.sin(a), stroke: '#fbc02d', 'stroke-width': 2, opacity: .3, 'stroke-dasharray': '5 5' }, svg);
+            }
+            for (let i = 0; i < 4; i++) {
+                const x = 215 + i * 55;
+                svgEl('path', { d: `M${x},255 q8,-10 0,-20 q-8,-10 0,-20`, stroke: '#e53935', 'stroke-width': 3, fill: 'none', opacity: .75 }, svg);
+            }
+            const ht = svgEl('text', { x: 300, y: 200, 'font-size': 17, 'text-anchor': 'middle', fill: '#c62828' }, svg);
+            ht.textContent = '🔥 האור נבלע והופך לחום';
+        }
+    }
+    // lamp
+    svgEl('circle', { cx: LAMP[0], cy: LAMP[1], r: 22, fill: on ? '#ffeb3b' : '#9e9e9e', stroke: '#f9a825', 'stroke-width': 3 }, svg);
+    svgEl('rect', { x: LAMP[0] - 8, y: LAMP[1] - 40, width: 16, height: 20, fill: '#78909c' }, svg);
+    // eye
+    const g = svgEl('g', { transform: `translate(${EYE[0]},${EYE[1]})` }, svg);
+    svgEl('path', { d: 'M-34,0 Q0,-26 34,0 Q0,26 -34,0Z', fill: '#fff', stroke: '#37474f', 'stroke-width': 3 }, g);
+    svgEl('circle', { cx: 0, cy: 0, r: 11, fill: '#5d4037' }, g);
+    svgEl('circle', { cx: 0, cy: 0, r: 5, fill: '#111' }, g);
+    const et = svgEl('text', { x: 0, y: 44, 'font-size': 16, 'text-anchor': 'middle', fill: on ? '#37474f' : '#b0bec5' }, g);
+    et.textContent = 'עין';
+
+    let see;
+    if (!on) see = '🌑 חושך: אין אור שיוחזר אל העין, ולכן העין לא רואה את המשטח';
+    else if (S.surf === 'mirror') see = '👀 האור חוזר מהמראה בכיוון אחד, ישר אל העין: רואים בוהק של המנורה';
+    else if (S.surf === 'white') see = '👀 הנייר מחזיר אור לכל הכיוונים: רואים אותו בהיר מכל מקום';
+    else see = '👀 הבד בולע את רוב האור: מעט אור חוזר, ולכן הוא נראה כהה';
+    $('seeTxt').textContent = see;
+    $('tempTxt').textContent = S.temp.toFixed(1) + '°';
+    $('timeTxt').textContent = on ? `זמן הארה: ${Math.floor(S.t)} שניות` : 'המנורה כבויה, מד החום לא עולה';
+    for (const k in SURF) $('r_' + k).textContent = results[k] ? results[k] + '°' : '–';
+}
+
+let last = 0;
+function tick(ts) {
+    const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+    if (S.on) {
+        const sf = SURF[S.surf];
+        S.t += dt;
+        S.temp += (sf.max - S.temp) * sf.rate * dt;
+        if (S.t >= 10 && !results[S.surf]) { results[S.surf] = S.temp.toFixed(1); track('result_' + S.surf); }
+        $('tempTxt').textContent = S.temp.toFixed(1) + '°';
+        $('timeTxt').textContent = `זמן הארה: ${Math.floor(S.t)} שניות`;
+        for (const k in SURF) $('r_' + k).textContent = results[k] ? results[k] + '°' : '–';
+    }
+    requestAnimationFrame(tick);
+}
+
+// ---- periscope ----
+const TUBE = { l: 110, r: 210, t: 40, b: 360 };
+const M = { top: [160, 80], bot: [160, 320] }, ML = 44;
+function mirrorSeg(which) {
+    const a = S[which] * Math.PI / 180, [cx, cy] = M[which];
+    return [[cx - ML * Math.cos(a), cy - ML * Math.sin(a)], [cx + ML * Math.cos(a), cy + ML * Math.sin(a)]];
+}
+function hitSeg(p, d, a, b) {
+    const ex = b[0] - a[0], ey = b[1] - a[1];
+    const den = d[0] * ey - d[1] * ex;
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / den;
+    const u = ((a[0] - p[0]) * d[1] - (a[1] - p[1]) * d[0]) / den;
+    if (t > 1e-6 && u >= 0 && u <= 1) return t;
+    return null;
+}
+function trace() {
+    const walls = [
+        [[TUBE.l, 100], [TUBE.l, TUBE.b]], [[TUBE.r, TUBE.t], [TUBE.r, 300]],
+        [[TUBE.l, TUBE.t], [TUBE.r, TUBE.t]], [[TUBE.l, TUBE.b], [TUBE.r, TUBE.b]]
+    ];
+    const eye = [[285, 296], [285, 344]];
+    let p = [48, 80], d = [1, 0];
+    const pts = [p.slice()];
+    for (let n = 0; n < 6; n++) {
+        let best = Infinity, kind = 'out', mir = null;
+        for (const w of walls) { const t = hitSeg(p, d, w[0], w[1]); if (t !== null && t < best) { best = t; kind = 'wall'; } }
+        for (const k of ['top', 'bot']) { const s = mirrorSeg(k); const t = hitSeg(p, d, s[0], s[1]); if (t !== null && t < best) { best = t; kind = 'mirror'; mir = s; } }
+        { const t = hitSeg(p, d, eye[0], eye[1]); if (t !== null && t < best) { best = t; kind = 'eye'; } }
+        if (best === Infinity) { best = 400; }
+        p = [p[0] + d[0] * best, p[1] + d[1] * best];
+        pts.push(p.slice());
+        if (kind !== 'mirror') return { pts, ok: kind === 'eye' };
+        const mx = mir[1][0] - mir[0][0], my = mir[1][1] - mir[0][1], ml = Math.hypot(mx, my);
+        const ux = mx / ml, uy = my / ml, dot = d[0] * ux + d[1] * uy;
+        d = [2 * dot * ux - d[0], 2 * dot * uy - d[1]];
+    }
+    return { pts, ok: false };
+}
+function drawPeri() {
+    const svg = $('peri'); svg.innerHTML = '';
+    svgEl('rect', { x: 0, y: 0, width: 320, height: 400, fill: '#e3f2fd' }, svg);
+    // wall (obstacle) the child hides behind
+    svgEl('rect', { x: 10, y: 150, width: 85, height: 250, fill: '#bcaaa4' }, svg);
+    for (let y = 160; y < 400; y += 30) svgEl('line', { x1: 10, y1: y, x2: 95, y2: y, stroke: '#8d6e63', 'stroke-width': 2 }, svg);
+    const wl = svgEl('text', { x: 52, y: 140, 'font-size': 15, 'text-anchor': 'middle', fill: '#5d4037' }, svg); wl.textContent = 'קיר';
+    // tube
+    svgEl('path', { d: `M${TUBE.l},100 V${TUBE.b} H${TUBE.r} V300 M${TUBE.r},${TUBE.t} V300 M${TUBE.r},${TUBE.t} H${TUBE.l} V100`, stroke: '#455a64', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'square' }, svg);
+    // bird
+    const b = svgEl('text', { x: 30, y: 92, 'font-size': 34, 'text-anchor': 'middle' }, svg); b.textContent = '🐦';
+    // eye
+    const g = svgEl('g', { transform: 'translate(300,320)' }, svg);
+    svgEl('path', { d: 'M-16,0 Q0,-14 16,0 Q0,14 -16,0Z', fill: '#fff', stroke: '#37474f', 'stroke-width': 2.5 }, g);
+    svgEl('circle', { cx: 0, cy: 0, r: 6, fill: '#5d4037' }, g);
+    // ray
+    const r = trace();
+    svgEl('polyline', { points: r.pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: r.ok ? '#43a047' : '#fbc02d', 'stroke-width': 5, 'stroke-linejoin': 'round', opacity: .9 }, svg);
+    // mirrors
+    for (const k of ['top', 'bot']) {
+        const s = mirrorSeg(k);
+        svgEl('line', { x1: s[0][0], y1: s[0][1], x2: s[1][0], y2: s[1][1], stroke: '#90caf9', 'stroke-width': 9, 'stroke-linecap': 'round' }, svg);
+        svgEl('line', { x1: s[0][0], y1: s[0][1], x2: s[1][0], y2: s[1][1], stroke: '#1565c0', 'stroke-width': 2 }, svg);
+    }
+    $('periTxt').textContent = r.ok ? '🎉 הצלחת! האור מהציפור מגיע לעין. אפשר לראות אותה מעבר לקיר.' : 'האור עדיין לא מגיע לעין. נסי לסובב את המראות.';
+    if (r.ok) track('periscope_ok');
+}
+
+function initSim() {
+    document.querySelectorAll('[data-surf]').forEach(b => b.addEventListener('click', () => {
+        S.surf = b.dataset.surf; S.temp = 20; S.t = 0;
+        document.querySelectorAll('[data-surf]').forEach(x => x.classList.toggle('on', x === b));
+        track('surf_' + S.surf); drawLab();
+    }));
+    $('lightBtn').addEventListener('click', () => {
+        S.on = !S.on;
+        $('lightBtn').classList.toggle('on', S.on);
+        $('lightBtn').textContent = S.on ? '💡 המנורה דולקת' : '🌑 המנורה כבויה';
+        drawLab();
+    });
+    document.querySelectorAll('[data-rot]').forEach(b => b.addEventListener('click', () => {
+        const k = b.dataset.rot; S[k] = (S[k] + +b.dataset.d + 180) % 180; drawPeri();
+    }));
+    drawLab(); drawPeri();
+    requestAnimationFrame(tick);
+}
+
+// ---- what-if questions (correct answer always o[0]) ----
+const QUESTIONS = [
+    { q: 'על איזה משטח מד החום יעלה הכי מהר?',
+      t: 'בחרי כל משטח בתורו, השאירי את המנורה דולקת 10 שניות, והשווי בטבלת התוצאות.',
+      o: ['על הבד השחור', 'על הנייר הלבן', 'על המראה', 'על כולם אותו דבר'],
+      e: 'נכון! גוף כהה בולע את רוב האור, והאור שנבלע הופך לחום. לכן הבד השחור מתחמם הכי מהר.' },
+    { q: 'מה קורה לאור שפוגע במראה?',
+      t: 'בחרי "מראה" ותסתכלי לאן הולכת קרן האור.',
+      o: ['רוב האור חוזר, בכיוון אחד מסודר', 'האור נבלע במראה', 'האור עובר דרך המראה', 'האור חוזר לכל הכיוונים, כמו מנייר'],
+      e: 'נכון! מראה חלקה ומבריקה מחזירה כמעט את כל האור, וכל הקרניים חוזרות יחד בכיוון אחד. בגלל זה רואים בה השתקפות.' },
+    { q: 'למה אפשר לראות דף לבן מכל מקום בחדר?',
+      t: 'בחרי "נייר לבן" ותסתכלי לאן הולכות הקרניים.',
+      o: ['כי הוא מחזיר את האור לכל הכיוונים', 'כי הוא מפיק אור בעצמו', 'כי הוא בולע את כל האור', 'כי הוא שקוף'],
+      e: 'נכון! הדף אינו מקור אור. הוא מחזיר את האור שפוגע בו לכל הכיוונים, וכך חלק מהאור מגיע אל העין מכל מקום בחדר.' },
+    { q: 'מה יקרה אם נכבה את המנורה בחדר חשוך?',
+      t: 'כבי את המנורה וקראי מה העין רואה.',
+      o: ['לא נראה את המשטח, כי אין אור שיוחזר ממנו לעין', 'נראה את המשטח כרגיל', 'נראה רק את המראה', 'הנייר הלבן יאיר בעצמו'],
+      e: 'נכון! גופים שאינם מקורות אור נראים רק כשאור פוגע בהם וחוזר מהם אל העין. בלי אור אין ראייה.' },
+    { q: 'למה הקולט של דוד השמש צבוע בשחור?',
+      t: 'השווי שוב בטבלה כמה התחמם הבד השחור לעומת הנייר הלבן.',
+      o: ['כי שחור בולע את אור השמש, והאור הופך לחום שמחמם את המים', 'כי שחור מחזיר את האור אל המים', 'כי שחור לא מתלכלך', 'כי שחור לא נותן לאור להגיע למים'],
+      e: 'נכון! הקולט השחור בולע את רוב אור השמש. אנרגיית האור הופכת לחום, והחום עובר אל המים בצינורות.' },
+    { q: 'איזו חולצה כדאי ללבוש ביום חם ושמשי?',
+      t: 'חשבי על התוצאות של הנייר הלבן לעומת הבד השחור.',
+      o: ['חולצה לבנה, כי היא מחזירה את רוב האור ומתחממת פחות', 'חולצה שחורה, כי היא מחזירה את החום', 'לא משנה הצבע', 'חולצה שחורה, כי היא בולעת פחות אור'],
+      e: 'נכון! בגד בהיר מחזיר את רוב האור, ולכן מתחמם פחות. בגד כהה בולע את האור ומתחמם.' },
+    { q: 'איך צריך להעמיד את שתי המראות בפריסקופ כדי לראות את הציפור?',
+      t: 'סובבי את שתי המראות בפריסקופ עד שהקרן הופכת לירוקה ומגיעה לעין.',
+      o: ['שתיהן באלכסון, מקבילות זו לזו', 'שתיהן שוכבות', 'אחת עומדת ישר ואחת שוכבת', 'לא משנה איך'],
+      e: 'נכון! כל מראה עומדת באלכסון. המראה העליונה מחזירה את האור כלפי מטה, והמראה התחתונה מחזירה אותו אל העין. כך רואים מעל קיר.' }
+];
+
+let order = [], qi = 0, firstTry = 0, tries = 0;
+const used = new Set();
+function track(k) { used.add(k); }
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startQuestions() {
+    order = QUESTIONS.map((_, i) => i); qi = 0; firstTry = 0;
+    $('doneCard').classList.add('hidden'); $('qCard').classList.remove('hidden');
+    showQ();
+}
+function showQ() {
+    const Q = QUESTIONS[order[qi]]; tries = 0;
+    $('qProg').textContent = `שאלה ${qi + 1} מתוך ${order.length}`;
+    $('qText').textContent = Q.q;
+    $('qTry').textContent = '🔬 נסי בסימולציה: ' + Q.t;
+    $('qFb').className = 'feedback'; $('qFb').textContent = '';
+    $('nextBtn').classList.add('hidden');
+    const box = $('qOpts'); box.innerHTML = '';
+    shuffle(Q.o.map((text, i) => ({ text, right: i === 0 }))).forEach(op => {
+        const b = document.createElement('button');
+        b.className = 'opt'; b.textContent = op.text;
+        b.addEventListener('click', () => answer(b, op.right, Q));
+        box.appendChild(b);
+    });
+}
+function answer(btn, right, Q) {
+    tries++;
+    if (right) {
+        if (tries === 1) firstTry++;
+        btn.classList.add('right');
+        $('qOpts').querySelectorAll('.opt').forEach(b => b.disabled = true);
+        $('qFb').className = 'feedback good'; $('qFb').textContent = '✅ ' + Q.e;
+        $('nextBtn').classList.remove('hidden');
+        $('nextBtn').textContent = qi + 1 < order.length ? 'לשאלה הבאה ←' : 'לסיום ←';
+    } else {
+        btn.classList.add('wrong'); btn.disabled = true;
+        $('qFb').className = 'feedback bad';
+        $('qFb').textContent = '🤔 לא בדיוק. ' + Q.t + ' ואז נסי לענות שוב.';
+    }
+}
+$('nextBtn').addEventListener('click', () => {
+    qi++;
+    if (qi < order.length) { showQ(); return; }
+    $('qCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+    $('doneScore').textContent = `${firstTry} / ${order.length}`;
+    $('doneMsg').textContent = firstTry === order.length
+        ? DONE_MSG
+        : 'כל הכבוד על הניסוי! כדאי לענות שוב ולנסות לקלוע בניסיון הראשון.';
+    try { const best = +localStorage.getItem(APP_ID + '-best') || 0; if (firstTry > best) localStorage.setItem(APP_ID + '-best', firstTry); } catch (e) {}
+    if (typeof saveAppScore === 'function') saveAppScore(APP_ID, firstTry, order.length);
+    $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('againBtn').addEventListener('click', () => { startQuestions(); $('qCard').scrollIntoView({ behavior: 'smooth' }); });
+
+$('startBtn').addEventListener('click', () => {
+    $('simCard').classList.remove('hidden');
+    $('intro').querySelector('.center').classList.add('hidden');
+    startQuestions();
+    $('simCard').scrollIntoView({ behavior: 'smooth' });
+});
+
+if (typeof initSim === 'function') initSim();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>

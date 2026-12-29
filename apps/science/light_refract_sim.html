@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שבירת אור – סימולציה</title>
+<meta name="claude:search" content="סימולציה מדעית בעברית לכיתה ו על שבירת אור. ממלאים כוס במים ורואים כפית שנראית שבורה, ומזיזים קרן לייזר שנכנסת מהאוויר למים ומשנה כיוון. אחרי הסבר קצר יש שאלות מה יקרה אם.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Rubik', sans-serif;
+    background: linear-gradient(135deg, #fffde7 0%, #fff8e1 50%, #e8eaf6 100%);
+    min-height: 100vh; padding: 12px; color: #2d3436;
+}
+.app { max-width: 860px; margin: 0 auto; }
+.back-link { display: inline-block; margin-bottom: 10px; color: #1565c0; text-decoration: none; font-weight: 600; }
+.header {
+    text-align: center; padding: 18px 14px; border-radius: 20px; color: #fff; margin-bottom: 14px;
+    background: linear-gradient(135deg, #5c6bc0, #f9a825);
+    box-shadow: 0 4px 15px rgba(92,107,192,0.3);
+}
+.header h1 { font-size: 1.6em; font-weight: 800; }
+.header p { opacity: .92; margin-top: 4px; }
+.card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 3px 14px rgba(0,0,0,0.08); margin-bottom: 14px; }
+.card h2 { font-size: 1.25em; margin-bottom: 10px; color: #3949ab; }
+.intro ul { list-style: none; }
+.intro li { padding: 8px 10px; margin: 6px 0; border-radius: 12px; background: #f5f7ff; line-height: 1.55; }
+.intro .def { background: #fff3e0; border-right: 5px solid #fb8c00; font-weight: 500; }
+.btn {
+    font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px;
+    padding: 11px 18px; cursor: pointer; transition: transform .15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: #3949ab; color: #fff; }
+.btn-green { background: #43a047; color: #fff; }
+.btn-light { background: #eef1f8; color: #2d3436; }
+.center { text-align: center; margin-top: 12px; }
+
+/* simulation */
+.stage { display: grid; grid-template-columns: 2.2fr 1fr; gap: 10px; }
+.panel { background: #fafafa; border-radius: 14px; padding: 6px; border: 1px solid #e3e6ee; }
+.panel-title { font-size: .85em; color: #667; text-align: center; margin-bottom: 4px; font-weight: 600; }
+svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+.readout { text-align: center; font-size: .95em; margin-top: 6px; min-height: 1.4em; color: #3949ab; font-weight: 600; }
+.controls { margin-top: 12px; display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row label.lbl { font-weight: 600; min-width: 120px; }
+.row input[type=range] { flex: 1; min-width: 160px; accent-color: #f9a825; height: 28px; }
+.chip {
+    font-family: inherit; font-size: .95em; border: 2px solid #d5d9e6; background: #fff; border-radius: 999px;
+    padding: 7px 13px; cursor: pointer; font-weight: 500;
+}
+.chip.on { border-color: #3949ab; background: #e8eaf6; color: #283593; font-weight: 700; }
+.end { font-size: .85em; color: #778; }
+.tip { font-size: .85em; color: #778; }
+
+/* questions */
+.q-progress { font-size: .9em; color: #778; margin-bottom: 6px; }
+.q-text { font-size: 1.15em; font-weight: 700; margin-bottom: 4px; line-height: 1.5; }
+.q-try { font-size: .92em; color: #6d4c41; background: #fff8e1; border-radius: 10px; padding: 7px 10px; margin: 8px 0 10px; }
+.options { display: grid; gap: 8px; }
+.opt {
+    font-family: inherit; font-size: 1em; text-align: right; padding: 11px 14px; border-radius: 12px;
+    border: 2px solid #e0e3ec; background: #fff; cursor: pointer; line-height: 1.4;
+}
+.opt:hover:not(:disabled) { border-color: #9fa8da; }
+.opt.right { border-color: #43a047; background: #e8f5e9; }
+.opt.wrong { border-color: #e53935; background: #ffebee; }
+.opt:disabled { cursor: default; }
+.feedback { margin-top: 10px; padding: 10px 12px; border-radius: 12px; line-height: 1.55; display: none; }
+.feedback.good { display: block; background: #e8f5e9; color: #1b5e20; }
+.feedback.bad { display: block; background: #fff3e0; color: #8d4b00; }
+.done-score { font-size: 2.2em; font-weight: 800; text-align: center; color: #3949ab; margin: 8px 0; }
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+    .stage { grid-template-columns: 1fr; }
+    #wallView { max-width: 190px; margin: 0 auto; }
+    .header h1 { font-size: 1.35em; }
+    .row label.lbl { min-width: 0; width: 100%; }
+}
+.stage.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) { .stage.two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+    <div class="header">
+        <h1>🥄 שבירת אור</h1>
+        <p>מדע וטכנולוגיה, כיתה ו' · במבט חדש, פרק "אור וראייה" · עמ' 150–153</p>
+    </div>
+
+    <div class="card intro" id="intro">
+        <h2>📖 קודם נזכרים</h2>
+        <ul>
+            <li>💡 באוויר, האור מתקדם <b>בקו ישר</b>.</li>
+            <li>💧 כשהאור עובר <b>מחומר שקוף אחד לחומר שקוף אחר</b> (למשל מאוויר למים, או ממים לאוויר), הוא <b>משנה את הכיוון שלו</b> בגבול בין החומרים.</li>
+            <li>🥄 בגלל זה כפית או סרגל שחלקם במים נראים "שבורים" בקו המים. כשמוציאים אותם מהמים, הם נראים שוב ישרים.</li>
+            <li>👓 על שבירת אור מבוססות <b>עדשות</b>: משקפיים, זכוכית מגדלת, משקפת ומיקרוסקופ. (בספר זה נושא להעשרה.)</li>
+            <li class="def">🔀 <b>שבירת אור:</b> שינוי בכיוון ההתקדמות של האור כשהוא עובר מחומר שקוף אחד לחומר שקוף אחר.</li>
+        </ul>
+        <p class="tip" style="margin-top:10px">בסימולציה יש כוס עם כפית, וקרן לייזר שאפשר לשנות את הזווית שלה.</p>
+        <div class="center"><button class="btn btn-primary" id="startBtn">לסימולציה ולשאלות ←</button></div>
+    </div>
+
+    <div class="card hidden" id="simCard">
+        <h2>🔬 הסימולציה</h2>
+        <div class="stage two">
+            <div class="panel">
+                <div class="panel-title">🥄 כפית בכוס</div>
+                <svg id="cup" viewBox="0 0 400 360" aria-label="כוס עם כפית"></svg>
+                <div class="readout" id="cupTxt"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-title">🔴 קרן לייזר</div>
+                <svg id="laser" viewBox="0 0 400 360" aria-label="קרן לייזר נכנסת למים"></svg>
+                <div class="readout" id="laserTxt"></div>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="row">
+                <button class="chip" id="waterBtn">💧 למלא מים</button>
+                <button class="chip" id="realBtn">👻 להראות איפה הכפית באמת</button>
+            </div>
+            <div class="row">
+                <label class="lbl" for="ang">📐 זווית הלייזר</label>
+                <span class="end">באלכסון</span><input type="range" id="ang" dir="ltr" min="0" max="70" value="40"><span class="end">ישר למטה</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card hidden" id="qCard">
+        <h2>🤔 מה יקרה אם...?</h2>
+        <div class="q-progress" id="qProg"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-try" id="qTry"></div>
+        <div class="options" id="qOpts"></div>
+        <div class="feedback" id="qFb"></div>
+        <div class="center"><button class="btn btn-green hidden" id="nextBtn">לשאלה הבאה ←</button></div>
+    </div>
+
+    <div class="card hidden" id="doneCard">
+        <h2>🎉 סיימת!</h2>
+        <p style="text-align:center">תשובות נכונות בניסיון הראשון:</p>
+        <div class="done-score" id="doneScore"></div>
+        <p id="doneMsg" style="text-align:center;line-height:1.6"></p>
+        <div class="center">
+            <button class="btn btn-primary" id="againBtn">לענות שוב על כל השאלות</button>
+        </div>
+        <p class="center tip" style="margin-top:14px">סימולציות נוספות על אור וראייה נמצאות בעמוד של כיתה ו', בקופסת המדעים.</p>
+    </div>
+</div>
+
+<script>
+const APP_ID = 'light-refract-sim';
+const DONE_MSG = 'מושלם! את מבינה מה זו שבירת אור.';
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+}
+
+// ---- simulation ----
+const S = { water: false, real: false, ang: 40 };
+const N = 1.33;
+
+function drawCup() {
+    const svg = $('cup'); svg.innerHTML = '';
+    const SURF = 160, L = 90, R = 310, T = 90, B = 330;
+    svgEl('rect', { x: 0, y: 0, width: 400, height: 360, fill: '#fffef5' }, svg);
+    if (S.water) svgEl('rect', { x: L, y: SURF, width: R - L, height: B - SURF, fill: '#81d4fa', opacity: .55 }, svg);
+    // spoon: handle top (350,30) to bowl (140,300)
+    const A = [350, 30], Z = [140, 300];
+    const tS = (SURF - A[1]) / (Z[1] - A[1]);
+    const P = [A[0] + (Z[0] - A[0]) * tS, SURF];
+    const app = ([x, y]) => [P[0] + (x - P[0]) * 0.95, SURF + (y - SURF) * 0.62];
+    const spoon = (a, b, attrs) => svgEl('line', Object.assign({ x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#78909c', 'stroke-width': 10, 'stroke-linecap': 'round' }, attrs), svg);
+    const bowl = (c, attrs) => svgEl('ellipse', Object.assign({ cx: c[0], cy: c[1], rx: 20, ry: 12, fill: '#78909c', transform: `rotate(52 ${c[0]} ${c[1]})` }, attrs), svg);
+    if (!S.water) { spoon(A, Z); bowl(Z); }
+    else {
+        spoon(A, P);
+        const Z2 = app(Z);
+        spoon(P, Z2); bowl(Z2);
+        if (S.real) { spoon(P, Z, { stroke: '#e53935', 'stroke-width': 4, 'stroke-dasharray': '8 6', opacity: .9 }); bowl(Z, { fill: 'none', stroke: '#e53935', 'stroke-width': 3, 'stroke-dasharray': '6 5' }); }
+    }
+    // glass
+    svgEl('path', { d: `M${L},${T} V${B} H${R} V${T}`, stroke: '#4fc3f7', 'stroke-width': 6, fill: 'none', 'stroke-linejoin': 'round' }, svg);
+    if (S.water) svgEl('line', { x1: L, y1: SURF, x2: R, y2: SURF, stroke: '#0288d1', 'stroke-width': 3 }, svg);
+    $('cupTxt').textContent = !S.water ? 'כוס ריקה: הכפית נראית ישרה'
+        : (S.real ? 'הקו האדום המקווקו מראה איפה הכפית באמת. היא ישרה!' : 'יש מים: הכפית נראית שבורה בקו המים');
+}
+
+function drawLaser() {
+    const svg = $('laser'); svg.innerHTML = '';
+    const SURF = 170, X = 200;
+    svgEl('rect', { x: 0, y: 0, width: 400, height: 360, fill: '#fffef5' }, svg);
+    if (S.water) {
+        svgEl('rect', { x: 0, y: SURF, width: 400, height: 190, fill: '#81d4fa', opacity: .55 }, svg);
+        svgEl('line', { x1: 0, y1: SURF, x2: 400, y2: SURF, stroke: '#0288d1', 'stroke-width': 3 }, svg);
+    } else {
+        svgEl('line', { x1: 0, y1: SURF, x2: 400, y2: SURF, stroke: '#bdbdbd', 'stroke-width': 2, 'stroke-dasharray': '4 6' }, svg);
+    }
+    const t1 = svgEl('text', { x: 390, y: 30, 'font-size': 18, 'text-anchor': 'start', fill: '#607d8b' }, svg); t1.textContent = 'אוויר';
+    const t2 = svgEl('text', { x: 390, y: 345, 'font-size': 18, 'text-anchor': 'start', fill: S.water ? '#01579b' : '#607d8b' }, svg); t2.textContent = S.water ? 'מים' : 'אוויר';
+    // normal
+    svgEl('line', { x1: X, y1: 20, x2: X, y2: 345, stroke: '#90a4ae', 'stroke-width': 2, 'stroke-dasharray': '6 6' }, svg);
+    const a = S.ang * Math.PI / 180;
+    const b = S.water ? Math.asin(Math.sin(a) / N) : a;
+    const L1 = 160;
+    const start = [X - L1 * Math.sin(a), SURF - L1 * Math.cos(a)];
+    const L2 = 180;
+    const end = [X + L2 * Math.sin(b), SURF + L2 * Math.cos(b)];
+    if (S.water) {
+        const straight = [X + L2 * Math.sin(a), SURF + L2 * Math.cos(a)];
+        svgEl('line', { x1: X, y1: SURF, x2: straight[0], y2: straight[1], stroke: '#e57373', 'stroke-width': 2, 'stroke-dasharray': '5 6', opacity: .8 }, svg);
+    }
+    svgEl('line', { x1: start[0], y1: start[1], x2: X, y2: SURF, stroke: '#e53935', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+    svgEl('line', { x1: X, y1: SURF, x2: end[0], y2: end[1], stroke: '#e53935', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+    // laser pen
+    const g = svgEl('g', { transform: `translate(${start[0]},${start[1]}) rotate(${90 - S.ang})` }, svg);
+    svgEl('rect', { x: -44, y: -8, width: 46, height: 16, rx: 4, fill: '#455a64' }, g);
+    const bend = Math.round((a - b) * 180 / Math.PI);
+    let txt;
+    if (!S.water) txt = 'בלי מים: הקרן ממשיכה בקו ישר';
+    else if (S.ang < 3) txt = 'הקרן נכנסת ישר למטה, ולכן לא משנה כיוון';
+    else txt = `הקרן משנה כיוון בקו המים בערך ב־${bend}°. הקו המקווקו מראה איך הייתה ממשיכה בלי מים.`;
+    $('laserTxt').textContent = txt;
+}
+
+function drawAll() { drawCup(); drawLaser(); $('ang').value = S.ang; }
+
+function initSim() {
+    $('waterBtn').addEventListener('click', () => {
+        S.water = !S.water;
+        $('waterBtn').classList.toggle('on', S.water);
+        $('waterBtn').textContent = S.water ? '🫗 לרוקן את המים' : '💧 למלא מים';
+        drawAll();
+    });
+    $('realBtn').addEventListener('click', () => {
+        S.real = !S.real;
+        $('realBtn').classList.toggle('on', S.real);
+        $('realBtn').textContent = S.real ? '👻 להסתיר את הכפית האמיתית' : '👻 להראות איפה הכפית באמת';
+        drawAll();
+    });
+    $('ang').addEventListener('input', e => { S.ang = +e.target.value; drawAll(); });
+    drawAll();
+}
+
+// ---- what-if questions (correct answer always o[0]) ----
+const QUESTIONS = [
+    { q: 'מה יקרה לכפית אם נמלא את הכוס במים?',
+      t: 'לחצי על "💧 למלא מים" ותסתכלי על הכפית בקו המים.',
+      o: ['הכפית תיראה שבורה בקו המים', 'הכפית תיעלם', 'הכפית תיראה ישרה וארוכה יותר', 'שום דבר לא ישתנה'],
+      e: 'נכון! כשחלק מהכפית במים, היא נראית שבורה בדיוק בקו המים.' },
+    { q: 'האם הכפית באמת נשברה או התכופפה?',
+      t: 'כשיש מים בכוס, לחצי על "👻 להראות איפה הכפית באמת".',
+      o: ['לא, היא נשארה ישרה. היא רק נראית שבורה', 'כן, המים כופפו אותה', 'כן, אבל היא תתיישר כשהמים יתקררו', 'לא, היא נעלמה בתוך המים'],
+      e: 'נכון! הכפית עצמה ישרה. היא נראית שבורה כי האור שמגיע ממנה משנה כיוון כשהוא עובר ממים לאוויר.' },
+    { q: 'מה יקרה לקרן הלייזר כשהיא נכנסת באלכסון מהאוויר למים?',
+      t: 'מלאי מים, שימי את הלייזר באלכסון ותסתכלי על הקרן בקו המים.',
+      o: ['היא תשנה כיוון בקו המים', 'היא תמשיך ישר בדיוק', 'היא תחזור כולה למעלה', 'היא תיעצר בקו המים'],
+      e: 'נכון! זו שבירת אור: כשאור עובר מחומר שקוף אחד לחומר שקוף אחר, כמו מאוויר למים, הוא משנה את כיוונו.' },
+    { q: 'מה יקרה לקרן אם נרוקן את המים?',
+      t: 'לחצי על "🫗 לרוקן את המים" ותסתכלי על הקרן.',
+      o: ['היא תמשיך בקו ישר בלי לשנות כיוון', 'היא עדיין תשנה כיוון באותה נקודה', 'היא תיעלם', 'היא תתעקל יותר'],
+      e: 'נכון! בלי מים האור עובר כל הזמן באותו חומר (אוויר), ולכן הוא ממשיך בקו ישר.' },
+    { q: 'מה יקרה אם הקרן תיכנס למים ישר למטה?',
+      t: 'מלאי מים והזיזי את פס הזווית עד הסוף לצד "ישר למטה".',
+      o: ['היא לא תשנה כיוון', 'היא תשנה כיוון הכי הרבה', 'היא תחזור למעלה', 'היא תתפצל לשתיים'],
+      e: 'נכון! קרן שנכנסת למים ישר, בלי אלכסון, ממשיכה באותו כיוון. שבירה רואים כשהאור נכנס באלכסון.' },
+    { q: 'מתי הקרן משנה את הכיוון שלה הכי הרבה?',
+      t: 'מלאי מים, הזיזי את הזווית מצד לצד, ותקראי את המספר שמתחת לציור.',
+      o: ['כשהיא נכנסת באלכסון גדול', 'כשהיא נכנסת ישר למטה', 'תמיד באותה מידה', 'רק כשאין מים'],
+      e: 'נכון! ככל שהקרן נכנסת יותר באלכסון, היא משנה את כיוונה יותר.' },
+    { q: 'למה הכפית נראית שבורה?',
+      t: 'השווי בין הקרן במים לבין הקו המקווקו, שמראה איך הייתה ממשיכה בלי מים.',
+      o: ['כי האור מהחלק שבמים משנה כיוון כשהוא יוצא לאוויר, בדרך לעין', 'כי המים מכופפים את המתכת', 'כי המים בולעים את כל האור', 'כי האור לא עובר במים בכלל'],
+      e: 'נכון! העין "חושבת" שהאור הגיע אליה בקו ישר. האור שמגיע מהחלק שבמים שינה כיוון בקו המים, ולכן החלק הזה נראה לנו במקום אחר.' }
+];
+
+let order = [], qi = 0, firstTry = 0, tries = 0;
+const used = new Set();
+function track(k) { used.add(k); }
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startQuestions() {
+    order = QUESTIONS.map((_, i) => i); qi = 0; firstTry = 0;
+    $('doneCard').classList.add('hidden'); $('qCard').classList.remove('hidden');
+    showQ();
+}
+function showQ() {
+    const Q = QUESTIONS[order[qi]]; tries = 0;
+    $('qProg').textContent = `שאלה ${qi + 1} מתוך ${order.length}`;
+    $('qText').textContent = Q.q;
+    $('qTry').textContent = '🔬 נסי בסימולציה: ' + Q.t;
+    $('qFb').className = 'feedback'; $('qFb').textContent = '';
+    $('nextBtn').classList.add('hidden');
+    const box = $('qOpts'); box.innerHTML = '';
+    shuffle(Q.o.map((text, i) => ({ text, right: i === 0 }))).forEach(op => {
+        const b = document.createElement('button');
+        b.className = 'opt'; b.textContent = op.text;
+        b.addEventListener('click', () => answer(b, op.right, Q));
+        box.appendChild(b);
+    });
+}
+function answer(btn, right, Q) {
+    tries++;
+    if (right) {
+        if (tries === 1) firstTry++;
+        btn.classList.add('right');
+        $('qOpts').querySelectorAll('.opt').forEach(b => b.disabled = true);
+        $('qFb').className = 'feedback good'; $('qFb').textContent = '✅ ' + Q.e;
+        $('nextBtn').classList.remove('hidden');
+        $('nextBtn').textContent = qi + 1 < order.length ? 'לשאלה הבאה ←' : 'לסיום ←';
+    } else {
+        btn.classList.add('wrong'); btn.disabled = true;
+        $('qFb').className = 'feedback bad';
+        $('qFb').textContent = '🤔 לא בדיוק. ' + Q.t + ' ואז נסי לענות שוב.';
+    }
+}
+$('nextBtn').addEventListener('click', () => {
+    qi++;
+    if (qi < order.length) { showQ(); return; }
+    $('qCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+    $('doneScore').textContent = `${firstTry} / ${order.length}`;
+    $('doneMsg').textContent = firstTry === order.length
+        ? DONE_MSG
+        : 'כל הכבוד על הניסוי! כדאי לענות שוב ולנסות לקלוע בניסיון הראשון.';
+    try { const best = +localStorage.getItem(APP_ID + '-best') || 0; if (firstTry > best) localStorage.setItem(APP_ID + '-best', firstTry); } catch (e) {}
+    if (typeof saveAppScore === 'function') saveAppScore(APP_ID, firstTry, order.length);
+    $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('againBtn').addEventListener('click', () => { startQuestions(); $('qCard').scrollIntoView({ behavior: 'smooth' }); });
+
+$('startBtn').addEventListener('click', () => {
+    $('simCard').classList.remove('hidden');
+    $('intro').querySelector('.center').classList.add('hidden');
+    startQuestions();
+    $('simCard').scrollIntoView({ behavior: 'smooth' });
+});
+
+if (typeof initSim === 'function') initSim();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אור לבן וצבעי הקשת – סימולציה</title>
+<meta name="claude:search" content="סימולציה מדעית בעברית לכיתה ו על אור לבן. מנסרה מפרקת קרן אור לבן לצבעי הקשת, גלגל ניוטון מסתובב ונראה לבן, ושמש עם טיפות גשם יוצרות קשת בענן. אחרי הסבר קצר יש שאלות מה יקרה אם.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Rubik', sans-serif;
+    background: linear-gradient(135deg, #fffde7 0%, #fff8e1 50%, #e8eaf6 100%);
+    min-height: 100vh; padding: 12px; color: #2d3436;
+}
+.app { max-width: 860px; margin: 0 auto; }
+.back-link { display: inline-block; margin-bottom: 10px; color: #1565c0; text-decoration: none; font-weight: 600; }
+.header {
+    text-align: center; padding: 18px 14px; border-radius: 20px; color: #fff; margin-bottom: 14px;
+    background: linear-gradient(135deg, #5c6bc0, #f9a825);
+    box-shadow: 0 4px 15px rgba(92,107,192,0.3);
+}
+.header h1 { font-size: 1.6em; font-weight: 800; }
+.header p { opacity: .92; margin-top: 4px; }
+.card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 3px 14px rgba(0,0,0,0.08); margin-bottom: 14px; }
+.card h2 { font-size: 1.25em; margin-bottom: 10px; color: #3949ab; }
+.intro ul { list-style: none; }
+.intro li { padding: 8px 10px; margin: 6px 0; border-radius: 12px; background: #f5f7ff; line-height: 1.55; }
+.intro .def { background: #fff3e0; border-right: 5px solid #fb8c00; font-weight: 500; }
+.btn {
+    font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px;
+    padding: 11px 18px; cursor: pointer; transition: transform .15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: #3949ab; color: #fff; }
+.btn-green { background: #43a047; color: #fff; }
+.btn-light { background: #eef1f8; color: #2d3436; }
+.center { text-align: center; margin-top: 12px; }
+
+/* simulation */
+.stage { display: grid; grid-template-columns: 2.2fr 1fr; gap: 10px; }
+.panel { background: #fafafa; border-radius: 14px; padding: 6px; border: 1px solid #e3e6ee; }
+.panel-title { font-size: .85em; color: #667; text-align: center; margin-bottom: 4px; font-weight: 600; }
+svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+.readout { text-align: center; font-size: .95em; margin-top: 6px; min-height: 1.4em; color: #3949ab; font-weight: 600; }
+.controls { margin-top: 12px; display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row label.lbl { font-weight: 600; min-width: 120px; }
+.row input[type=range] { flex: 1; min-width: 160px; accent-color: #f9a825; height: 28px; }
+.chip {
+    font-family: inherit; font-size: .95em; border: 2px solid #d5d9e6; background: #fff; border-radius: 999px;
+    padding: 7px 13px; cursor: pointer; font-weight: 500;
+}
+.chip.on { border-color: #3949ab; background: #e8eaf6; color: #283593; font-weight: 700; }
+.end { font-size: .85em; color: #778; }
+.tip { font-size: .85em; color: #778; }
+
+/* questions */
+.q-progress { font-size: .9em; color: #778; margin-bottom: 6px; }
+.q-text { font-size: 1.15em; font-weight: 700; margin-bottom: 4px; line-height: 1.5; }
+.q-try { font-size: .92em; color: #6d4c41; background: #fff8e1; border-radius: 10px; padding: 7px 10px; margin: 8px 0 10px; }
+.options { display: grid; gap: 8px; }
+.opt {
+    font-family: inherit; font-size: 1em; text-align: right; padding: 11px 14px; border-radius: 12px;
+    border: 2px solid #e0e3ec; background: #fff; cursor: pointer; line-height: 1.4;
+}
+.opt:hover:not(:disabled) { border-color: #9fa8da; }
+.opt.right { border-color: #43a047; background: #e8f5e9; }
+.opt.wrong { border-color: #e53935; background: #ffebee; }
+.opt:disabled { cursor: default; }
+.feedback { margin-top: 10px; padding: 10px 12px; border-radius: 12px; line-height: 1.55; display: none; }
+.feedback.good { display: block; background: #e8f5e9; color: #1b5e20; }
+.feedback.bad { display: block; background: #fff3e0; color: #8d4b00; }
+.done-score { font-size: 2.2em; font-weight: 800; text-align: center; color: #3949ab; margin: 8px 0; }
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+    .stage { grid-template-columns: 1fr; }
+    #wallView { max-width: 190px; margin: 0 auto; }
+    .header h1 { font-size: 1.35em; }
+    .row label.lbl { min-width: 0; width: 100%; }
+}
+h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
+.stage.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) { .stage.two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+    <div class="header">
+        <h1>🌈 אור לבן וצבעי הקשת</h1>
+        <p>מדע וטכנולוגיה, כיתה ו' · במבט חדש, פרק "אור וראייה" · עמ' 154–155</p>
+    </div>
+
+    <div class="card intro" id="intro">
+        <h2>📖 קודם נזכרים</h2>
+        <ul>
+            <li>⚪ אור השמש ואור של נורה רגילה נקראים <b>אור לבן</b>.</li>
+            <li>🌈 האור הלבן <b>מורכב מכל צבעי הקשת</b> (ספקטרום): אדום, כתום, צהוב, ירוק, כחול וסגול.</li>
+            <li>🔺 <b>מנסרה</b> היא גוף שקוף שמפרק את האור הלבן לצבעים שלו. זה קורה בגלל שבירת אור: כל צבע משנה את הכיוון שלו קצת אחרת.</li>
+            <li>🌧️ <b>קשת בענן:</b> טיפות הגשם פועלות כמו הרבה מנסרות קטנות. רואים קשת כשיש שמש וגם טיפות מים באוויר, והשמש נמצאת מאחורינו.</li>
+            <li>🎡 <b>גלגל ניוטון</b> הוא עיגול צבוע בצבעי הקשת. כשמסובבים אותו מהר, הצבעים מתערבבים בעין והוא נראה לבן.</li>
+            <li class="def">⚪ = 🌈 <b>אור לבן הוא כל צבעי הקשת יחד.</b> המנסרה מפרקת אותו, וגלגל ניוטון מחבר את הצבעים בחזרה.</li>
+        </ul>
+        <p class="tip" style="margin-top:10px">בסימולציה יש שלושה חלקים: מנסרה, גלגל ניוטון וקשת בענן.</p>
+        <div class="center"><button class="btn btn-primary" id="startBtn">לסימולציה ולשאלות ←</button></div>
+    </div>
+
+    <div class="card hidden" id="simCard">
+        <h2>🔬 הסימולציה</h2>
+        <h3 class="sub">🔺 חלק א: מנסרה</h3>
+        <div class="panel">
+            <svg id="prism" viewBox="0 0 600 260" aria-label="פנס, מנסרה ומסך"></svg>
+            <div class="readout" id="prismTxt"></div>
+        </div>
+        <div class="controls"><div class="row">
+            <button class="chip on" id="prismBtn">🔺 המנסרה במקום</button>
+        </div></div>
+
+        <div class="stage two" style="margin-top:20px">
+            <div>
+                <h3 class="sub">🎡 חלק ב: גלגל ניוטון</h3>
+                <div class="panel">
+                    <svg id="wheel" viewBox="0 0 300 300" aria-label="גלגל ניוטון"></svg>
+                    <div class="readout" id="wheelTxt"></div>
+                </div>
+                <div class="controls"><div class="row">
+                    <label class="lbl" for="speed">⚙️ מהירות</label>
+                    <span class="end">מהר</span><input type="range" id="speed" dir="ltr" min="0" max="10" value="0"><span class="end">עומד</span>
+                </div></div>
+            </div>
+            <div>
+                <h3 class="sub">🌦️ חלק ג: קשת בענן</h3>
+                <div class="panel">
+                    <svg id="sky" viewBox="0 0 300 300" aria-label="שמיים"></svg>
+                    <div class="readout" id="skyTxt"></div>
+                </div>
+                <div class="controls"><div class="row">
+                    <button class="chip" id="sunBtn">☀️ שמש</button>
+                    <button class="chip" id="rainBtn">🌧️ טיפות גשם</button>
+                </div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card hidden" id="qCard">
+        <h2>🤔 מה יקרה אם...?</h2>
+        <div class="q-progress" id="qProg"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-try" id="qTry"></div>
+        <div class="options" id="qOpts"></div>
+        <div class="feedback" id="qFb"></div>
+        <div class="center"><button class="btn btn-green hidden" id="nextBtn">לשאלה הבאה ←</button></div>
+    </div>
+
+    <div class="card hidden" id="doneCard">
+        <h2>🎉 סיימת!</h2>
+        <p style="text-align:center">תשובות נכונות בניסיון הראשון:</p>
+        <div class="done-score" id="doneScore"></div>
+        <p id="doneMsg" style="text-align:center;line-height:1.6"></p>
+        <div class="center">
+            <button class="btn btn-primary" id="againBtn">לענות שוב על כל השאלות</button>
+        </div>
+        <p class="center tip" style="margin-top:14px">סימולציות נוספות על אור וראייה נמצאות בעמוד של כיתה ו', בקופסת המדעים.</p>
+    </div>
+</div>
+
+<script>
+const APP_ID = 'light-white-sim';
+const DONE_MSG = 'מושלם! את יודעת ממה מורכב האור הלבן.';
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+}
+
+// ---- simulation ----
+const S = { prism: true, speed: 0, sun: false, rain: false, rot: 0 };
+const COLORS = [['אדום', '#e53935'], ['כתום', '#fb8c00'], ['צהוב', '#fdd835'], ['ירוק', '#43a047'], ['כחול', '#1e88e5'], ['סגול', '#8e24aa']];
+
+function drawPrism() {
+    const svg = $('prism'); svg.innerHTML = '';
+    svgEl('rect', { x: 0, y: 0, width: 600, height: 260, fill: '#263238' }, svg);
+    // flashlight
+    svgEl('rect', { x: 12, y: 112, width: 56, height: 26, rx: 5, fill: '#90a4ae' }, svg);
+    svgEl('rect', { x: 66, y: 106, width: 12, height: 38, rx: 3, fill: '#cfd8dc' }, svg);
+    // screen
+    svgEl('rect', { x: 560, y: 20, width: 16, height: 220, rx: 3, fill: '#eceff1' }, svg);
+    const st = svgEl('text', { x: 568, y: 254, 'font-size': 14, 'text-anchor': 'middle', fill: '#cfd8dc' }, svg); st.textContent = 'מסך';
+    if (S.prism) {
+        svgEl('line', { x1: 78, y1: 125, x2: 245, y2: 125, stroke: '#fff', 'stroke-width': 7 }, svg);
+        // inside the prism: slight white wedge
+        svgEl('polygon', { points: '245,122 245,128 330,140 330,152', fill: '#fff', opacity: .7 }, svg);
+        COLORS.forEach(([n, c], i) => {
+            const y = 70 + i * 26;
+            svgEl('polygon', { points: `330,${138 + i * 2.6} 330,${141 + i * 2.6} 560,${y + 22} 560,${y}`, fill: c, opacity: .85 }, svg);
+            const t = svgEl('text', { x: 548, y: y + 16, 'font-size': 13, 'text-anchor': 'start', fill: '#fff' }, svg); t.textContent = n;
+        });
+        svgEl('polygon', { points: '290,60 220,200 360,200', fill: '#b3e5fc', opacity: .35, stroke: '#e1f5fe', 'stroke-width': 3 }, svg);
+        const pt = svgEl('text', { x: 290, y: 225, 'font-size': 15, 'text-anchor': 'middle', fill: '#e1f5fe' }, svg); pt.textContent = 'מנסרה';
+        $('prismTxt').textContent = 'האור הלבן נכנס למנסרה, ויוצא ממנה מפורק לצבעי הקשת. האדום למעלה, הסגול למטה.';
+    } else {
+        svgEl('line', { x1: 78, y1: 125, x2: 560, y2: 125, stroke: '#fff', 'stroke-width': 7 }, svg);
+        svgEl('ellipse', { cx: 566, cy: 125, rx: 7, ry: 20, fill: '#fff' }, svg);
+        $('prismTxt').textContent = 'בלי מנסרה: על המסך יש רק כתם של אור לבן.';
+    }
+}
+
+function drawWheelBase() {
+    const svg = $('wheel'); svg.innerHTML = '';
+    svgEl('rect', { x: 0, y: 0, width: 300, height: 300, fill: '#fafafa' }, svg);
+    const g = svgEl('g', { id: 'wheelG' }, svg);
+    const n = COLORS.length * 2, R = 120;
+    for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * 2 * Math.PI, a1 = ((i + 1) / n) * 2 * Math.PI;
+        const p0 = [150 + R * Math.cos(a0), 150 + R * Math.sin(a0)], p1 = [150 + R * Math.cos(a1), 150 + R * Math.sin(a1)];
+        svgEl('path', { d: `M150,150 L${p0[0]},${p0[1]} A${R},${R} 0 0 1 ${p1[0]},${p1[1]} Z`, fill: COLORS[i % COLORS.length][1] }, g);
+    }
+    svgEl('circle', { id: 'blend', cx: 150, cy: 150, r: R, fill: '#e8e8e8', opacity: 0 }, svg);
+    svgEl('circle', { cx: 150, cy: 150, r: 10, fill: '#455a64' }, svg);
+}
+function updateWheel() {
+    $('wheelG').setAttribute('transform', `rotate(${S.rot} 150 150)`);
+    const op = Math.max(0, Math.min(0.93, (S.speed - 3) / 5));
+    $('blend').setAttribute('opacity', op);
+}
+function wheelText() {
+    $('wheelTxt').textContent = S.speed === 0 ? 'הגלגל עומד: רואים את כל הצבעים'
+        : S.speed <= 3 ? 'מסתובב לאט: עדיין רואים את הצבעים בנפרד'
+        : S.speed <= 7 ? 'מסתובב מהר: הצבעים מתחילים להתערבב'
+        : 'מסתובב מהר מאוד: הגלגל נראה לבן (בהיר־אפרפר)';
+    $('speed').value = S.speed;
+}
+
+function drawSky() {
+    const svg = $('sky'); svg.innerHTML = '';
+    svgEl('rect', { x: 0, y: 0, width: 300, height: 300, fill: S.sun ? (S.rain ? '#90a4ae' : '#81d4fa') : (S.rain ? '#78909c' : '#b0bec5') }, svg);
+    svgEl('rect', { x: 0, y: 240, width: 300, height: 60, fill: '#7cb342' }, svg);
+    if (S.sun && S.rain) {
+        COLORS.forEach(([n, c], i) => {
+            const r = 115 - i * 7;
+            svgEl('path', { d: `M${150 - r},240 A${r},${r} 0 0 1 ${150 + r},240`, fill: 'none', stroke: c, 'stroke-width': 7, opacity: .85 }, svg);
+        });
+    }
+    if (S.rain) for (let i = 0; i < 40; i++) {
+        const x = (i * 53) % 290 + 5, y = (i * 37) % 220 + 5;
+        svgEl('line', { x1: x, y1: y, x2: x - 3, y2: y + 12, stroke: '#e3f2fd', 'stroke-width': 2, opacity: .8 }, svg);
+    }
+    if (S.sun) {
+        svgEl('circle', { cx: 268, cy: 268, r: 20, fill: '#ffeb3b', stroke: '#fbc02d', 'stroke-width': 3 }, svg);
+        const t = svgEl('text', { x: 268, y: 240, 'font-size': 12, 'text-anchor': 'middle', fill: '#33691e' }, svg); t.textContent = 'השמש מאחורינו';
+    }
+    // viewer
+    const v = svgEl('text', { x: 150, y: 292, 'font-size': 30, 'text-anchor': 'middle' }, svg); v.textContent = '🧍';
+    $('skyTxt').textContent = S.sun && S.rain ? '🌈 יש שמש וגם טיפות מים: נוצרה קשת בענן!'
+        : S.sun ? 'רק שמש, בלי טיפות מים: אין קשת'
+        : S.rain ? 'רק גשם, בלי שמש: אין קשת'
+        : 'מעונן, בלי שמש ובלי גשם';
+}
+
+let last = 0;
+function tick(ts) {
+    const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+    if (S.speed > 0) { S.rot = (S.rot + S.speed * S.speed * 40 * dt) % 360; updateWheel(); }
+    requestAnimationFrame(tick);
+}
+
+function initSim() {
+    $('prismBtn').addEventListener('click', () => {
+        S.prism = !S.prism;
+        $('prismBtn').classList.toggle('on', S.prism);
+        $('prismBtn').textContent = S.prism ? '🔺 המנסרה במקום' : '🔺 להחזיר את המנסרה';
+        drawPrism();
+    });
+    $('speed').addEventListener('input', e => { S.speed = +e.target.value; updateWheel(); wheelText(); });
+    $('sunBtn').addEventListener('click', () => { S.sun = !S.sun; $('sunBtn').classList.toggle('on', S.sun); drawSky(); });
+    $('rainBtn').addEventListener('click', () => { S.rain = !S.rain; $('rainBtn').classList.toggle('on', S.rain); drawSky(); });
+    drawPrism(); drawWheelBase(); updateWheel(); wheelText(); drawSky();
+    requestAnimationFrame(tick);
+}
+
+// ---- what-if questions (correct answer always o[0]) ----
+const QUESTIONS = [
+    { q: 'מה קורה לאור הלבן כשהוא עובר דרך מנסרה?',
+      t: 'הסתכלי על המסך בחלק א, כשהמנסרה במקום.',
+      o: ['הוא מתפרק לצבעי הקשת', 'הוא נשאר לבן', 'הוא נבלע במנסרה', 'הוא הופך לאדום בלבד'],
+      e: 'נכון! המנסרה מפרקת את האור הלבן לצבעי הקשת, כי כל צבע משנה את כיוונו במנסרה קצת אחרת.' },
+    { q: 'מה יקרה אם נוציא את המנסרה?',
+      t: 'לחצי על כפתור המנסרה כדי להוציא אותה, ותסתכלי על המסך.',
+      o: ['על המסך יהיה רק אור לבן', 'הצבעים יישארו על המסך', 'המסך יהיה חשוך לגמרי', 'יופיעו רק אדום וכחול'],
+      e: 'נכון! בלי מנסרה האור הלבן ממשיך ישר ומגיע למסך כמו שהוא, לבן.' },
+    { q: 'ממה מורכב האור הלבן?',
+      t: 'השווי את המסך עם המנסרה ובלעדיה.',
+      o: ['מכל צבעי הקשת יחד', 'רק מצבע לבן', 'רק מאדום, צהוב וכחול', 'מאור וחושך'],
+      e: 'נכון! האור הלבן מורכב מכל צבעי הקשת. המנסרה רק מפרידה ביניהם.' },
+    { q: 'מה יקרה לגלגל ניוטון אם נסובב אותו מהר מאוד?',
+      t: 'הזיזי את פס המהירות בחלק ב עד הסוף.',
+      o: ['הוא ייראה לבן (בהיר־אפרפר)', 'הוא ייראה שחור', 'הוא ייראה אדום', 'נראה את כל הצבעים ברור יותר'],
+      e: 'נכון! כשהגלגל מסתובב מהר, העין לא מספיקה להבחין בין הצבעים, והם מתערבבים ונראים לבנים. זה מראה שכל הצבעים יחד יוצרים אור לבן.' },
+    { q: 'ומה נראה אם נסובב את הגלגל לאט?',
+      t: 'שימי את פס המהירות קרוב ל"עומד".',
+      o: ['את כל הצבעים בנפרד', 'גלגל לבן', 'גלגל שחור', 'רק צבע אחד'],
+      e: 'נכון! כשהגלגל מסתובב לאט, העין מספיקה לראות כל צבע בנפרד.' },
+    { q: 'מה צריך כדי שתיווצר קשת בענן?',
+      t: 'בחלק ג נסי רק שמש, רק גשם, ואחר כך את שניהם יחד.',
+      o: ['שמש וגם טיפות מים באוויר', 'רק גשם', 'רק שמש', 'לילה וירח'],
+      e: 'נכון! טיפות המים פועלות כמו מנסרות קטנות ומפרקות את אור השמש לצבעים. כדי לראות קשת, השמש צריכה להיות מאחורינו והטיפות מולנו.' },
+    { q: 'איזה צבע נמצא בצד העליון של הקשת?',
+      t: 'הסתכלי על הקשת בחלק ג, או על המסך אחרי המנסרה בחלק א.',
+      o: ['אדום', 'סגול', 'ירוק', 'צהוב'],
+      e: 'נכון! האדום הוא בצד העליון (החיצוני) של הקשת, והסגול בצד התחתון (הפנימי). האדום משנה את כיוונו הכי מעט.' }
+];
+
+let order = [], qi = 0, firstTry = 0, tries = 0;
+const used = new Set();
+function track(k) { used.add(k); }
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startQuestions() {
+    order = QUESTIONS.map((_, i) => i); qi = 0; firstTry = 0;
+    $('doneCard').classList.add('hidden'); $('qCard').classList.remove('hidden');
+    showQ();
+}
+function showQ() {
+    const Q = QUESTIONS[order[qi]]; tries = 0;
+    $('qProg').textContent = `שאלה ${qi + 1} מתוך ${order.length}`;
+    $('qText').textContent = Q.q;
+    $('qTry').textContent = '🔬 נסי בסימולציה: ' + Q.t;
+    $('qFb').className = 'feedback'; $('qFb').textContent = '';
+    $('nextBtn').classList.add('hidden');
+    const box = $('qOpts'); box.innerHTML = '';
+    shuffle(Q.o.map((text, i) => ({ text, right: i === 0 }))).forEach(op => {
+        const b = document.createElement('button');
+        b.className = 'opt'; b.textContent = op.text;
+        b.addEventListener('click', () => answer(b, op.right, Q));
+        box.appendChild(b);
+    });
+}
+function answer(btn, right, Q) {
+    tries++;
+    if (right) {
+        if (tries === 1) firstTry++;
+        btn.classList.add('right');
+        $('qOpts').querySelectorAll('.opt').forEach(b => b.disabled = true);
+        $('qFb').className = 'feedback good'; $('qFb').textContent = '✅ ' + Q.e;
+        $('nextBtn').classList.remove('hidden');
+        $('nextBtn').textContent = qi + 1 < order.length ? 'לשאלה הבאה ←' : 'לסיום ←';
+    } else {
+        btn.classList.add('wrong'); btn.disabled = true;
+        $('qFb').className = 'feedback bad';
+        $('qFb').textContent = '🤔 לא בדיוק. ' + Q.t + ' ואז נסי לענות שוב.';
+    }
+}
+$('nextBtn').addEventListener('click', () => {
+    qi++;
+    if (qi < order.length) { showQ(); return; }
+    $('qCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+    $('doneScore').textContent = `${firstTry} / ${order.length}`;
+    $('doneMsg').textContent = firstTry === order.length
+        ? DONE_MSG
+        : 'כל הכבוד על הניסוי! כדאי לענות שוב ולנסות לקלוע בניסיון הראשון.';
+    try { const best = +localStorage.getItem(APP_ID + '-best') || 0; if (firstTry > best) localStorage.setItem(APP_ID + '-best', firstTry); } catch (e) {}
+    if (typeof saveAppScore === 'function') saveAppScore(APP_ID, firstTry, order.length);
+    $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('againBtn').addEventListener('click', () => { startQuestions(); $('qCard').scrollIntoView({ behavior: 'smooth' }); });
+
+$('startBtn').addEventListener('click', () => {
+    $('simCard').classList.remove('hidden');
+    $('intro').querySelector('.center').classList.add('hidden');
+    startQuestions();
+    $('simCard').scrollIntoView({ behavior: 'smooth' });
+});
+
+if (typeof initSim === 'function') initSim();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>

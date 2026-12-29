@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>העין ותהליך הראייה – סימולציה</title>
+<meta name="claude:search" content="סימולציה מדעית בעברית לכיתה ו על מבנה העין ותהליך הראייה. לוחצים על חלקי העין מבחוץ ומבפנים, משנים תאורה ורואים את האישון גדל וקטן, ומפעילים אנימציה של האור מהעץ דרך האישון, העדשה והרשתית אל עצב הראייה והמוח. יש גם שאלות מה יקרה אם.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Rubik', sans-serif;
+    background: linear-gradient(135deg, #fffde7 0%, #fff8e1 50%, #e8eaf6 100%);
+    min-height: 100vh; padding: 12px; color: #2d3436;
+}
+.app { max-width: 860px; margin: 0 auto; }
+.back-link { display: inline-block; margin-bottom: 10px; color: #1565c0; text-decoration: none; font-weight: 600; }
+.header {
+    text-align: center; padding: 18px 14px; border-radius: 20px; color: #fff; margin-bottom: 14px;
+    background: linear-gradient(135deg, #5c6bc0, #f9a825);
+    box-shadow: 0 4px 15px rgba(92,107,192,0.3);
+}
+.header h1 { font-size: 1.6em; font-weight: 800; }
+.header p { opacity: .92; margin-top: 4px; }
+.card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 3px 14px rgba(0,0,0,0.08); margin-bottom: 14px; }
+.card h2 { font-size: 1.25em; margin-bottom: 10px; color: #3949ab; }
+.intro ul { list-style: none; }
+.intro li { padding: 8px 10px; margin: 6px 0; border-radius: 12px; background: #f5f7ff; line-height: 1.55; }
+.intro .def { background: #fff3e0; border-right: 5px solid #fb8c00; font-weight: 500; }
+.btn {
+    font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px;
+    padding: 11px 18px; cursor: pointer; transition: transform .15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: #3949ab; color: #fff; }
+.btn-green { background: #43a047; color: #fff; }
+.btn-light { background: #eef1f8; color: #2d3436; }
+.center { text-align: center; margin-top: 12px; }
+
+/* simulation */
+.stage { display: grid; grid-template-columns: 2.2fr 1fr; gap: 10px; }
+.panel { background: #fafafa; border-radius: 14px; padding: 6px; border: 1px solid #e3e6ee; }
+.panel-title { font-size: .85em; color: #667; text-align: center; margin-bottom: 4px; font-weight: 600; }
+svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+.readout { text-align: center; font-size: .95em; margin-top: 6px; min-height: 1.4em; color: #3949ab; font-weight: 600; }
+.controls { margin-top: 12px; display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row label.lbl { font-weight: 600; min-width: 120px; }
+.row input[type=range] { flex: 1; min-width: 160px; accent-color: #f9a825; height: 28px; }
+.chip {
+    font-family: inherit; font-size: .95em; border: 2px solid #d5d9e6; background: #fff; border-radius: 999px;
+    padding: 7px 13px; cursor: pointer; font-weight: 500;
+}
+.chip.on { border-color: #3949ab; background: #e8eaf6; color: #283593; font-weight: 700; }
+.end { font-size: .85em; color: #778; }
+.tip { font-size: .85em; color: #778; }
+
+/* questions */
+.q-progress { font-size: .9em; color: #778; margin-bottom: 6px; }
+.q-text { font-size: 1.15em; font-weight: 700; margin-bottom: 4px; line-height: 1.5; }
+.q-try { font-size: .92em; color: #6d4c41; background: #fff8e1; border-radius: 10px; padding: 7px 10px; margin: 8px 0 10px; }
+.options { display: grid; gap: 8px; }
+.opt {
+    font-family: inherit; font-size: 1em; text-align: right; padding: 11px 14px; border-radius: 12px;
+    border: 2px solid #e0e3ec; background: #fff; cursor: pointer; line-height: 1.4;
+}
+.opt:hover:not(:disabled) { border-color: #9fa8da; }
+.opt.right { border-color: #43a047; background: #e8f5e9; }
+.opt.wrong { border-color: #e53935; background: #ffebee; }
+.opt:disabled { cursor: default; }
+.feedback { margin-top: 10px; padding: 10px 12px; border-radius: 12px; line-height: 1.55; display: none; }
+.feedback.good { display: block; background: #e8f5e9; color: #1b5e20; }
+.feedback.bad { display: block; background: #fff3e0; color: #8d4b00; }
+.done-score { font-size: 2.2em; font-weight: 800; text-align: center; color: #3949ab; margin: 8px 0; }
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+    .stage { grid-template-columns: 1fr; }
+    #wallView { max-width: 190px; margin: 0 auto; }
+    .header h1 { font-size: 1.35em; }
+    .row label.lbl { min-width: 0; width: 100%; }
+}
+.eye-stage { grid-template-columns: 1fr 1.8fr; }
+.info { margin-top: 10px; background: #e8eaf6; border-radius: 12px; padding: 10px 12px; line-height: 1.55; min-height: 3em; }
+.steps { display: grid; gap: 6px; }
+.step { padding: 7px 10px; border-radius: 10px; background: #f5f5f5; color: #9e9e9e; line-height: 1.45; }
+.step.now { background: #fff8e1; color: #5d4037; font-weight: 600; }
+.step.done { background: #e8f5e9; color: #2e7d32; }
+.step.fail { background: #ffebee; color: #c62828; font-weight: 600; }
+.part { cursor: pointer; }
+.part:hover { filter: brightness(1.12); }
+@media (max-width: 640px) { .eye-stage { grid-template-columns: 1fr; } #front { max-width: 230px; margin: 0 auto; } }
+</style>
+</head>
+<body>
+<div class="app">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+    <div class="header">
+        <h1>👁️ העין ותהליך הראייה</h1>
+        <p>מדע וטכנולוגיה, כיתה ו' · במבט חדש, פרק "אור וראייה" · עמ' 159–166</p>
+    </div>
+
+    <div class="card intro" id="intro">
+        <h2>📖 קודם נזכרים</h2>
+        <ul>
+            <li>👁️ <b>העין</b> היא איבר חוש הראייה. היא קולטת <b>אור</b>. בלי אור אין ראייה.</li>
+            <li>🙂 <b>מבחוץ:</b> הגבה, העפעף והריסים שומרים על העין מאבק, מזיעה ומאור חזק. <b>הקשתית</b> היא החלק הצבעוני. <b>האישון</b> הוא הפתח השחור במרכז הקשתית, ודרכו נכנס האור. באור חזק האישון קטן, ובחושך הוא גדל.</li>
+            <li>🔍 <b>מבפנים:</b> <b>העדשה</b> מרכזת את האור ויוצרת תמונה על הרשתית. <b>הרשתית</b> היא שכבה בדופן האחורית של העין: היא קולטת את האור והופכת אותו לאותות עצביים. <b>עצב הראייה</b> מעביר את האותות אל המוח.</li>
+            <li>🧠 <b>המוח</b> מעבד את המידע ומפרש אותו, ורק אז אנחנו "רואים".</li>
+            <li>🕶️ <b>שומרים על העיניים:</b> לא מסתכלים ישר אל השמש, מרכיבים משקפי שמש ומשקפי מגן, ועושים בדיקת ראייה. משקפיים ועדשות מגע משפרים את הראייה.</li>
+            <li class="def">🔁 <b>תהליך הראייה:</b> אור ← אישון ← עדשה ← רשתית ← עצב הראייה ← מוח</li>
+        </ul>
+        <p class="tip" style="margin-top:10px">בסימולציה אפשר ללחוץ על כל חלק בעין כדי לקרוא עליו, לשנות את התאורה, ולהפעיל את תהליך הראייה שלב אחרי שלב.</p>
+        <div class="center"><button class="btn btn-primary" id="startBtn">לסימולציה ולשאלות ←</button></div>
+    </div>
+
+    <div class="card hidden" id="simCard">
+        <h2>🔬 הסימולציה</h2>
+        <div class="stage eye-stage">
+            <div class="panel">
+                <div class="panel-title">🙂 העין מבחוץ (לחצי על חלק)</div>
+                <svg id="front" viewBox="0 0 300 220" aria-label="העין מבחוץ"></svg>
+                <div class="row" style="margin-top:6px">
+                    <span class="end">אור חזק</span><input type="range" id="bright" dir="ltr" min="0" max="10" value="5" aria-label="תאורה"><span class="end">חושך</span>
+                </div>
+                <div class="readout" id="pupilTxt"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-title">🔍 העין מבפנים ותהליך הראייה (לחצי על חלק)</div>
+                <svg id="inside" viewBox="0 0 600 300" aria-label="חתך של העין, עץ ומוח"></svg>
+            </div>
+        </div>
+        <div class="info" id="info">👆 לחצי על חלק בעין כדי לקרוא מה התפקיד שלו.</div>
+        <div class="controls">
+            <div class="row">
+                <button class="btn btn-primary" id="playBtn">▶️ להפעיל את תהליך הראייה</button>
+            </div>
+            <div class="row">
+                <span class="lbl" style="font-weight:600">מה יקרה אם...</span>
+                <button class="chip" id="darkBtn">🌑 לכבות את האור</button>
+                <button class="chip" id="nerveBtn">✂️ פגיעה בעצב הראייה</button>
+                <button class="chip" id="lensBtn">🌫️ עדשה עכורה</button>
+            </div>
+            <div class="steps" id="steps"></div>
+        </div>
+    </div>
+
+    <div class="card hidden" id="qCard">
+        <h2>🤔 מה יקרה אם...?</h2>
+        <div class="q-progress" id="qProg"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-try" id="qTry"></div>
+        <div class="options" id="qOpts"></div>
+        <div class="feedback" id="qFb"></div>
+        <div class="center"><button class="btn btn-green hidden" id="nextBtn">לשאלה הבאה ←</button></div>
+    </div>
+
+    <div class="card hidden" id="doneCard">
+        <h2>🎉 סיימת!</h2>
+        <p style="text-align:center">תשובות נכונות בניסיון הראשון:</p>
+        <div class="done-score" id="doneScore"></div>
+        <p id="doneMsg" style="text-align:center;line-height:1.6"></p>
+        <div class="center">
+            <button class="btn btn-primary" id="againBtn">לענות שוב על כל השאלות</button>
+        </div>
+        <p class="center tip" style="margin-top:14px">סימולציות נוספות על אור וראייה נמצאות בעמוד של כיתה ו', בקופסת המדעים.</p>
+    </div>
+</div>
+
+<script>
+const APP_ID = 'light-eye-sim';
+const DONE_MSG = 'מושלם! את מכירה את חלקי העין ואת תהליך הראייה.';
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+}
+
+// ---- simulation ----
+const S = { bright: 5, dark: false, nerve: false, lens: false, step: -1, timer: null };
+const PARTS = {
+    eyebrow: ['גבה', 'השערות שמעל העין. הגבה עוזרת שזיעה ומים מהמצח לא יזלגו לתוך העין.'],
+    lid: ['עפעף', 'מכסה את העין ומגן עליה. כשממצמצים, העפעף מנקה ומרטיב את העין, ונסגר מהר כשמשהו מתקרב.'],
+    lashes: ['ריסים', 'שערות קטנות בקצה העפעף. הן עוצרות אבק ולכלוך לפני שהם נכנסים לעין.'],
+    iris: ['קשתית', 'החלק הצבעוני של העין (חום, ירוק, כחול). הקשתית שולטת בגודל האישון, וכך בכמות האור שנכנסת.'],
+    pupil: ['אישון', 'הפתח השחור במרכז הקשתית. דרכו נכנס האור לתוך העין. באור חזק הוא קטן, ובחושך הוא גדל.'],
+    lens: ['עדשה', 'נמצאת מאחורי האישון. היא שקופה, ומרכזת (שוברת) את קרני האור כך שתיווצר תמונה ברורה על הרשתית.'],
+    retina: ['רשתית', 'שכבה בדופן האחורית של העין. היא קולטת את האור (הגירוי) והופכת אותו לאותות עצביים. התמונה עליה הפוכה, והמוח "מיישר" אותה.'],
+    nerve: ['עצב הראייה', 'מחבר את העין למוח. הוא מעביר את האותות העצביים מהרשתית אל אזור הראייה במוח.'],
+    brain: ['מוח', 'מעבד את האותות שהגיעו מעצב הראייה ומפרש אותם. רק כשהמידע מגיע למוח, אנחנו רואים.']
+};
+function showPart(k) { const [n, d] = PARTS[k]; $('info').innerHTML = ''; const b = document.createElement('b'); b.textContent = n + ': '; $('info').appendChild(b); $('info').appendChild(document.createTextNode(d)); track('part_' + k); }
+function part(el, k) { el.classList.add('part'); el.addEventListener('click', () => showPart(k)); return el; }
+
+function drawFront() {
+    const svg = $('front'); svg.innerHTML = '';
+    const light = S.bright; // 0 dark ... 10 bright
+    const shade = Math.round(60 + light * 19);
+    svgEl('rect', { x: 0, y: 0, width: 300, height: 220, fill: `rgb(${shade},${shade},${Math.round(shade * 0.92)})` }, svg);
+    svgEl('rect', { x: 0, y: 0, width: 300, height: 220, fill: '#ffe0b2', opacity: .55 }, svg);
+    part(svgEl('path', { d: 'M60,48 Q150,8 240,48', stroke: '#5d4037', 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round' }, svg), 'eyebrow');
+    svgEl('path', { d: 'M45,120 Q150,40 255,120 Q150,195 45,120Z', fill: '#fff', stroke: '#6d4c41', 'stroke-width': 3 }, svg);
+    svgEl('clipPath', { id: 'eyeClip' }, svg).appendChild(svgEl('path', { d: 'M45,120 Q150,40 255,120 Q150,195 45,120Z' }));
+    const g = svgEl('g', { 'clip-path': 'url(#eyeClip)' }, svg);
+    part(svgEl('circle', { cx: 150, cy: 120, r: 44, fill: '#6d4c41' }, g), 'iris');
+    const pr = 30 - light * 2.2;
+    part(svgEl('circle', { cx: 150, cy: 120, r: pr, fill: '#111' }, g), 'pupil');
+    svgEl('circle', { cx: 163, cy: 106, r: 6, fill: '#fff', opacity: .8 }, g);
+    part(svgEl('path', { d: 'M40,118 Q150,30 260,118 L262,108 Q150,18 38,108Z', fill: '#d7a982' }, svg), 'lid');
+    const lashes = svgEl('g', {}, svg);
+    for (let i = 0; i <= 10; i++) {
+        const t = i / 10, x = (1 - t) * (1 - t) * 45 + 2 * (1 - t) * t * 150 + t * t * 255, y = (1 - t) * (1 - t) * 116 + 2 * (1 - t) * t * 34 + t * t * 116;
+        svgEl('line', { x1: x, y1: y, x2: x + (t - .5) * 16, y2: y - 14, stroke: '#3e2723', 'stroke-width': 3, 'stroke-linecap': 'round' }, lashes);
+    }
+    part(lashes, 'lashes');
+    $('pupilTxt').textContent = light >= 7 ? '☀️ אור חזק: האישון קטן ומכניס פחות אור' : light <= 3 ? '🌙 חושך: האישון גדל ומכניס יותר אור' : 'תאורה רגילה';
+}
+
+const TREE = [70, 150], EYE_C = [360, 150], LENS_X = 300, RET_X = 434;
+function drawInside() {
+    const svg = $('inside'); svg.innerHTML = '';
+    const lit = !S.dark, st = S.step;
+    svgEl('rect', { x: 0, y: 0, width: 600, height: 300, fill: lit ? '#fffef5' : '#37474f' }, svg);
+    // sun
+    svgEl('circle', { cx: 40, cy: 34, r: 20, fill: lit ? '#ffeb3b' : '#78909c', stroke: lit ? '#fbc02d' : '#546e7a', 'stroke-width': 3 }, svg);
+    // tree
+    svgEl('rect', { x: 62, y: 170, width: 16, height: 45, fill: '#795548' }, svg);
+    svgEl('polygon', { points: '70,85 35,175 105,175', fill: lit ? '#43a047' : '#2e4d31' }, svg);
+    // rays
+    if (lit && st >= 0) svgEl('line', { x1: 52, y1: 50, x2: 68, y2: 110, stroke: '#fbc02d', 'stroke-width': 4, 'stroke-dasharray': '7 5' }, svg);
+    if (lit && st >= 1) {
+        svgEl('line', { x1: 70, y1: 92, x2: LENS_X, y2: 138, stroke: '#fbc02d', 'stroke-width': 3 }, svg);
+        svgEl('line', { x1: 70, y1: 205, x2: LENS_X, y2: 162, stroke: '#fbc02d', 'stroke-width': 3 }, svg);
+    }
+    // eyeball
+    svgEl('circle', { cx: EYE_C[0], cy: EYE_C[1], r: 82, fill: '#fafafa', stroke: '#90a4ae', 'stroke-width': 3 }, svg);
+    // retina (back arc)
+    part(svgEl('path', { d: `M${EYE_C[0] + 82 * Math.cos(-1.1)},${EYE_C[1] + 82 * Math.sin(-1.1)} A82,82 0 0 1 ${EYE_C[0] + 82 * Math.cos(1.1)},${EYE_C[1] + 82 * Math.sin(1.1)}`, fill: 'none', stroke: st >= 3 && lit ? '#ff7043' : '#ef9a9a', 'stroke-width': 9 }, svg), 'retina');
+    // rays again on top of eyeball fill
+    if (lit && st >= 2) {
+        if (!S.lens) {
+            svgEl('line', { x1: LENS_X, y1: 138, x2: RET_X, y2: 182, stroke: '#fbc02d', 'stroke-width': 3 }, svg);
+            svgEl('line', { x1: LENS_X, y1: 162, x2: RET_X, y2: 118, stroke: '#fbc02d', 'stroke-width': 3 }, svg);
+            // inverted tree image on retina
+            svgEl('polygon', { points: `${RET_X - 6},182 ${RET_X - 16},128 ${RET_X + 4},128`, fill: '#43a047', opacity: .9 }, svg);
+        } else {
+            svgEl('polygon', { points: `${LENS_X},138 ${RET_X},105 ${RET_X},195 ${LENS_X},162`, fill: '#fbc02d', opacity: .3 }, svg);
+            svgEl('ellipse', { cx: RET_X - 8, cy: 150, rx: 10, ry: 40, fill: '#81c784', opacity: .45 }, svg);
+        }
+    }
+    // iris + pupil opening at the front
+    part(svgEl('line', { x1: 286, y1: 108, x2: 286, y2: 136, stroke: '#6d4c41', 'stroke-width': 8 }, svg), 'iris');
+    part(svgEl('line', { x1: 286, y1: 164, x2: 286, y2: 192, stroke: '#6d4c41', 'stroke-width': 8 }, svg), 'iris');
+    part(svgEl('rect', { x: 278, y: 137, width: 16, height: 26, fill: 'transparent' }, svg), 'pupil');
+    // lens
+    part(svgEl('ellipse', { cx: LENS_X, cy: 150, rx: 11, ry: 30, fill: S.lens ? '#cfd8dc' : '#b3e5fc', stroke: '#0288d1', 'stroke-width': 2, opacity: .95 }, svg), 'lens');
+    // optic nerve
+    const nerveColor = S.nerve ? '#bdbdbd' : (st >= 4 && lit ? '#ffb300' : '#f8bbd0');
+    part(svgEl('path', { d: 'M440,150 C470,150 480,120 515,112', stroke: nerveColor, 'stroke-width': 12, fill: 'none', 'stroke-linecap': 'round' }, svg), 'nerve');
+    if (S.nerve) { const x = svgEl('text', { x: 474, y: 146, 'font-size': 22, 'text-anchor': 'middle' }, svg); x.textContent = '✂️'; }
+    // brain
+    const brainOn = st >= 5 && lit && !S.nerve;
+    part(svgEl('ellipse', { cx: 548, cy: 100, rx: 44, ry: 34, fill: brainOn ? '#ffcc80' : '#f8bbd0', stroke: brainOn ? '#ef6c00' : '#ec407a', 'stroke-width': 3 }, svg), 'brain');
+    const bt = svgEl('text', { x: 548, y: 108, 'font-size': 24, 'text-anchor': 'middle' }, svg); bt.textContent = brainOn ? (S.lens ? '🌫️' : '🌳') : '🧠';
+    bt.classList.add('part'); bt.addEventListener('click', () => showPart('brain'));
+    // labels
+    const labels = [['עדשה', LENS_X, 228, 'lens'], ['אישון', 262, 96, 'pupil'], ['רשתית', 452, 232, 'retina'], ['עצב הראייה', 492, 192, 'nerve'], ['מוח', 548, 154, 'brain']];
+    for (const [t, x, y, k] of labels) { const el = svgEl('text', { x, y, 'font-size': 19, 'text-anchor': 'middle', fill: lit ? '#37474f' : '#eceff1', 'font-weight': 600 }, svg); el.textContent = t; part(el, k); }
+}
+
+const STEPS = [
+    '1. אור מהשמש פוגע בעץ.',
+    '2. העץ מחזיר את האור, וחלק ממנו מגיע אל העין ונכנס דרך האישון.',
+    '3. העדשה מרכזת את האור ויוצרת תמונה (הפוכה!) על הרשתית.',
+    '4. הרשתית קולטת את האור והופכת אותו לאותות עצביים.',
+    '5. עצב הראייה מעביר את האותות אל המוח.',
+    '6. המוח מפרש את האותות, ועכשיו רואים את העץ! 🌳'
+];
+function renderSteps(failAt, failMsg) {
+    const box = $('steps'); box.innerHTML = '';
+    STEPS.forEach((t, i) => {
+        const d = document.createElement('div');
+        let cls = 'step';
+        if (failAt !== undefined && i === failAt) { cls += ' fail'; d.textContent = failMsg; }
+        else { d.textContent = (i === 5 && S.lens && S.step >= 5) ? '6. המוח מקבל תמונה מטושטשת: רואים את העץ לא ברור 🌫️' : t; if (i < S.step) cls += ' done'; else if (i === S.step) cls += ' now'; }
+        d.className = cls; box.appendChild(d);
+        if (failAt !== undefined && i === failAt) return;
+    });
+}
+function play() {
+    clearTimeout(S.timer); S.step = 0; track('play');
+    if (S.nerve) track('play_nerve'); if (S.dark) track('play_dark'); if (S.lens) track('play_lens');
+    const next = () => {
+        drawInside();
+        if (S.dark && S.step === 0) { renderSteps(0, '🌑 אין אור: שום אור לא פוגע בעץ ולא מגיע ממנו אל העין. לא רואים כלום.'); return; }
+        if (S.nerve && S.step === 4) { renderSteps(4, '✂️ עצב הראייה פגוע: האותות לא מגיעים אל המוח, ולכן לא רואים, גם אם העין עצמה תקינה.'); return; }
+        renderSteps();
+        if (S.step < 5) { S.step++; S.timer = setTimeout(next, 1300); }
+        else { S.step = 6; renderSteps(); }
+    };
+    next();
+}
+function resetPlay() { clearTimeout(S.timer); S.step = -1; renderSteps(); drawInside(); }
+function toggle(btn, key, onTxt, offTxt) {
+    S[key] = !S[key]; btn.classList.toggle('on', S[key]); btn.textContent = S[key] ? onTxt : offTxt; resetPlay();
+}
+
+function initSim() {
+    $('bright').addEventListener('input', e => { S.bright = +e.target.value; track('bright'); drawFront(); });
+    $('playBtn').addEventListener('click', play);
+    $('darkBtn').addEventListener('click', () => toggle($('darkBtn'), 'dark', '💡 להדליק את האור', '🌑 לכבות את האור'));
+    $('nerveBtn').addEventListener('click', () => toggle($('nerveBtn'), 'nerve', '🩹 לרפא את עצב הראייה', '✂️ פגיעה בעצב הראייה'));
+    $('lensBtn').addEventListener('click', () => toggle($('lensBtn'), 'lens', '✨ עדשה צלולה', '🌫️ עדשה עכורה'));
+    drawFront(); drawInside(); renderSteps();
+}
+
+// ---- what-if questions (correct answer always o[0]) ----
+const QUESTIONS = [
+    { q: 'מה יקרה לאישון כשיש אור חזק?',
+      t: 'בציור "העין מבחוץ", הזיזי את פס התאורה ל"אור חזק".',
+      o: ['הוא יקטן', 'הוא יגדל', 'הוא ייעלם', 'הוא לא ישתנה'],
+      e: 'נכון! באור חזק האישון קטן ומכניס פחות אור. כך העין מוגנת מסנוור.' },
+    { q: 'ומה יקרה לאישון בחושך?',
+      t: 'הזיזי את פס התאורה ל"חושך".',
+      o: ['הוא יגדל, כדי להכניס יותר אור', 'הוא יקטן, כדי לשמור על העין', 'הוא ייסגר', 'הוא יהפוך לצבעוני'],
+      e: 'נכון! בחושך האישון גדל, וכך נכנס לעין כמה שיותר מהאור המעט שיש.' },
+    { q: 'מה התפקיד של העדשה?',
+      t: 'לחצי על העדשה בציור "העין מבפנים", והפעילי את תהליך הראייה.',
+      o: ['היא מרכזת את האור ויוצרת תמונה על הרשתית', 'היא קולטת את האור והופכת אותו לאותות', 'היא מעבירה את האותות למוח', 'היא נותנת לעין את הצבע שלה'],
+      e: 'נכון! העדשה שקופה. היא מרכזת את קרני האור, כך שעל הרשתית נוצרת תמונה ברורה.' },
+    { q: 'באיזה חלק של העין האור נקלט והופך לאותות עצביים?',
+      t: 'הפעילי את התהליך ושימי לב לשלב 4. אפשר גם ללחוץ על החלק הצבוע בכתום בדופן האחורית.',
+      o: ['ברשתית', 'באישון', 'בעדשה', 'בקשתית'],
+      e: 'נכון! הרשתית קולטת את האור (הגירוי) והופכת אותו לאותות עצביים.' },
+    { q: 'מה יקרה אם עצב הראייה ייפגע?',
+      t: 'לחצי על "✂️ פגיעה בעצב הראייה", ואז הפעילי את תהליך הראייה.',
+      o: ['האותות לא יגיעו למוח, ולא נראה, גם אם שאר העין תקינה', 'נראה כרגיל, כי העין תקינה', 'נראה רק בצבעים', 'האישון ייסגר'],
+      e: 'נכון! עצב הראייה מעביר את המידע מהרשתית אל המוח. בלעדיו המוח לא מקבל את המידע, ואנחנו לא רואים.' },
+    { q: 'מה יקרה אם נכבה את האור?',
+      t: 'לחצי על "🌑 לכבות את האור", ואז הפעילי את תהליך הראייה.',
+      o: ['לא נראה את העץ, כי אין אור שיגיע ממנו אל העין', 'נראה את העץ כרגיל', 'נראה את העץ, אבל בשחור־לבן', 'העין תפיק אור בעצמה'],
+      e: 'נכון! העץ אינו מקור אור. אנחנו רואים אותו רק כשאור פוגע בו ומוחזר ממנו אל העין. אור הוא תנאי הכרחי לראייה.' },
+    { q: 'מה יקרה אם העדשה תהיה עכורה (לא שקופה לגמרי)?',
+      t: 'לחצי על "🌫️ עדשה עכורה", ואז הפעילי את תהליך הראייה.',
+      o: ['נראה את העץ מטושטש', 'נראה את העץ ברור יותר', 'האישון יגדל מאוד', 'עצב הראייה ייפגע'],
+      e: 'נכון! העדשה צריכה להיות שקופה כדי למקד את האור. עדשה עכורה לא יוצרת תמונה ברורה על הרשתית, ולכן רואים מטושטש.' },
+    { q: 'מה הסדר הנכון של תהליך הראייה?',
+      t: 'הפעילי את תהליך הראייה וקראי את השלבים לפי הסדר.',
+      o: ['אור ← אישון ← עדשה ← רשתית ← עצב הראייה ← מוח', 'אור ← רשתית ← עדשה ← אישון ← מוח ← עצב הראייה', 'מוח ← עצב הראייה ← רשתית ← עדשה ← אישון ← אור', 'אור ← עדשה ← מוח ← אישון ← רשתית ← עצב הראייה'],
+      e: 'נכון! האור נכנס דרך האישון, העדשה מרכזת אותו על הרשתית, הרשתית הופכת אותו לאותות, ועצב הראייה מעביר אותם למוח.' },
+    { q: 'איך שומרים על העיניים ביום שמשי מאוד?',
+      t: 'חזרי להסבר בראש העמוד, בשורה של 🕶️.',
+      o: ['מרכיבים משקפי שמש ולא מסתכלים ישר אל השמש', 'מסתכלים אל השמש רק לרגע קצר', 'מרכיבים משקפי שמש רק בחושך', 'אין צורך לשמור, העין מסתדרת לבד'],
+      e: 'נכון! אור שמש חזק עלול לפגוע בעיניים. משקפי שמש מגינים עליהן, ואסור להסתכל ישר אל השמש.' }
+];
+
+let order = [], qi = 0, firstTry = 0, tries = 0;
+const used = new Set();
+function track(k) { used.add(k); }
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startQuestions() {
+    order = QUESTIONS.map((_, i) => i); qi = 0; firstTry = 0;
+    $('doneCard').classList.add('hidden'); $('qCard').classList.remove('hidden');
+    showQ();
+}
+function showQ() {
+    const Q = QUESTIONS[order[qi]]; tries = 0;
+    $('qProg').textContent = `שאלה ${qi + 1} מתוך ${order.length}`;
+    $('qText').textContent = Q.q;
+    $('qTry').textContent = '🔬 נסי בסימולציה: ' + Q.t;
+    $('qFb').className = 'feedback'; $('qFb').textContent = '';
+    $('nextBtn').classList.add('hidden');
+    const box = $('qOpts'); box.innerHTML = '';
+    shuffle(Q.o.map((text, i) => ({ text, right: i === 0 }))).forEach(op => {
+        const b = document.createElement('button');
+        b.className = 'opt'; b.textContent = op.text;
+        b.addEventListener('click', () => answer(b, op.right, Q));
+        box.appendChild(b);
+    });
+}
+function answer(btn, right, Q) {
+    tries++;
+    if (right) {
+        if (tries === 1) firstTry++;
+        btn.classList.add('right');
+        $('qOpts').querySelectorAll('.opt').forEach(b => b.disabled = true);
+        $('qFb').className = 'feedback good'; $('qFb').textContent = '✅ ' + Q.e;
+        $('nextBtn').classList.remove('hidden');
+        $('nextBtn').textContent = qi + 1 < order.length ? 'לשאלה הבאה ←' : 'לסיום ←';
+    } else {
+        btn.classList.add('wrong'); btn.disabled = true;
+        $('qFb').className = 'feedback bad';
+        $('qFb').textContent = '🤔 לא בדיוק. ' + Q.t + ' ואז נסי לענות שוב.';
+    }
+}
+$('nextBtn').addEventListener('click', () => {
+    qi++;
+    if (qi < order.length) { showQ(); return; }
+    $('qCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+    $('doneScore').textContent = `${firstTry} / ${order.length}`;
+    $('doneMsg').textContent = firstTry === order.length
+        ? DONE_MSG
+        : 'כל הכבוד על הניסוי! כדאי לענות שוב ולנסות לקלוע בניסיון הראשון.';
+    try { const best = +localStorage.getItem(APP_ID + '-best') || 0; if (firstTry > best) localStorage.setItem(APP_ID + '-best', firstTry); } catch (e) {}
+    if (typeof saveAppScore === 'function') saveAppScore(APP_ID, firstTry, order.length);
+    $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('againBtn').addEventListener('click', () => { startQuestions(); $('qCard').scrollIntoView({ behavior: 'smooth' }); });
+
+$('startBtn').addEventListener('click', () => {
+    $('simCard').classList.remove('hidden');
+    $('intro').querySelector('.center').classList.add('hidden');
+    startQuestions();
+    $('simCard').scrollIntoView({ behavior: 'smooth' });
+});
+
+if (typeof initSim === 'function') initSim();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
