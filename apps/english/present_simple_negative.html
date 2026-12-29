@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Present Simple Negative – don't / doesn't</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #fce4ec 55%, #fff8e1 100%);
+            min-height: 100vh; padding: 12px; color: #2d3436;
+        }
+        .app-container { max-width: 760px; margin: 0 auto; }
+        .back-link { display: inline-block; margin-bottom: 10px; color: #1565c0; text-decoration: none; font-weight: 600; }
+        .app-header {
+            text-align: center; padding: 20px 15px; border-radius: 20px; color: white; margin-bottom: 15px;
+            background: linear-gradient(135deg, #1565c0, #d81b60);
+            box-shadow: 0 4px 15px rgba(21,101,192,0.3);
+        }
+        .app-header h1 { font-size: 1.6em; font-weight: 800; direction: ltr; }
+        .app-header p { font-size: 0.95em; opacity: 0.92; margin-top: 5px; }
+        .en { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+        .btn {
+            font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px;
+            padding: 12px 20px; cursor: pointer; transition: transform 0.15s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: #1565c0; color: white; }
+        .btn-pink { background: #d81b60; color: white; }
+        .btn-orange { background: #fb8c00; color: white; }
+        .btn-light { background: white; color: #2d3436; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+        .menu-card {
+            background: white; border-radius: 16px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            cursor: pointer; border: none; border-right: 6px solid var(--c, #1565c0);
+            display: flex; flex-direction: column; gap: 4px; font-family: inherit; text-align: right;
+            transition: transform 0.15s;
+        }
+        .menu-card:hover { transform: translateY(-3px); }
+        .menu-card .m-icon { font-size: 1.9em; }
+        .menu-card .m-title { font-weight: 700; font-size: 1.1em; }
+        .menu-card .m-desc { font-size: 0.88em; color: #636e72; }
+        .menu-card .m-best { font-size: 0.8em; color: #2e7d32; font-weight: 600; }
+        .panel { background: white; border-radius: 18px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 14px; }
+        .panel h2 { font-size: 1.25em; margin-bottom: 10px; color: #1565c0; }
+        .panel h3 { font-size: 1.05em; margin: 14px 0 8px; color: #ad1457; }
+        .panel p { line-height: 1.6; }
+        .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .col-box { border-radius: 14px; padding: 12px; text-align: center; }
+        .col-box.dont { background: #e3f2fd; border: 2px solid #64b5f6; }
+        .col-box.doesnt { background: #fce4ec; border: 2px solid #f06292; }
+        .col-box .big { font-size: 1.7em; font-weight: 800; direction: ltr; }
+        .col-box.dont .big { color: #1565c0; }
+        .col-box.doesnt .big { color: #ad1457; }
+        .col-box .who { font-size: 1.15em; font-weight: 700; direction: ltr; margin: 6px 0; }
+        .col-box .ex { font-size: 0.88em; color: #455a64; direction: ltr; line-height: 1.5; }
+        .col-box .heb { font-size: 0.85em; color: #546e7a; margin-top: 4px; }
+        .formula {
+            direction: ltr; text-align: center; background: #fffde7; border: 2px dashed #fbc02d; border-radius: 12px;
+            padding: 10px; font-weight: 700; font-size: 1.05em; margin: 10px 0;
+        }
+        .formula .heb { direction: rtl; display: block; font-weight: 500; font-size: 0.85em; color: #6d4c41; margin-top: 4px; }
+        table.verbs { width: 100%; border-collapse: collapse; direction: ltr; font-size: 0.95em; }
+        table.verbs th, table.verbs td { border-bottom: 1px solid #eceff1; padding: 7px 6px; text-align: left; }
+        table.verbs th { color: #607d8b; font-weight: 600; font-size: 0.85em; }
+        table.verbs .neg { color: #ad1457; font-weight: 700; }
+        .mistakes { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .mistakes li { background: #fafafa; border-radius: 10px; padding: 8px 10px; }
+        .mistakes .bad { color: #c62828; text-decoration: line-through; direction: ltr; display: inline-block; }
+        .mistakes .good { color: #2e7d32; font-weight: 700; direction: ltr; display: inline-block; }
+        .mistakes .why { display: block; font-size: 0.85em; color: #607d8b; margin-top: 2px; }
+        .progress-container { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 0.9em; color: #546e7a; }
+        .progress-bar { flex: 1; height: 10px; background: #eceff1; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #1565c0, #d81b60); width: 0; transition: width 0.3s; }
+        .q-label { font-size: 0.9em; color: #78909c; margin-bottom: 6px; }
+        .question-text {
+            direction: ltr; text-align: center; font-size: 1.35em; font-weight: 700; margin: 8px 0 16px; line-height: 1.5;
+        }
+        .question-text .blank { display: inline-block; min-width: 70px; border-bottom: 3px solid #d81b60; }
+        .options { display: grid; gap: 10px; }
+        .options.two { grid-template-columns: 1fr 1fr; }
+        .option-btn {
+            font-family: inherit; font-size: 1.1em; background: white; border: 2px solid #cfd8dc; border-radius: 14px;
+            padding: 12px; cursor: pointer; direction: ltr; text-align: center;
+        }
+        .option-btn.heb { direction: rtl; }
+        .option-btn:hover:not(:disabled) { border-color: #1565c0; background: #e3f2fd; }
+        .option-btn.correct { background: #e8f5e9; border-color: #43a047; font-weight: 700; }
+        .option-btn.wrong { background: #ffebee; border-color: #e53935; }
+        .option-btn:disabled { cursor: default; }
+        .explanation { margin-top: 14px; padding: 12px; border-radius: 12px; line-height: 1.6; display: none; }
+        .explanation.ok { background: #e8f5e9; display: block; }
+        .explanation.no { background: #fff3e0; display: block; }
+        .next-row { text-align: center; margin-top: 14px; }
+        .type-input {
+            width: 100%; font-family: inherit; font-size: 1.15em; padding: 12px; border-radius: 12px;
+            border: 2px solid #cfd8dc; direction: ltr; text-align: left;
+        }
+        .type-input:focus { outline: none; border-color: #1565c0; }
+        .result-box { text-align: center; }
+        .result-box .score { font-size: 2.6em; font-weight: 800; color: #1565c0; margin: 10px 0; }
+        .result-box ul { text-align: right; margin: 12px 0; padding-right: 18px; line-height: 1.7; }
+        .row-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+        @media (max-width: 480px) {
+            .app-header h1 { font-size: 1.3em; }
+            .question-text { font-size: 1.15em; }
+            .col-box .big { font-size: 1.35em; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+    <div class="app-header">
+        <h1>Present Simple Negative</h1>
+        <p>מפה קצרה, תרגולים ומבחן לבוחן באנגלית</p>
+    </div>
+    <div id="main"></div>
+</div>
+
+<script>
+const APP_ID = 'eng6-present-simple-negative';
+
+/* ---------- עזרים ---------- */
+function shuffle(a) {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    return b;
+}
+function pick(arr, n) { return shuffle(arr).slice(0, n); }
+function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function getBest(key) {
+    try { return JSON.parse(localStorage.getItem('psn_best_' + key) || 'null'); } catch (e) { return null; }
+}
+function setBest(key, val) {
+    try {
+        const prev = getBest(key);
+        if (!prev || val.pct > prev.pct) localStorage.setItem('psn_best_' + key, JSON.stringify(val));
+    } catch (e) {}
+}
+const $main = () => document.getElementById('main');
+// עוטף מילים באנגלית בתוך טקסט עברי ב-<bdi>, כדי שהמשפט לא יתבלגן
+const LATIN = /[A-Za-z][A-Za-z0-9'’ \/·=+,-]*[A-Za-z0-9'’.!?]|[A-Za-z]/g;
+const SKIP = '.en, bdi, .question-text, table, .option-btn:not(.heb), .big, .who, .ex, .bad, .good, .formula, h1, script, style';
+function fixBidi(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (w.nextNode()) {
+        const n = w.currentNode;
+        if (!/[\u0590-\u05FF]/.test(n.nodeValue) || !/[A-Za-z]/.test(n.nodeValue)) continue;
+        if (n.parentElement.closest(SKIP)) continue;
+        nodes.push(n);
+    }
+    nodes.forEach(n => {
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        n.nodeValue.replace(LATIN, (m, i) => {
+            if (i > last) frag.appendChild(document.createTextNode(n.nodeValue.slice(last, i)));
+            const b = document.createElement('bdi'); b.dir = 'ltr'; b.textContent = m; frag.appendChild(b);
+            last = i + m.length;
+        });
+        if (last < n.nodeValue.length) frag.appendChild(document.createTextNode(n.nodeValue.slice(last)));
+        n.parentNode.replaceChild(frag, n);
+    });
+}
+new MutationObserver(() => fixBidi(document.getElementById('main')))
+    .observe(document.getElementById('main'), { childList: true, subtree: true });
+
+/* ---------- מאגר 1: don't או doesn't ---------- */
+// who = מי זה בעצם (כדי להסביר למה)
+const FILL = [
+    { s: "I ___ like tea.", a: "don't", who: "I" },
+    { s: "She ___ watch TV in the morning.", a: "doesn't", who: "she" },
+    { s: "My brother ___ play football.", a: "doesn't", who: "My brother = he" },
+    { s: "We ___ go to school on Saturday.", a: "don't", who: "we" },
+    { s: "They ___ live in Tel Aviv.", a: "don't", who: "they" },
+    { s: "The cat ___ eat vegetables.", a: "doesn't", who: "The cat = it" },
+    { s: "You ___ need a pen.", a: "don't", who: "you" },
+    { s: "Dana and Noa ___ ride bikes.", a: "don't", who: "Dana and Noa = they" },
+    { s: "My mother ___ drink coffee.", a: "doesn't", who: "My mother = she" },
+    { s: "He ___ have a dog.", a: "doesn't", who: "he" },
+    { s: "It ___ rain in the summer.", a: "doesn't", who: "it" },
+    { s: "My friends ___ speak French.", a: "don't", who: "My friends = they" },
+    { s: "Tom ___ study on Fridays.", a: "doesn't", who: "Tom = he" },
+    { s: "The children ___ wear uniforms.", a: "don't", who: "The children = they (children זה רבים!)" },
+    { s: "My dad ___ cook dinner.", a: "doesn't", who: "My dad = he" },
+    { s: "My sister and I ___ fight.", a: "don't", who: "My sister and I = we" },
+    { s: "The bus ___ stop here.", a: "doesn't", who: "The bus = it" },
+    { s: "Cows ___ eat meat.", a: "don't", who: "Cows = they" },
+    { s: "Our teacher ___ give homework on Fridays.", a: "doesn't", who: "Our teacher = she / he" },
+    { s: "The shop ___ open on Saturday.", a: "doesn't", who: "The shop = it" },
+    { s: "People ___ live on the Moon.", a: "don't", who: "People = they (people זה רבים!)" },
+    { s: "My grandparents ___ use computers.", a: "don't", who: "My grandparents = they" },
+    { s: "The baby ___ sleep at night.", a: "doesn't", who: "The baby = he / she" },
+    { s: "You and Ben ___ sit together.", a: "don't", who: "You and Ben = you (רבים)" },
+    { s: "My phone ___ work.", a: "doesn't", who: "My phone = it" },
+    { s: "Our dogs ___ like the rain.", a: "don't", who: "Our dogs = they" }
+];
+function fillItem(f) {
+    const other = f.a === "don't" ? "doesn't" : "don't";
+    const rule = f.a === "doesn't" ? "he / she / it הולכים עם doesn't." : "I / you / we / they הולכים עם don't.";
+    return {
+        kind: 'fill',
+        q: f.s,
+        o: [f.a, other],
+        e: `${f.who}. ${rule}`
+    };
+}
+
+/* ---------- מאגר 2: להפוך משפט לשלילה ---------- */
+// t = גוף שלישי יחיד (he/she/it)
+const NEG = [
+    { sub: "She", t: 1, v: "plays", b: "play", r: "tennis." },
+    { sub: "He", t: 1, v: "goes", b: "go", r: "to school by bus." },
+    { sub: "My sister", t: 1, v: "watches", b: "watch", r: "cartoons." },
+    { sub: "Tom", t: 1, v: "studies", b: "study", r: "English every day." },
+    { sub: "The dog", t: 1, v: "has", b: "have", r: "a long tail." },
+    { sub: "Dana", t: 1, v: "does", b: "do", r: "her homework after lunch." },
+    { sub: "My dad", t: 1, v: "fixes", b: "fix", r: "cars." },
+    { sub: "The bird", t: 1, v: "flies", b: "fly", r: "south in winter." },
+    { sub: "Noa", t: 1, v: "washes", b: "wash", r: "the dishes." },
+    { sub: "The shop", t: 1, v: "closes", b: "close", r: "at eight." },
+    { sub: "My brother", t: 1, v: "likes", b: "like", r: "spiders." },
+    { sub: "We", t: 0, v: "eat", b: "eat", r: "pizza on Fridays." },
+    { sub: "They", t: 0, v: "live", b: "live", r: "near the sea." },
+    { sub: "I", t: 0, v: "read", b: "read", r: "comics." },
+    { sub: "You", t: 0, v: "walk", b: "walk", r: "to school." },
+    { sub: "The kids", t: 0, v: "play", b: "play", r: "outside." },
+    { sub: "My parents", t: 0, v: "work", b: "work", r: "at night." },
+    { sub: "Ben and Yoav", t: 0, v: "have", b: "have", r: "a cat." }
+];
+function negCorrect(n) { return `${n.sub} ${n.t ? "doesn't" : "don't"} ${n.b} ${n.r}`; }
+function negItem(n) {
+    const pos = `${n.sub} ${n.v} ${n.r}`;
+    const right = negCorrect(n);
+    let wrongs;
+    if (n.t) {
+        wrongs = [`${n.sub} don't ${n.b} ${n.r}`, `${n.sub} doesn't ${n.v} ${n.r}`, `${n.sub} not ${n.v} ${n.r}`];
+    } else {
+        wrongs = [`${n.sub} doesn't ${n.b} ${n.r}`, `${n.sub} not ${n.b} ${n.r}`, `${n.sub} doesn't ${n.b === 'have' ? 'has' : n.b + 's'} ${n.r}`];
+    }
+    const e = n.t
+        ? `${n.sub} הוא he / she / it, ולכן doesn't. הפועל חוזר לצורה הבסיסית: ${n.b} (ולא ${n.v}).`
+        : `${n.sub} הוא I / you / we / they, ולכן don't. הפועל נשאר ${n.b}.`;
+    return { kind: 'neg', pos, q: pos, o: [right, ...wrongs], e };
+}
+
+/* ---------- מאגר 3: נכון או לא נכון ---------- */
+const TF = [
+    { s: "He doesn't likes milk.", ok: 0, fix: "He doesn't like milk.", why: "אחרי doesn't הפועל בלי s." },
+    { s: "They don't play chess.", ok: 1, why: "They הולך עם don't, והפועל בצורה הבסיסית." },
+    { s: "She don't eat meat.", ok: 0, fix: "She doesn't eat meat.", why: "She הולך עם doesn't." },
+    { s: "I doesn't know.", ok: 0, fix: "I don't know.", why: "I הולך עם don't (גם אם זה אדם אחד!)." },
+    { s: "My cat doesn't drink milk.", ok: 1, why: "My cat = it הולך עם doesn't." },
+    { s: "We doesn't have class today.", ok: 0, fix: "We don't have class today.", why: "We הולך עם don't." },
+    { s: "The boys don't watch TV.", ok: 1, why: "The boys = they הולך עם don't." },
+    { s: "He not swims.", ok: 0, fix: "He doesn't swim.", why: "באנגלית צריך עוזר: doesn't. לא כותבים רק not." },
+    { s: "My mom doesn't has a car.", ok: 0, fix: "My mom doesn't have a car.", why: "אחרי doesn't כותבים have ולא has." },
+    { s: "You don't need help.", ok: 1, why: "You הולך עם don't." },
+    { s: "It doesn't work.", ok: 1, why: "It הולך עם doesn't, work בלי s." },
+    { s: "Dana doesn't goes to the park.", ok: 0, fix: "Dana doesn't go to the park.", why: "אחרי doesn't כותבים go ולא goes." },
+    { s: "My friends doesn't like rain.", ok: 0, fix: "My friends don't like rain.", why: "My friends = they הולך עם don't." },
+    { s: "The teacher doesn't speak Hebrew in class.", ok: 1, why: "The teacher = she / he הולך עם doesn't." },
+    { s: "I don't plays the guitar.", ok: 0, fix: "I don't play the guitar.", why: "אחרי don't הפועל תמיד בצורה הבסיסית." },
+    { s: "The children doesn't go to bed late.", ok: 0, fix: "The children don't go to bed late.", why: "children זה רבים = they הולך עם don't." },
+    { s: "She doesn't study on Saturday.", ok: 1, why: "She הולך עם doesn't, ו־study בלי s." },
+    { s: "My brother doesn't do his homework.", ok: 1, why: "אחרי doesn't כותבים do ולא does." }
+];
+function tfItem(t) {
+    return {
+        kind: 'tf',
+        q: t.s,
+        o: t.ok ? ['נכון ✔️', 'לא נכון ❌'] : ['לא נכון ❌', 'נכון ✔️'],
+        okFirst: !!t.ok,
+        fix: t.ok ? '' : t.fix,
+        e: t.ok ? `המשפט נכון. ${t.why}` : `המשפט לא נכון. ${t.why}`
+    };
+}
+
+/* ---------- תפריט ---------- */
+const MODES = {
+    map:   { icon: '🗺️', title: "מפה: don't או doesn't", desc: 'הכלל בקצרה, פעלים שמשתנים וטעויות נפוצות', c: '#fbc02d' },
+    fill:  { icon: '🔤', title: "בחרי don't / doesn't", desc: '12 משפטים: מי עושה את הפעולה?', c: '#1565c0' },
+    neg:   { icon: '🔄', title: 'הפכי לשלילה', desc: '10 משפטים: בחרי את המשפט השלילי הנכון', c: '#8e24aa' },
+    tf:    { icon: '🕵️', title: 'מצאי את הטעות', desc: '12 משפטים: נכון או לא נכון?', c: '#00897b' },
+    type:  { icon: '⌨️', title: 'כתבי בעצמך', desc: '8 משפטים: כותבים את השלילה במקלדת', c: '#fb8c00' },
+    final: { icon: '🏆', title: 'מבחן מסכם', desc: '20 שאלות מכל הסוגים + כוכבים', c: '#d81b60' }
+};
+function renderMenu() {
+    const cards = Object.entries(MODES).map(([k, m]) => {
+        const best = getBest(k);
+        return `<button class="menu-card" style="--c:${m.c}" onclick="startMode('${k}')">
+            <span class="m-icon">${m.icon}</span>
+            <span class="m-title">${m.title}</span>
+            <span class="m-desc">${m.desc}</span>
+            ${best ? `<span class="m-best">⭐ הכי טוב: ${best.score}/${best.total}</span>` : ''}
+        </button>`;
+    }).join('');
+    $main().innerHTML = `<div class="menu-grid">${cards}</div>`;
+    window.scrollTo(0, 0);
+}
+function startMode(k) {
+    if (k === 'map') return renderMap();
+    if (k === 'fill') return runQuiz('fill', pick(FILL, 12).map(fillItem));
+    if (k === 'neg') return runQuiz('neg', pick(NEG, 10).map(negItem));
+    if (k === 'tf') return runQuiz('tf', pick(TF, 12).map(tfItem));
+    if (k === 'type') return runTyping(pick(NEG, 8));
+    if (k === 'final') {
+        const items = shuffle([
+            ...pick(FILL, 7).map(fillItem),
+            ...pick(NEG, 7).map(negItem),
+            ...pick(TF, 6).map(tfItem)
+        ]);
+        return runQuiz('final', items);
+    }
+}
+
+/* ---------- המפה ---------- */
+function renderMap() {
+    $main().innerHTML = `
+    <div class="panel">
+        <h2>🗺️ מתי don't ומתי doesn't?</h2>
+        <div class="two-cols">
+            <div class="col-box dont">
+                <div class="big">don't</div>
+                <div class="heb">= do not</div>
+                <div class="who">I · you · we · they</div>
+                <div class="ex">my parents · the kids<br>Dana and Noa · people</div>
+                <div class="heb">אני, אתה/את, או יותר מאחד</div>
+            </div>
+            <div class="col-box doesnt">
+                <div class="big">doesn't</div>
+                <div class="heb">= does not</div>
+                <div class="who">he · she · it</div>
+                <div class="ex">my mom · Tom<br>the dog · the bus</div>
+                <div class="heb">אדם אחד, חיה אחת או דבר אחד</div>
+            </div>
+        </div>
+        <div class="formula">
+            Subject + don't / doesn't + verb (no s)
+            <span class="heb">אחרי don't ו־doesn't הפועל תמיד בצורה הבסיסית, בלי s.</span>
+        </div>
+        <p>💡 <b>הטריק:</b> ה־s "קופצת" מהפועל אל doesn't. <span class="en">She play<b>s</b> → She doe<b>s</b>n't play</span>. ב־doesn't כבר יש s, אז הפועל לא צריך עוד אחת.</p>
+
+        <h3>פעלים שמשתנים (צריך לזכור)</h3>
+        <table class="verbs">
+            <tr><th>positive</th><th>negative</th></tr>
+            <tr><td>She plays</td><td class="neg">She doesn't play</td></tr>
+            <tr><td>He goes</td><td class="neg">He doesn't go</td></tr>
+            <tr><td>She watches</td><td class="neg">She doesn't watch</td></tr>
+            <tr><td>He studies</td><td class="neg">He doesn't study</td></tr>
+            <tr><td>It flies</td><td class="neg">It doesn't fly</td></tr>
+            <tr><td>She has</td><td class="neg">She doesn't have</td></tr>
+            <tr><td>He does</td><td class="neg">He doesn't do</td></tr>
+        </table>
+
+        <h3>טעויות נפוצות</h3>
+        <ul class="mistakes">
+            <li>❌ <span class="bad">She doesn't plays</span> ✔️ <span class="good">She doesn't play</span><span class="why">אחרי doesn't אין s בפועל.</span></li>
+            <li>❌ <span class="bad">He don't like</span> ✔️ <span class="good">He doesn't like</span><span class="why">he / she / it תמיד עם doesn't.</span></li>
+            <li>❌ <span class="bad">I doesn't know</span> ✔️ <span class="good">I don't know</span><span class="why">I הולך עם don't, למרות שזה אדם אחד.</span></li>
+            <li>❌ <span class="bad">He not swims</span> ✔️ <span class="good">He doesn't swim</span><span class="why">אי אפשר רק not. צריך don't או doesn't.</span></li>
+            <li>❌ <span class="bad">The children doesn't</span> ✔️ <span class="good">The children don't</span><span class="why">children ו־people הם רבים, כמו they.</span></li>
+        </ul>
+    </div>
+    <div class="row-btns">
+        <button class="btn btn-primary" onclick="startMode('fill')">לתרגול הראשון ←</button>
+        <button class="btn btn-light" onclick="renderMenu()">לתפריט</button>
+    </div>`;
+    window.scrollTo(0, 0);
+}
+
+/* ---------- מנוע שאלות אמריקאיות ---------- */
+let Q = null;
+function runQuiz(mode, items) {
+    Q = { mode, items, i: 0, score: 0, wrong: [] };
+    showQ();
+}
+function showQ() {
+    const item = Q.items[Q.i];
+    const total = Q.items.length;
+    // נכון/לא נכון בסדר קבוע; השאר מעורבבים
+    let opts;
+    if (item.kind === 'tf') {
+        opts = [{ t: 'נכון ✔️', ok: item.okFirst }, { t: 'לא נכון ❌', ok: !item.okFirst }];
+    } else {
+        opts = shuffle(item.o.map((t, k) => ({ t, ok: k === 0 })));
+    }
+    Q.opts = opts;
+    let label, qHTML;
+    if (item.kind === 'fill') {
+        label = "השלימי: don't או doesn't?";
+        const [a, b] = item.q.split('___');
+        qHTML = `${escapeHTML(a)}<span class="blank">&nbsp;</span>${escapeHTML(b)}`;
+    } else if (item.kind === 'neg') {
+        label = 'בחרי את המשפט בשלילה:';
+        qHTML = escapeHTML(item.q);
+    } else {
+        label = 'המשפט נכון או לא נכון?';
+        qHTML = escapeHTML(item.q);
+    }
+    const two = item.kind !== 'neg';
+    $main().innerHTML = `
+    <div class="panel">
+        <div class="progress-container">
+            <span>${Q.i + 1} / ${total}</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:${(Q.i / total) * 100}%"></div></div>
+            <span>✅ ${Q.score}</span>
+        </div>
+        <div class="q-label">${MODES[Q.mode].icon} ${label}</div>
+        <div class="question-text">${qHTML}</div>
+        <div class="options ${two ? 'two' : ''}">
+            ${opts.map((o, k) => `<button class="option-btn ${item.kind === 'tf' ? 'heb' : ''}" onclick="answer(${k})">${escapeHTML(o.t)}</button>`).join('')}
+        </div>
+        <div class="explanation" id="ex"></div>
+        <div class="next-row" id="next"></div>
+    </div>
+    <div class="row-btns"><button class="btn btn-light" onclick="renderMenu()">לתפריט</button></div>`;
+    window.scrollTo(0, 0);
+}
+function answer(k) {
+    const item = Q.items[Q.i];
+    const btns = document.querySelectorAll('.option-btn');
+    btns.forEach((b, j) => {
+        b.disabled = true;
+        if (Q.opts[j].ok) b.classList.add('correct');
+    });
+    const ex = document.getElementById('ex');
+    if (Q.opts[k].ok) {
+        Q.score++;
+        ex.className = 'explanation ok';
+        ex.innerHTML = '✅ <b>נכון!</b> ' + (item.fix ? '<br><b>הנכון: <span class="en">' + escapeHTML(item.fix) + '</span></b><br>' : '') + escapeHTML(item.e);
+    } else {
+        btns[k].classList.add('wrong');
+        Q.wrong.push(item);
+        ex.className = 'explanation no';
+        const right = item.kind === 'tf' ? '' : '<b>התשובה הנכונה: <span class="en">' + escapeHTML(item.o[0]) + '</span></b><br>';
+        const fixLine = item.fix ? '<b>הנכון: <span class="en">' + escapeHTML(item.fix) + '</span></b><br>' : '';
+        ex.innerHTML = '❌ ' + right + fixLine + escapeHTML(item.e);
+    }
+    const last = Q.i === Q.items.length - 1;
+    document.getElementById('next').innerHTML =
+        `<button class="btn btn-primary" onclick="${last ? 'finishQuiz()' : 'nextQ()'}">${last ? 'לסיכום' : 'הבאה ←'}</button>`;
+}
+function nextQ() { Q.i++; showQ(); }
+function finishQuiz() {
+    const total = Q.items.length;
+    const pct = Math.round((Q.score / total) * 100);
+    if (!Q.retry) setBest(Q.mode, { score: Q.score, total, pct });
+    if (Q.mode === 'final' && !Q.retry && typeof saveAppScore === 'function') saveAppScore(APP_ID, Q.score, total);
+    renderResult(Q.score, total, pct, Q.wrong.map(w => w.kind === 'tf'
+        ? `<li><span class="en">${escapeHTML(w.q)}</span><br>${w.fix ? `✔️ <span class="en">${escapeHTML(w.fix)}</span>` : '✔️ המשפט נכון'}</li>`
+        : `<li><span class="en">${escapeHTML(w.kind === 'neg' ? w.pos : w.q)}</span><br>✔️ <span class="en">${escapeHTML(w.o[0])}</span></li>`), Q.wrong.length > 0);
+}
+function retryWrong() {
+    const items = shuffle(Q.wrong);
+    const mode = Q.mode;
+    Q = { mode, items, i: 0, score: 0, wrong: [], retry: true };
+    showQ();
+}
+function renderResult(score, total, pct, mistakesHTML, canRetry, retryFn) {
+    const msg = pct === 100 ? 'מושלם! 🌟' : pct >= 80 ? 'כל הכבוד! 💪' : pct >= 60 ? 'יפה, עוד קצת תרגול 🙂' : 'כדאי לחזור למפה ולנסות שוב 📘';
+    $main().innerHTML = `
+    <div class="panel result-box">
+        <h2>${msg}</h2>
+        <div class="score">${score} / ${total}</div>
+        ${mistakesHTML.length ? `<h3>מה כדאי לחזור עליו:</h3><ul>${mistakesHTML.join('')}</ul>` : ''}
+        <div class="row-btns">
+            ${canRetry ? `<button class="btn btn-orange" onclick="${retryFn || 'retryWrong()'}">לתרגל שוב את הטעויות</button>` : ''}
+            <button class="btn btn-primary" onclick="renderMenu()">לתפריט</button>
+            <button class="btn btn-light" onclick="renderMap()">למפה</button>
+        </div>
+    </div>`;
+    window.scrollTo(0, 0);
+}
+
+/* ---------- כתיבה חופשית ---------- */
+function norm(s) {
+    return String(s).toLowerCase()
+        .replace(/[’‘`´]/g, "'")
+        .replace(/\bdoes not\b/g, "doesn't").replace(/\bdo not\b/g, "don't")
+        .replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+let T = null;
+function runTyping(list, retry) {
+    T = { list, i: 0, score: 0, wrong: [], retry: !!retry, done: false };
+    showT();
+}
+function showT() {
+    const n = T.list[T.i];
+    const total = T.list.length;
+    T.done = false;
+    $main().innerHTML = `
+    <div class="panel">
+        <div class="progress-container">
+            <span>${T.i + 1} / ${total}</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:${(T.i / total) * 100}%"></div></div>
+            <span>✅ ${T.score}</span>
+        </div>
+        <div class="q-label">⌨️ כתבי את המשפט בשלילה:</div>
+        <div class="question-text">${escapeHTML(`${n.sub} ${n.v} ${n.r}`)}</div>
+        <input class="type-input" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${escapeHTML(n.sub)} ...">
+        <div class="next-row"><button class="btn btn-primary" id="tbtn" onclick="checkT()">בדיקה</button></div>
+        <div class="explanation" id="ex"></div>
+    </div>
+    <div class="row-btns"><button class="btn btn-light" onclick="renderMenu()">לתפריט</button></div>`;
+    const inp = document.getElementById('tin');
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); T.done ? nextT() : checkT(); } });
+    inp.focus();
+    window.scrollTo(0, 0);
+}
+function checkT() {
+    if (T.done) return;
+    const n = T.list[T.i];
+    const inp = document.getElementById('tin');
+    const val = inp.value;
+    if (!val.trim()) { inp.focus(); return; }
+    T.done = true;
+    inp.disabled = true;
+    const right = negCorrect(n);
+    const ex = document.getElementById('ex');
+    const why = n.t
+        ? `${n.sub} הולך עם doesn't, והפועל חוזר לצורה הבסיסית: ${n.b} (ולא ${n.v}).`
+        : `${n.sub} הולך עם don't, והפועל נשאר ${n.b}.`;
+    if (norm(val) === norm(right)) {
+        T.score++;
+        ex.className = 'explanation ok';
+        ex.innerHTML = '✅ <b>נכון!</b> ' + escapeHTML(why);
+    } else {
+        T.wrong.push(n);
+        ex.className = 'explanation no';
+        ex.innerHTML = `❌ כתבת: <span class="en">${escapeHTML(val)}</span><br><b>הנכון: <span class="en">${escapeHTML(right)}</span></b><br>${escapeHTML(why)}`;
+    }
+    const last = T.i === T.list.length - 1;
+    const b = document.getElementById('tbtn');
+    b.textContent = last ? 'לסיכום' : 'הבאה ←';
+    b.setAttribute('onclick', last ? 'finishT()' : 'nextT()');
+    b.focus();
+}
+function nextT() {
+    if (T.i === T.list.length - 1) return finishT();
+    T.i++; showT();
+}
+function finishT() {
+    const total = T.list.length;
+    const pct = Math.round((T.score / total) * 100);
+    if (!T.retry) setBest('type', { score: T.score, total, pct });
+    renderResult(T.score, total, pct,
+        T.wrong.map(n => `<li><span class="en">${escapeHTML(`${n.sub} ${n.v} ${n.r}`)}</span><br>✔️ <span class="en">${escapeHTML(negCorrect(n))}</span></li>`),
+        T.wrong.length > 0, 'runTyping(shuffle(T.wrong), true)');
+}
+
+fixBidi(document.querySelector('.app-header'));
+renderMenu();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
