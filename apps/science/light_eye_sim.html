@@ -108,6 +108,7 @@ svg { width: 100%; height: auto; display: block; touch-action: none; user-select
             <li>🔍 <b>מבפנים:</b> <b>העדשה</b> מרכזת את האור ויוצרת תמונה על הרשתית. <b>הרשתית</b> היא שכבה בדופן האחורית של העין: היא קולטת את האור והופכת אותו לאותות עצביים. <b>עצב הראייה</b> מעביר את האותות אל המוח.</li>
             <li>🧠 <b>המוח</b> מעבד את המידע ומפרש אותו, ורק אז אנחנו "רואים".</li>
             <li>🕶️ <b>שומרים על העיניים:</b> לא מסתכלים ישר אל השמש, מרכיבים משקפי שמש ומשקפי מגן, ועושים בדיקת ראייה. משקפיים ועדשות מגע משפרים את הראייה.</li>
+            <li>🙃 <b>תמונה הפוכה:</b> האור מתקדם בקווים ישרים, ולכן הקרניים מראש העץ ומהגזע מצטלבות בעדשה. התמונה על הרשתית יוצאת הפוכה, והמוח מפרש אותה כך שאנחנו רואים את העולם ישר.</li>
             <li class="def">🔁 <b>תהליך הראייה:</b> אור ← אישון ← עדשה ← רשתית ← עצב הראייה ← מוח</li>
         </ul>
         <p class="tip" style="margin-top:10px">בסימולציה אפשר ללחוץ על כל חלק בעין כדי לקרוא עליו, לשנות את התאורה, ולהפעיל את תהליך הראייה שלב אחרי שלב.</p>
@@ -133,7 +134,7 @@ svg { width: 100%; height: auto; display: block; touch-action: none; user-select
         <div class="info" id="info">👆 לחצי על חלק בעין כדי לקרוא מה התפקיד שלו.</div>
         <div class="controls">
             <div class="row">
-                <button class="btn btn-primary" id="playBtn">▶️ להפעיל את תהליך הראייה</button>
+                <button class="btn btn-primary" id="playBtn">▶️ להתחיל את תהליך הראייה</button>
             </div>
             <div class="row">
                 <span class="lbl" style="font-weight:600">מה יקרה אם...</span>
@@ -180,7 +181,7 @@ function svgEl(tag, attrs, parent) {
 }
 
 // ---- simulation ----
-const S = { bright: 5, dark: false, nerve: false, lens: false, step: -1, timer: null };
+const S = { bright: 5, dark: false, nerve: false, lens: false, step: -1, failed: false };
 const PARTS = {
     eyebrow: ['גבה', 'השערות שמעל העין. הגבה עוזרת שזיעה ומים מהמצח לא יזלגו לתוך העין.'],
     lid: ['עפעף', 'מכסה את העין ומגן עליה. כשממצמצים, העפעף מנקה ומרטיב את העין, ונסגר מהר כשמשהו מתקרב.'],
@@ -226,31 +227,45 @@ function drawInside() {
     svgEl('rect', { x: 0, y: 0, width: 600, height: 300, fill: lit ? '#fffef5' : '#37474f' }, svg);
     // sun
     svgEl('circle', { cx: 40, cy: 34, r: 20, fill: lit ? '#ffeb3b' : '#78909c', stroke: lit ? '#fbc02d' : '#546e7a', 'stroke-width': 3 }, svg);
-    // tree
+    // tree with a red apple on top (to see that the image flips)
     svgEl('rect', { x: 62, y: 170, width: 16, height: 45, fill: '#795548' }, svg);
     svgEl('polygon', { points: '70,85 35,175 105,175', fill: lit ? '#43a047' : '#2e4d31' }, svg);
-    // rays
-    if (lit && st >= 0) svgEl('line', { x1: 52, y1: 50, x2: 68, y2: 110, stroke: '#fbc02d', 'stroke-width': 4, 'stroke-dasharray': '7 5' }, svg);
+    svgEl('circle', { cx: 70, cy: 95, r: 8, fill: lit ? '#e53935' : '#6d3b3b' }, svg);
+    const TOP = [70, 95], BOT = [70, 212], LC = [LENS_X, 150];
+    const atX = (p, x) => [x, p[1] + (LC[1] - p[1]) * (x - p[0]) / (LC[0] - p[0])];
+    const showRays = !S.lens;
+    if (lit && st >= 0) svgEl('line', { x1: 52, y1: 50, x2: 66, y2: 100, stroke: '#fbc02d', 'stroke-width': 4, 'stroke-dasharray': '7 5' }, svg);
     if (lit && st >= 1) {
-        svgEl('line', { x1: 70, y1: 92, x2: LENS_X, y2: 138, stroke: '#fbc02d', 'stroke-width': 3 }, svg);
-        svgEl('line', { x1: 70, y1: 205, x2: LENS_X, y2: 162, stroke: '#fbc02d', 'stroke-width': 3 }, svg);
+        for (const [p, c] of [[TOP, '#e53935'], [BOT, '#1e88e5']]) {
+            const q = atX(p, 286);
+            svgEl('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: c, 'stroke-width': 3 }, svg);
+        }
     }
     // eyeball
     svgEl('circle', { cx: EYE_C[0], cy: EYE_C[1], r: 82, fill: '#fafafa', stroke: '#90a4ae', 'stroke-width': 3 }, svg);
     // retina (back arc)
     part(svgEl('path', { d: `M${EYE_C[0] + 82 * Math.cos(-1.1)},${EYE_C[1] + 82 * Math.sin(-1.1)} A82,82 0 0 1 ${EYE_C[0] + 82 * Math.cos(1.1)},${EYE_C[1] + 82 * Math.sin(1.1)}`, fill: 'none', stroke: st >= 3 && lit ? '#ff7043' : '#ef9a9a', 'stroke-width': 9 }, svg), 'retina');
-    // rays again on top of eyeball fill
-    if (lit && st >= 2) {
-        if (!S.lens) {
-            svgEl('line', { x1: LENS_X, y1: 138, x2: RET_X, y2: 182, stroke: '#fbc02d', 'stroke-width': 3 }, svg);
-            svgEl('line', { x1: LENS_X, y1: 162, x2: RET_X, y2: 118, stroke: '#fbc02d', 'stroke-width': 3 }, svg);
-            // inverted tree image on retina
-            svgEl('polygon', { points: `${RET_X - 6},182 ${RET_X - 16},128 ${RET_X + 4},128`, fill: '#43a047', opacity: .9 }, svg);
-        } else {
-            svgEl('polygon', { points: `${LENS_X},138 ${RET_X},105 ${RET_X},195 ${LENS_X},162`, fill: '#fbc02d', opacity: .3 }, svg);
-            svgEl('ellipse', { cx: RET_X - 8, cy: 150, rx: 10, ry: 40, fill: '#81c784', opacity: .45 }, svg);
+    if (lit && st >= 1) {
+        for (const [p, c] of [[TOP, '#e53935'], [BOT, '#1e88e5']]) {
+            const q = atX(p, 286), r = st >= 2 && showRays ? atX(p, RET_X) : LC;
+            svgEl('line', { x1: q[0], y1: q[1], x2: (st >= 2 ? r[0] : LC[0]), y2: (st >= 2 ? r[1] : LC[1]), stroke: c, 'stroke-width': 3 }, svg);
         }
     }
+    if (lit && st >= 2) {
+        if (showRays) {
+            // small upside-down tree on the retina: trunk up, apple down
+            const x = RET_X - 12;
+            svgEl('rect', { x: x - 3, y: 112, width: 6, height: 10, fill: '#795548' }, svg);
+            svgEl('polygon', { points: `${x - 12},122 ${x + 12},122 ${x},176`, fill: '#43a047' }, svg);
+            svgEl('circle', { cx: x, cy: 178, r: 4, fill: '#e53935' }, svg);
+        } else {
+            svgEl('polygon', { points: `${LENS_X},140 ${RET_X},105 ${RET_X},195 ${LENS_X},160`, fill: '#fbc02d', opacity: .3 }, svg);
+            svgEl('ellipse', { cx: RET_X - 10, cy: 150, rx: 12, ry: 40, fill: '#81c784', opacity: .45 }, svg);
+        }
+    }
+    // highlight of the current step
+    const HL = [[70, 140, 52], [286, 150, 24], [LENS_X, 150, 36], [RET_X + 2, 150, 44], [478, 132, 30], [548, 100, 50]];
+    if (st >= 0 && st <= 5) { const [hx, hy, hr] = HL[st]; svgEl('circle', { cx: hx, cy: hy, r: hr, fill: 'none', stroke: '#ff9800', 'stroke-width': 4, 'stroke-dasharray': '8 5' }, svg); }
     // iris + pupil opening at the front
     part(svgEl('line', { x1: 286, y1: 108, x2: 286, y2: 136, stroke: '#6d4c41', 'stroke-width': 8 }, svg), 'iris');
     part(svgEl('line', { x1: 286, y1: 164, x2: 286, y2: 192, stroke: '#6d4c41', 'stroke-width': 8 }, svg), 'iris');
@@ -258,11 +273,11 @@ function drawInside() {
     // lens
     part(svgEl('ellipse', { cx: LENS_X, cy: 150, rx: 11, ry: 30, fill: S.lens ? '#cfd8dc' : '#b3e5fc', stroke: '#0288d1', 'stroke-width': 2, opacity: .95 }, svg), 'lens');
     // optic nerve
-    const nerveColor = S.nerve ? '#bdbdbd' : (st >= 4 && lit ? '#ffb300' : '#f8bbd0');
+    const nerveColor = S.nerve ? '#bdbdbd' : (st >= 4 && lit && !S.failed ? '#ffb300' : '#f8bbd0');
     part(svgEl('path', { d: 'M440,150 C470,150 480,120 515,112', stroke: nerveColor, 'stroke-width': 12, fill: 'none', 'stroke-linecap': 'round' }, svg), 'nerve');
     if (S.nerve) { const x = svgEl('text', { x: 474, y: 146, 'font-size': 22, 'text-anchor': 'middle' }, svg); x.textContent = '✂️'; }
     // brain
-    const brainOn = st >= 5 && lit && !S.nerve;
+    const brainOn = st >= 5 && lit && !S.nerve && !S.failed;
     part(svgEl('ellipse', { cx: 548, cy: 100, rx: 44, ry: 34, fill: brainOn ? '#ffcc80' : '#f8bbd0', stroke: brainOn ? '#ef6c00' : '#ec407a', 'stroke-width': 3 }, svg), 'brain');
     const bt = svgEl('text', { x: 548, y: 108, 'font-size': 24, 'text-anchor': 'middle' }, svg); bt.textContent = brainOn ? (S.lens ? '🌫️' : '🌳') : '🧠';
     bt.classList.add('part'); bt.addEventListener('click', () => showPart('brain'));
@@ -272,12 +287,12 @@ function drawInside() {
 }
 
 const STEPS = [
-    '1. אור מהשמש פוגע בעץ.',
-    '2. העץ מחזיר את האור, וחלק ממנו מגיע אל העין ונכנס דרך האישון.',
-    '3. העדשה מרכזת את האור ויוצרת תמונה (הפוכה!) על הרשתית.',
-    '4. הרשתית קולטת את האור והופכת אותו לאותות עצביים.',
+    '1. אור מהשמש פוגע בעץ. העץ אינו מקור אור, אבל הוא מחזיר את האור לכל הכיוונים.',
+    '2. חלק מהאור שהעץ מחזיר מגיע אל העין ונכנס דרך האישון. הקרן האדומה יוצאת מהתפוח שבראש העץ, והקרן הכחולה מהגזע.',
+    '3. העדשה מרכזת את האור על הרשתית. האור מתקדם בקווים ישרים, ולכן הקרניים מצטלבות בעדשה: הקרן האדומה (מלמעלה) ממשיכה למטה, והכחולה (מלמטה) ממשיכה למעלה. כך התמונה על הרשתית יוצאת הפוכה.',
+    '4. הרשתית קולטת את האור (הגירוי) והופכת אותו לאותות עצביים.',
     '5. עצב הראייה מעביר את האותות אל המוח.',
-    '6. המוח מפרש את האותות, ועכשיו רואים את העץ! 🌳'
+    '6. המוח מעבד את האותות ומפרש אותם. הוא "יודע" שהתמונה מהרשתית הפוכה, ולכן אנחנו רואים את העץ עומד ישר! 🌳'
 ];
 function renderSteps(failAt, failMsg) {
     const box = $('steps'); box.innerHTML = '';
@@ -285,25 +300,28 @@ function renderSteps(failAt, failMsg) {
         const d = document.createElement('div');
         let cls = 'step';
         if (failAt !== undefined && i === failAt) { cls += ' fail'; d.textContent = failMsg; }
-        else { d.textContent = (i === 5 && S.lens && S.step >= 5) ? '6. המוח מקבל תמונה מטושטשת: רואים את העץ לא ברור 🌫️' : t; if (i < S.step) cls += ' done'; else if (i === S.step) cls += ' now'; }
+        else {
+            d.textContent = (i === 5 && S.lens) ? '6. המוח מקבל תמונה מטושטשת: רואים את העץ לא ברור 🌫️'
+                : (i === 2 && S.lens) ? '3. העדשה עכורה: היא לא מרכזת את האור, והאור מתפזר על הרשתית בלי תמונה ברורה.' : t;
+            if (i < S.step) cls += ' done'; else if (i === S.step) cls += ' now';
+            if (failAt !== undefined && i > failAt) cls = 'step';
+        }
         d.className = cls; box.appendChild(d);
-        if (failAt !== undefined && i === failAt) return;
     });
+    const btn = $('playBtn');
+    if (S.step < 0) btn.textContent = '▶️ להתחיל את תהליך הראייה';
+    else if (S.failed || S.step >= 5) btn.textContent = '🔁 להתחיל מההתחלה';
+    else btn.textContent = 'לשלב הבא ←';
 }
 function play() {
-    clearTimeout(S.timer); S.step = 0; track('play');
-    if (S.nerve) track('play_nerve'); if (S.dark) track('play_dark'); if (S.lens) track('play_lens');
-    const next = () => {
-        drawInside();
-        if (S.dark && S.step === 0) { renderSteps(0, '🌑 אין אור: שום אור לא פוגע בעץ ולא מגיע ממנו אל העין. לא רואים כלום.'); return; }
-        if (S.nerve && S.step === 4) { renderSteps(4, '✂️ עצב הראייה פגוע: האותות לא מגיעים אל המוח, ולכן לא רואים, גם אם העין עצמה תקינה.'); return; }
-        renderSteps();
-        if (S.step < 5) { S.step++; S.timer = setTimeout(next, 1300); }
-        else { S.step = 6; renderSteps(); }
-    };
-    next();
+    if (S.step < 0 || S.failed || S.step >= 5) { S.step = 0; S.failed = false; track('play'); if (S.nerve) track('play_nerve'); if (S.dark) track('play_dark'); if (S.lens) track('play_lens'); }
+    else S.step++;
+    drawInside();
+    if (S.dark && S.step === 0) { S.failed = true; renderSteps(0, '🌑 אין אור: שום אור לא פוגע בעץ ולא מגיע ממנו אל העין. לא רואים כלום.'); return; }
+    if (S.nerve && S.step === 4) { S.failed = true; renderSteps(4, '✂️ עצב הראייה פגוע: האותות לא מגיעים אל המוח, ולכן לא רואים, גם אם העין עצמה תקינה.'); return; }
+    renderSteps();
 }
-function resetPlay() { clearTimeout(S.timer); S.step = -1; renderSteps(); drawInside(); }
+function resetPlay() { S.step = -1; S.failed = false; renderSteps(); drawInside(); }
 function toggle(btn, key, onTxt, offTxt) {
     S[key] = !S[key]; btn.classList.toggle('on', S[key]); btn.textContent = S[key] ? onTxt : offTxt; resetPlay();
 }
@@ -328,27 +346,31 @@ const QUESTIONS = [
       o: ['הוא יגדל, כדי להכניס יותר אור', 'הוא יקטן, כדי לשמור על העין', 'הוא ייסגר', 'הוא יהפוך לצבעוני'],
       e: 'נכון! בחושך האישון גדל, וכך נכנס לעין כמה שיותר מהאור המעט שיש.' },
     { q: 'מה התפקיד של העדשה?',
-      t: 'לחצי על העדשה בציור "העין מבפנים", והפעילי את תהליך הראייה.',
+      t: 'לחצי על העדשה בציור "העין מבפנים", ועברי על שלבי תהליך הראייה.',
       o: ['היא מרכזת את האור ויוצרת תמונה על הרשתית', 'היא קולטת את האור והופכת אותו לאותות', 'היא מעבירה את האותות למוח', 'היא נותנת לעין את הצבע שלה'],
       e: 'נכון! העדשה שקופה. היא מרכזת את קרני האור, כך שעל הרשתית נוצרת תמונה ברורה.' },
     { q: 'באיזה חלק של העין האור נקלט והופך לאותות עצביים?',
-      t: 'הפעילי את התהליך ושימי לב לשלב 4. אפשר גם ללחוץ על החלק הצבוע בכתום בדופן האחורית.',
+      t: 'עברי על השלבים ושימי לב לשלב 4. אפשר גם ללחוץ על החלק הצבוע בכתום בדופן האחורית.',
       o: ['ברשתית', 'באישון', 'בעדשה', 'בקשתית'],
       e: 'נכון! הרשתית קולטת את האור (הגירוי) והופכת אותו לאותות עצביים.' },
     { q: 'מה יקרה אם עצב הראייה ייפגע?',
-      t: 'לחצי על "✂️ פגיעה בעצב הראייה", ואז הפעילי את תהליך הראייה.',
+      t: 'לחצי על "✂️ פגיעה בעצב הראייה", ואז עברי על שלבי תהליך הראייה.',
       o: ['האותות לא יגיעו למוח, ולא נראה, גם אם שאר העין תקינה', 'נראה כרגיל, כי העין תקינה', 'נראה רק בצבעים', 'האישון ייסגר'],
       e: 'נכון! עצב הראייה מעביר את המידע מהרשתית אל המוח. בלעדיו המוח לא מקבל את המידע, ואנחנו לא רואים.' },
     { q: 'מה יקרה אם נכבה את האור?',
-      t: 'לחצי על "🌑 לכבות את האור", ואז הפעילי את תהליך הראייה.',
+      t: 'לחצי על "🌑 לכבות את האור", ואז עברי על שלבי תהליך הראייה.',
       o: ['לא נראה את העץ, כי אין אור שיגיע ממנו אל העין', 'נראה את העץ כרגיל', 'נראה את העץ, אבל בשחור־לבן', 'העין תפיק אור בעצמה'],
       e: 'נכון! העץ אינו מקור אור. אנחנו רואים אותו רק כשאור פוגע בו ומוחזר ממנו אל העין. אור הוא תנאי הכרחי לראייה.' },
     { q: 'מה יקרה אם העדשה תהיה עכורה (לא שקופה לגמרי)?',
-      t: 'לחצי על "🌫️ עדשה עכורה", ואז הפעילי את תהליך הראייה.',
+      t: 'לחצי על "🌫️ עדשה עכורה", ואז עברי על שלבי תהליך הראייה.',
       o: ['נראה את העץ מטושטש', 'נראה את העץ ברור יותר', 'האישון יגדל מאוד', 'עצב הראייה ייפגע'],
       e: 'נכון! העדשה צריכה להיות שקופה כדי למקד את האור. עדשה עכורה לא יוצרת תמונה ברורה על הרשתית, ולכן רואים מטושטש.' },
+    { q: 'למה התמונה של העץ על הרשתית הפוכה?',
+      t: 'עברי לשלב 3 ועקבי אחרי הקרן האדומה (מהתפוח) והקרן הכחולה (מהגזע).',
+      o: ['כי האור מתקדם בקווים ישרים, והקרניים מלמעלה ומלמטה מצטלבות בעדשה', 'כי העין הפוכה בתוך הראש', 'כי המוח הופך את האור לפני שהוא נכנס', 'כי האישון הופך את הצבעים'],
+      e: 'נכון! הקרן מראש העץ ממשיכה ישר ופוגעת בחלק התחתון של הרשתית, והקרן מהגזע פוגעת בחלק העליון. לכן התמונה הפוכה, והמוח מפרש אותה כעץ ישר.' },
     { q: 'מה הסדר הנכון של תהליך הראייה?',
-      t: 'הפעילי את תהליך הראייה וקראי את השלבים לפי הסדר.',
+      t: 'עברי על כל שלבי תהליך הראייה בכפתור "לשלב הבא".',
       o: ['אור ← אישון ← עדשה ← רשתית ← עצב הראייה ← מוח', 'אור ← רשתית ← עדשה ← אישון ← מוח ← עצב הראייה', 'מוח ← עצב הראייה ← רשתית ← עדשה ← אישון ← אור', 'אור ← עדשה ← מוח ← אישון ← רשתית ← עצב הראייה'],
       e: 'נכון! האור נכנס דרך האישון, העדשה מרכזת אותו על הרשתית, הרשתית הופכת אותו לאותות, ועצב הראייה מעביר אותם למוח.' },
     { q: 'איך שומרים על העיניים ביום שמשי מאוד?',

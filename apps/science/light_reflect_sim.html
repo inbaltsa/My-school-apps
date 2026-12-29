@@ -81,6 +81,11 @@ svg { width: 100%; height: auto; display: block; touch-action: none; user-select
     .row label.lbl { min-width: 0; width: 100%; }
 }
 h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
+.stage { grid-template-columns: 1.6fr 1fr; }
+.zoom-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 10px; }
+.zoom-panel .panel-title { grid-column: 1 / -1; }
+.zoom-txt { line-height: 1.6; font-size: .98em; padding: 6px; }
+@media (max-width: 640px) { .zoom-panel { grid-template-columns: 1fr; } }
 .thermo-panel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; }
 .temp { font-size: 2.6em; font-weight: 800; color: #e53935; }
 .results { border-collapse: collapse; font-size: .9em; width: 100%; margin-top: 6px; }
@@ -105,7 +110,8 @@ h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
             <li>🌞 <b>מקור אור</b> מפיק אור בעצמו: שמש, נורה, נר, אש. רוב הגופים סביבנו <b>אינם</b> מקורות אור.</li>
             <li>👀 אנחנו רואים גוף שאינו מקור אור כי <b>אור פוגע בו וחוזר ממנו אל העין</b>. גם הירח לא מאיר בעצמו: הוא מחזיר את אור השמש.</li>
             <li>🪞 <b>מראה</b> וגופים חלקים ומבריקים מחזירים כמעט את כל האור, בכיוון אחד מסודר.</li>
-            <li>⚪ <b>גוף בהיר</b> מחזיר הרבה מהאור, לכל הכיוונים.</li>
+            <li>⚪ <b>גוף בהיר</b> כמו דף נייר מחזיר הרבה מהאור, אבל <b>לכל הכיוונים</b>.</li>
+            <li>🔍 <b>למה יש הבדל?</b> מראה חלקה לגמרי. דף נייר נראה חלק, אבל כשמגדילים אותו רואים שהוא מחוספס (מלא סיבים קטנים). כל קרן פוגעת בו במקום עם שיפוע אחר, ולכן חוזרת לכיוון אחר.</li>
             <li>⚫ <b>גוף כהה</b> בולע את רוב האור. האור שנבלע הופך לחום, ולכן גוף כהה מתחמם יותר. על זה מבוסס הקולט השחור בדוד השמש.</li>
             <li class="def">🔁 <b>החזרת אור:</b> האור פוגע בגוף וחוזר ממנו.<br>🔥 <b>בליעת אור:</b> האור נכנס לגוף ולא חוזר, ואנרגיית האור הופכת לחום.</li>
         </ul>
@@ -132,6 +138,11 @@ h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
                     <tr><td>⚪ נייר לבן</td><td id="r_white">–</td></tr>
                     <tr><td>⚫ בד שחור</td><td id="r_black">–</td></tr>
                 </table>
+            </div>
+            <div class="panel zoom-panel">
+                <div class="panel-title">🔍 מקרוב: המשטח בזכוכית מגדלת</div>
+                <svg id="zoom" viewBox="0 0 300 220" aria-label="המשטח במבט מקרוב"></svg>
+                <div class="zoom-txt" id="zoomTxt"></div>
             </div>
         </div>
         <div class="controls">
@@ -262,6 +273,47 @@ function drawLab() {
     $('tempTxt').textContent = S.temp.toFixed(1) + '°';
     $('timeTxt').textContent = on ? `זמן הארה: ${Math.floor(S.t)} שניות` : 'המנורה כבויה, מד החום לא עולה';
     for (const k in SURF) $('r_' + k).textContent = results[k] ? results[k] + '°' : '–';
+    drawZoom();
+}
+
+const SLOPES = [0.35, -0.2, 0.1, -0.38, 0.25, -0.3, 0.15, -0.12, 0.3, -0.36, 0.05];
+const SEG = 26;
+function prof(x) {
+    if (S.surf === 'mirror') return [150, 0];
+    let y = 150, i = 0, xx = 0;
+    while (xx + SEG <= x) { y += SLOPES[i % SLOPES.length] * SEG; xx += SEG; i++; }
+    const f = SLOPES[i % SLOPES.length];
+    return [y + f * (x - xx), f];
+}
+function drawZoom() {
+    const svg = $('zoom'); svg.innerHTML = '';
+    const on = S.on, sf = SURF[S.surf];
+    svgEl('rect', { x: 0, y: 0, width: 300, height: 220, rx: 12, fill: on ? '#fffef5' : '#263238' }, svg);
+    const pts = [];
+    for (let x = 0; x <= 300; x += 1) pts.push(`${x},${prof(x)[0]}`);
+    svgEl('polygon', { points: `0,220 ${pts.join(' ')} 300,220`, fill: S.surf === 'mirror' ? '#b0bec5' : sf.fill, stroke: '#78909c', 'stroke-width': 2 }, svg);
+    if (S.surf === 'mirror') svgEl('line', { x1: 0, y1: 150, x2: 300, y2: 150, stroke: '#fff', 'stroke-width': 4 }, svg);
+    if (on) {
+        const d = [Math.SQRT1_2, Math.SQRT1_2];
+        for (const x0 of [63, 105, 147, 189, 231]) {
+            const [y, f] = prof(x0);
+            const nl = Math.hypot(f, 1), n = [f / nl, -1 / nl];
+            const dot = d[0] * n[0] + d[1] * n[1];
+            const r = [d[0] - 2 * dot * n[0], d[1] - 2 * dot * n[1]];
+            svgEl('line', { x1: x0 - d[0] * 140, y1: y - d[1] * 140, x2: x0, y2: y, stroke: '#fbc02d', 'stroke-width': 3 }, svg);
+            if (S.surf === 'black') {
+                svgEl('line', { x1: x0, y1: y, x2: x0 + r[0] * 30, y2: y + r[1] * 30, stroke: '#fbc02d', 'stroke-width': 2, opacity: .3, 'stroke-dasharray': '4 4' }, svg);
+                svgEl('circle', { cx: x0, cy: y + 2, r: 5, fill: '#ef5350', opacity: .8 }, svg);
+            } else {
+                svgEl('line', { x1: x0, y1: y, x2: x0 + r[0] * 110, y2: y + r[1] * 110, stroke: '#f57f17', 'stroke-width': 3 }, svg);
+                svgEl('circle', { cx: x0, cy: y, r: 3.5, fill: '#f57f17' }, svg);
+            }
+        }
+    }
+    $('zoomTxt').textContent = !on ? 'המנורה כבויה: אין קרניים שפוגעות במשטח.'
+        : S.surf === 'mirror' ? '🪞 מקרוב המראה חלקה לגמרי. כל הקרניים פוגעות בה באותה זווית, ולכן כולן חוזרות יחד, באותו כיוון. בגלל זה רואים במראה השתקפות.'
+        : S.surf === 'white' ? '⚪ מקרוב הנייר מחוספס, מלא סיבים קטנים. כל קרן פוגעת במקום עם שיפוע אחר, ולכן חוזרת לכיוון אחר. האור מתפזר לכל הכיוונים, ולכן רואים את הדף מכל מקום, אבל לא רואים בו השתקפות.'
+        : '⚫ גם הבד מחוספס, אבל הצבע הכהה בולע את רוב האור (הנקודות האדומות). רק מעט אור חוזר, והאור שנבלע הופך לחום.';
 }
 
 let last = 0;
@@ -379,6 +431,10 @@ const QUESTIONS = [
       t: 'בחרי "נייר לבן" ותסתכלי לאן הולכות הקרניים.',
       o: ['כי הוא מחזיר את האור לכל הכיוונים', 'כי הוא מפיק אור בעצמו', 'כי הוא בולע את כל האור', 'כי הוא שקוף'],
       e: 'נכון! הדף אינו מקור אור. הוא מחזיר את האור שפוגע בו לכל הכיוונים, וכך חלק מהאור מגיע אל העין מכל מקום בחדר.' },
+    { q: 'למה המראה מחזירה את האור לכיוון אחד, והנייר הלבן לכל הכיוונים?',
+      t: 'הסתכלי בחלון "🔍 מקרוב" ועברי בין "מראה" ל"נייר לבן".',
+      o: ['כי המראה חלקה לגמרי, והנייר מחוספס כשמסתכלים עליו מקרוב', 'כי הנייר בולע את כל האור', 'כי המראה עשויה ממים', 'כי לנייר יש אור משלו'],
+      e: 'נכון! במראה החלקה כל הקרניים פוגעות באותה זווית וחוזרות יחד. בנייר המחוספס כל קרן פוגעת בשיפוע אחר וחוזרת לכיוון אחר.' },
     { q: 'מה יקרה אם נכבה את המנורה בחדר חשוך?',
       t: 'כבי את המנורה וקראי מה העין רואה.',
       o: ['לא נראה את המשטח, כי אין אור שיוחזר ממנו לעין', 'נראה את המשטח כרגיל', 'נראה רק את המראה', 'הנייר הלבן יאיר בעצמו'],

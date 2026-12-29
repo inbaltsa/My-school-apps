@@ -80,6 +80,10 @@ svg { width: 100%; height: auto; display: block; touch-action: none; user-select
     .header h1 { font-size: 1.35em; }
     .row label.lbl { min-width: 0; width: 100%; }
 }
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.fstep { background: #f3e5f5; border-radius: 12px; padding: 8px 10px; display: grid; gap: 4px; font-size: .95em; }
+.link { background: #fff8e1; border-radius: 12px; padding: 8px 12px; margin-top: 8px; line-height: 1.55; font-size: .95em; }
+@media (max-width: 640px) { .flow { grid-template-columns: 1fr; } }
 h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
 .stage.two { grid-template-columns: 1fr 1fr; }
 @media (max-width: 640px) { .stage.two { grid-template-columns: 1fr; } }
@@ -103,13 +107,19 @@ h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
             <li>🎡 <b>גלגל ניוטון</b> הוא עיגול צבוע בצבעי הקשת. כשמסובבים אותו מהר, הצבעים מתערבבים בעין והוא נראה לבן.</li>
             <li class="def">⚪ = 🌈 <b>אור לבן הוא כל צבעי הקשת יחד.</b> המנסרה מפרקת אותו, וגלגל ניוטון מחבר את הצבעים בחזרה.</li>
         </ul>
-        <p class="tip" style="margin-top:10px">בסימולציה יש שלושה חלקים: מנסרה, גלגל ניוטון וקשת בענן.</p>
+        <p class="tip" style="margin-top:10px">בסימולציה יש שלושה שלבים שקשורים זה לזה: מפרקים את האור הלבן במנסרה, מחברים את הצבעים בחזרה בגלגל ניוטון, ורואים איך הטבע עושה את אותו הדבר בקשת.</p>
         <div class="center"><button class="btn btn-primary" id="startBtn">לסימולציה ולשאלות ←</button></div>
     </div>
 
     <div class="card hidden" id="simCard">
         <h2>🔬 הסימולציה</h2>
-        <h3 class="sub">🔺 חלק א: מנסרה</h3>
+        <div class="flow">
+            <div class="fstep"><b>שלב 1: מפרקים</b><span>⚪ אור לבן ← 🔺 מנסרה ← 🌈 צבעים</span></div>
+            <div class="fstep"><b>שלב 2: מחברים בחזרה</b><span>🌈 צבעים ← 🎡 סיבוב מהיר ← ⚪ לבן</span></div>
+            <div class="fstep"><b>שלב 3: בטבע</b><span>☀️ שמש + 💧 טיפות (מנסרות קטנות) = 🌈 קשת</span></div>
+        </div>
+        <p class="tip" style="margin:6px 0 14px">שלושת השלבים מראים את אותו רעיון: <b>אור לבן = כל צבעי הקשת יחד.</b></p>
+        <h3 class="sub">🔺 שלב 1: מפרקים את האור הלבן לצבעים (מנסרה)</h3>
         <div class="panel">
             <svg id="prism" viewBox="0 0 600 260" aria-label="פנס, מנסרה ומסך"></svg>
             <div class="readout" id="prismTxt"></div>
@@ -117,10 +127,12 @@ h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
         <div class="controls"><div class="row">
             <button class="chip on" id="prismBtn">🔺 המנסרה במקום</button>
         </div></div>
+        <p class="link">👉 המנסרה לא "צובעת" את האור. הצבעים היו בתוך האור הלבן כל הזמן, והמנסרה רק הפרידה ביניהם. אם כך, מה יקרה אם נחבר את הצבעים האלה בחזרה? זה שלב 2.</p>
 
         <div class="stage two" style="margin-top:20px">
             <div>
-                <h3 class="sub">🎡 חלק ב: גלגל ניוטון</h3>
+                <h3 class="sub">🎡 שלב 2: מחברים את הצבעים בחזרה (גלגל ניוטון)</h3>
+                <p class="tip" style="margin-bottom:6px">הגלגל צבוע בדיוק בצבעים שיצאו מהמנסרה בשלב 1.</p>
                 <div class="panel">
                     <svg id="wheel" viewBox="0 0 300 300" aria-label="גלגל ניוטון"></svg>
                     <div class="readout" id="wheelTxt"></div>
@@ -129,9 +141,11 @@ h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
                     <label class="lbl" for="speed">⚙️ מהירות</label>
                     <span class="end">מהר</span><input type="range" id="speed" dir="ltr" min="0" max="10" value="0"><span class="end">עומד</span>
                 </div></div>
+                <p class="link">👉 כשהגלגל מסתובב מהר, כל הצבעים מגיעים לעין כמעט יחד ומתערבבים בה, ושוב רואים לבן. זה ההפך מהמנסרה.</p>
             </div>
             <div>
-                <h3 class="sub">🌦️ חלק ג: קשת בענן</h3>
+                <h3 class="sub">🌦️ שלב 3: מנסרה בטבע (קשת בענן)</h3>
+                <p class="tip" style="margin-bottom:6px">בטבע אין מנסרה מזכוכית, אבל יש טיפות מים.</p>
                 <div class="panel">
                     <svg id="sky" viewBox="0 0 300 300" aria-label="שמיים"></svg>
                     <div class="readout" id="skyTxt"></div>
@@ -140,6 +154,7 @@ h3.sub { font-size: 1.05em; color: #5d4037; margin-bottom: 8px; }
                     <button class="chip" id="sunBtn">☀️ שמש</button>
                     <button class="chip" id="rainBtn">🌧️ טיפות גשם</button>
                 </div></div>
+                <p class="link">👉 כל טיפת גשם פועלת כמו מנסרה קטנה ומפרקת את אור השמש לצבעים, בדיוק כמו בשלב 1. מיליוני טיפות יחד יוצרות את הקשת.</p>
             </div>
         </div>
     </div>
@@ -242,7 +257,7 @@ function drawSky() {
     svgEl('rect', { x: 0, y: 240, width: 300, height: 60, fill: '#7cb342' }, svg);
     if (S.sun && S.rain) {
         COLORS.forEach(([n, c], i) => {
-            const r = 115 - i * 7;
+            const r = 118 - i * 7;
             svgEl('path', { d: `M${150 - r},240 A${r},${r} 0 0 1 ${150 + r},240`, fill: 'none', stroke: c, 'stroke-width': 7, opacity: .85 }, svg);
         });
     }
@@ -254,9 +269,17 @@ function drawSky() {
         svgEl('circle', { cx: 268, cy: 268, r: 20, fill: '#ffeb3b', stroke: '#fbc02d', 'stroke-width': 3 }, svg);
         const t = svgEl('text', { x: 268, y: 240, 'font-size': 12, 'text-anchor': 'middle', fill: '#33691e' }, svg); t.textContent = 'השמש מאחורינו';
     }
+    if (S.sun && S.rain) {
+        svgEl('circle', { cx: 68, cy: 68, r: 54, fill: '#fff', stroke: '#5c6bc0', 'stroke-width': 3 }, svg);
+        svgEl('line', { x1: 108, y1: 108, x2: 144, y2: 144, stroke: '#5c6bc0', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
+        svgEl('path', { d: 'M68,40 C80,58 88,68 88,80 A20,20 0 0 1 48,80 C48,68 56,58 68,40Z', fill: '#81d4fa', stroke: '#0288d1', 'stroke-width': 2 }, svg);
+        svgEl('line', { x1: 20, y1: 76, x2: 50, y2: 76, stroke: '#fbc02d', 'stroke-width': 4 }, svg);
+        COLORS.forEach(([n, c], i) => svgEl('line', { x1: 86, y1: 80, x2: 116, y2: 60 + i * 7, stroke: c, 'stroke-width': 3 }, svg));
+        const zt = svgEl('text', { x: 68, y: 112, 'font-size': 11, 'text-anchor': 'middle', fill: '#3949ab' }, svg); zt.textContent = '🔍 טיפה אחת מקרוב';
+    }
     // viewer
     const v = svgEl('text', { x: 150, y: 292, 'font-size': 30, 'text-anchor': 'middle' }, svg); v.textContent = '🧍';
-    $('skyTxt').textContent = S.sun && S.rain ? '🌈 יש שמש וגם טיפות מים: נוצרה קשת בענן!'
+    $('skyTxt').textContent = S.sun && S.rain ? '🌈 יש שמש וגם טיפות: כל טיפה מפרקת את אור השמש לצבעים, ונוצרת קשת!'
         : S.sun ? 'רק שמש, בלי טיפות מים: אין קשת'
         : S.rain ? 'רק גשם, בלי שמש: אין קשת'
         : 'מעונן, בלי שמש ובלי גשם';
@@ -286,7 +309,7 @@ function initSim() {
 // ---- what-if questions (correct answer always o[0]) ----
 const QUESTIONS = [
     { q: 'מה קורה לאור הלבן כשהוא עובר דרך מנסרה?',
-      t: 'הסתכלי על המסך בחלק א, כשהמנסרה במקום.',
+      t: 'הסתכלי על המסך בשלב 1, כשהמנסרה במקום.',
       o: ['הוא מתפרק לצבעי הקשת', 'הוא נשאר לבן', 'הוא נבלע במנסרה', 'הוא הופך לאדום בלבד'],
       e: 'נכון! המנסרה מפרקת את האור הלבן לצבעי הקשת, כי כל צבע משנה את כיוונו במנסרה קצת אחרת.' },
     { q: 'מה יקרה אם נוציא את המנסרה?',
@@ -298,19 +321,23 @@ const QUESTIONS = [
       o: ['מכל צבעי הקשת יחד', 'רק מצבע לבן', 'רק מאדום, צהוב וכחול', 'מאור וחושך'],
       e: 'נכון! האור הלבן מורכב מכל צבעי הקשת. המנסרה רק מפרידה ביניהם.' },
     { q: 'מה יקרה לגלגל ניוטון אם נסובב אותו מהר מאוד?',
-      t: 'הזיזי את פס המהירות בחלק ב עד הסוף.',
+      t: 'הזיזי את פס המהירות בשלב 2 עד הסוף.',
       o: ['הוא ייראה לבן (בהיר־אפרפר)', 'הוא ייראה שחור', 'הוא ייראה אדום', 'נראה את כל הצבעים ברור יותר'],
       e: 'נכון! כשהגלגל מסתובב מהר, העין לא מספיקה להבחין בין הצבעים, והם מתערבבים ונראים לבנים. זה מראה שכל הצבעים יחד יוצרים אור לבן.' },
     { q: 'ומה נראה אם נסובב את הגלגל לאט?',
       t: 'שימי את פס המהירות קרוב ל"עומד".',
       o: ['את כל הצבעים בנפרד', 'גלגל לבן', 'גלגל שחור', 'רק צבע אחד'],
       e: 'נכון! כשהגלגל מסתובב לאט, העין מספיקה לראות כל צבע בנפרד.' },
+    { q: 'מה הקשר בין המנסרה לבין גלגל ניוטון?',
+      t: 'השווי את שלב 1 לשלב 2: מה נכנס ומה יוצא בכל אחד?',
+      o: ['המנסרה מפרקת אור לבן לצבעים, והגלגל מחבר את הצבעים בחזרה ללבן', 'שניהם צובעים את האור', 'שניהם הופכים אור לחום', 'אין ביניהם קשר'],
+      e: 'נכון! אלה שני צדדים של אותו רעיון: המנסרה מפרקת, והגלגל מחבר. שניהם מראים שהאור הלבן מורכב מכל הצבעים.' },
     { q: 'מה צריך כדי שתיווצר קשת בענן?',
-      t: 'בחלק ג נסי רק שמש, רק גשם, ואחר כך את שניהם יחד.',
+      t: 'בשלב 3 נסי רק שמש, רק גשם, ואחר כך את שניהם יחד.',
       o: ['שמש וגם טיפות מים באוויר', 'רק גשם', 'רק שמש', 'לילה וירח'],
       e: 'נכון! טיפות המים פועלות כמו מנסרות קטנות ומפרקות את אור השמש לצבעים. כדי לראות קשת, השמש צריכה להיות מאחורינו והטיפות מולנו.' },
     { q: 'איזה צבע נמצא בצד העליון של הקשת?',
-      t: 'הסתכלי על הקשת בחלק ג, או על המסך אחרי המנסרה בחלק א.',
+      t: 'הסתכלי על הקשת בשלב 3, או על המסך אחרי המנסרה בשלב 1.',
       o: ['אדום', 'סגול', 'ירוק', 'צהוב'],
       e: 'נכון! האדום הוא בצד העליון (החיצוני) של הקשת, והסגול בצד התחתון (הפנימי). האדום משנה את כיוונו הכי מעט.' }
 ];
