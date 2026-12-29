@@ -27,13 +27,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests
+      - run: pip install requests firebase-admin
       - name: Run Script
         env:
           MASHOV_ID: ${{ secrets.MASHOV_ID }}
           MASHOV_PASS: ${{ secrets.MASHOV_PASS }}
           MASHOV_SEMEL: ${{ secrets.MASHOV_SEMEL }}
           MASHOV_KIDS: ${{ secrets.MASHOV_KIDS }}
+          # בשביל הציונים: נשמרים ישר ב-Firebase (family/grades, רק להורים), לא בקובץ ולא ביומן
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: python update_homework.py
       - name: Commit changes
         run: |

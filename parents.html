@@ -108,6 +108,14 @@
     .li-actions { display: flex; gap: 4px; flex-shrink: 0; }
     .done-tag { color: var(--ok); font-weight: 700; font-size: .85rem; }
     .late { color: #c62828; font-weight: 700; }
+    .score { min-width: 48px; text-align: center; font-weight: 900; font-size: 1.15rem; padding: 4px 8px;
+             border-radius: 12px; background: #F3EFE4; white-space: nowrap; }
+    .score.text { font-size: .85rem; font-weight: 700; }
+    .score.hi { background: #E3F2E5; color: var(--ok); }
+    .score.lo { background: #FDECEA; color: #c62828; }
+    .new-tag { background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
+    .avg { font-size: .9rem; color: var(--soft); margin: 0 0 6px; }
+    h3.kid-h { margin: 14px 0 4px; font-size: 1rem; }
     li.is-done .li-title { text-decoration: line-through; color: var(--soft); }
 
     .exam-date {
@@ -232,6 +240,7 @@
             <button data-tab="school">📚 שיעורי בית ומבחנים</button>
             <button data-tab="week">🗓️ לוח שבועי</button>
             <button data-tab="tasks">✅ משימות השבוע</button>
+            <button data-tab="grades" id="grades-tab">📊 ציונים</button>
             <button data-tab="settings">⚙️ הגדרות</button>
         </nav>
 
@@ -253,6 +262,10 @@
                 <div class="box">
                     <h2>📝 מבחנים קרובים</h2>
                     <div id="today-exams"></div>
+                </div>
+                <div class="box" id="today-grades-box" hidden>
+                    <h2>📊 ציונים חדשים</h2>
+                    <div id="today-grades"></div>
                 </div>
             </div>
         </section>
@@ -399,6 +412,17 @@
                         </div>
                     </form>
                 </details>
+            </div>
+        </section>
+
+        <!-- ציונים (מהמשו"ב, נשמרים רק ב-family/grades) -->
+        <section class="panel" id="panel-grades">
+            <div class="filter" id="grades-filter"></div>
+            <div class="box">
+                <h2>📊 ציונים מהמשו"ב</h2>
+                <p class="muted" id="grades-meta"></p>
+                <div id="grades-list"></div>
+                <p class="note">הציונים מתעדכנים פעם ביום (בערך ב-14:00) ונשמרים רק במסד המוגן של ההורים, לא באתר ולא בקוד. "חדש" = ציון שעוד לא ראית בלוח.</p>
             </div>
         </section>
 
@@ -557,6 +581,10 @@ let members = {};            // family/members
 let exams = [];              // מבחנים מעמודי הכיתות
 let doneByGrade = null;      // { '4': Set(taskIds) } או null אם אין הרשאה
 let schoolFilter = 'all';
+let grades = {};             // family/grades/{grade}/{id} = {subject, event, type, grade, range, date, first}
+let gradesMeta = {};         // family/grades_meta = {at}
+let gradesSeen = null;       // מתי ראיתי לאחרונה את לשונית הציונים (family/grades_seen/{uid}), כפי שהיה בטעינה
+let gradesFilter = 'all';
 let weekFilter = 'all';
 const unsub = [];
 
@@ -626,6 +654,10 @@ function startApp() {
     listen('family/homework', v => { manualHw = v; renderSchool(); renderTasksHomework(); });
     listen('family/hw_checks', v => { hwChecks = v; renderSchool(); renderTasksHomework(); });
     listen('family/exam_checks', v => { examChecks = v; renderSchool(); renderToday(); });
+    listen('family/grades', v => { grades = v; renderGrades(); });
+    listen('family/grades_meta', v => { gradesMeta = v; renderGrades(); });
+    get(ref(db, 'family/grades_seen/' + me.uid)).then(s => { gradesSeen = s.val() || ''; renderGrades(); })
+        .catch(() => { gradesSeen = ''; renderGrades(); });
     listenChecks();
     loadExams();
     loadDone();
@@ -696,7 +728,7 @@ function homeworkList() {
 function isHwDone(h) { return !!(doneByGrade && doneByGrade[h.grade] && doneByGrade[h.grade].has(String(h.id))); }
 
 // ---------- ציור ----------
-function renderAll() { renderTasksHomework(); renderSchool(); renderWeek(); renderTasks(); renderToday(); renderPeople(); }
+function renderAll() { renderTasksHomework(); renderSchool(); renderWeek(); renderTasks(); renderToday(); renderPeople(); renderGrades(); }
 
 function filterButtons(container, current, onPick) {
     const opts = [['all', 'כולן']].concat(GRADES.map(g => [g.key, kidLabel(g.key)]));
@@ -1126,10 +1158,81 @@ $('#letters-save').onclick = () => {
 };
 renderLetters();
 
+// ---------- ציונים ----------
+function gradeList() {
+    const out = [];
+    for (const [g, items] of Object.entries(grades || {})) {
+        if (!GRADES.some(x => x.key === String(g))) continue;
+        for (const [id, it] of Object.entries(items || {})) {
+            if (!it) continue;
+            const [y, m, d] = String(it.date || '').split('-').map(Number);
+            out.push({ ...it, id, kid: String(g), when: y ? new Date(y, m - 1, d) : null });
+        }
+    }
+    return out.sort((a, b) => (b.when || 0) - (a.when || 0) || String(b.first || '').localeCompare(String(a.first || '')));
+}
+// "חדש" = הופיע אחרי הפעם האחרונה שפתחתי את הלשונית (בפעם הראשונה: מהשבוע האחרון)
+function isNewGrade(it) {
+    if (gradesSeen == null || !it.first) return false;
+    if (!gradesSeen) return Date.now() - new Date(it.first) < 7 * 86400000;
+    return new Date(it.first) > new Date(gradesSeen);
+}
+function scoreHTML(it) {
+    const n = typeof it.grade === 'number' ? it.grade : null;
+    if (n == null) return `<span class="score text">${escapeHTML(it.range || '')}</span>`;
+    return `<span class="score${n >= 90 ? ' hi' : n < 60 ? ' lo' : ''}">${escapeHTML(String(n))}</span>`;
+}
+function gradesHTML(list, showKid) {
+    if (!list.length) return '';
+    return '<ul class="list">' + list.map(it => `<li>
+        <div class="li-main">
+            <div class="li-title">${escapeHTML(it.event || it.type || 'ציון')} ${isNewGrade(it) ? '<span class="new-tag">חדש</span>' : ''}</div>
+            <div class="li-sub">${showKid ? kidBadge(it.kid) + ' ' : ''}${escapeHTML(it.subject || '')}${it.when ? ' · ' + shortDate(it.when) : ''}${it.type && it.event ? ' · ' + escapeHTML(it.type) : ''}</div>
+        </div><div>${scoreHTML(it)}</div></li>`).join('') + '</ul>';
+}
+function avgText(list) {
+    const nums = list.map(x => x.grade).filter(n => typeof n === 'number');
+    if (!nums.length) return '';
+    return `ממוצע ${Math.round(nums.reduce((a, b) => a + b, 0) / nums.length)} (${nums.length} ציונים)`;
+}
+function renderGrades() {
+    const all = gradeList();
+    const newCount = all.filter(isNewGrade).length;
+    const tab = $('#grades-tab');
+    if (tab) tab.textContent = '📊 ציונים' + (newCount === 1 ? ' (1 חדש)' : newCount ? ` (${newCount} חדשים)` : '');
+    // בלשונית "היום": רק החדשים
+    const fresh = all.filter(isNewGrade);
+    $('#today-grades-box').hidden = !fresh.length;
+    $('#today-grades').innerHTML = gradesHTML(fresh.slice(0, 6), true);
+
+    filterButtons($('#grades-filter'), gradesFilter, k => { gradesFilter = k; renderGrades(); });
+    $('#grades-meta').textContent = gradesMeta.at
+        ? 'עודכן לאחרונה: ' + new Date(gradesMeta.at).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : '';
+    if (!all.length) {
+        $('#grades-list').innerHTML = '<div class="empty">עוד לא הגיעו ציונים מהמשו"ב. הם נמשכים פעם ביום יחד עם שיעורי הבית.</div>';
+        return;
+    }
+    const kids = gradesFilter === 'all' ? GRADES.map(g => g.key) : [gradesFilter];
+    $('#grades-list').innerHTML = kids.map(k => {
+        const list = all.filter(x => x.kid === k);
+        const head = gradesFilter === 'all' ? `<h3 class="kid-h">${kidBadge(k)}</h3>` : '';
+        if (!list.length) return gradesFilter === 'all' ? '' : '<div class="empty">אין ציונים במשו"ב עדיין.</div>';
+        const avg = avgText(list);
+        return head + (avg ? `<p class="avg">${avg}</p>` : '') + gradesHTML(list, false);
+    }).join('');
+}
+// פתיחת הלשונית = "ראיתי". הסימון "חדש" נשאר עד שטוענים את הלוח מחדש
+function markGradesSeen() {
+    if (!me) return;
+    set(ref(db, 'family/grades_seen/' + me.uid), new Date().toISOString()).catch(() => {});
+}
+
 // ---------- לשוניות ----------
 $$('#tabs button').forEach(b => b.onclick = () => {
     $$('#tabs button').forEach(x => x.classList.toggle('active', x === b));
     $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + b.dataset.tab));
+    if (b.dataset.tab === 'grades') markGradesSeen();
 });
 
 // "בוצע" לשיעורי בית ו"למדנו" למבחנים (הכפתורים מופיעים בכמה לשוניות)
