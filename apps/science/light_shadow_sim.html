@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אור וצל – סימולציה</title>
+<meta name="claude:search" content="סימולציה מדעית בעברית לכיתה ו על אור וצל. גוררים נורה ליד כוכב, מחליפים חומר (קרטון, נייר פרגמנט, זכוכית) ורואים את הצל על הקיר משתנה. אחרי הסבר קצר יש שאלות מה יקרה אם שעונים עליהן בעזרת הסימולציה.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Rubik', sans-serif;
+    background: linear-gradient(135deg, #fffde7 0%, #fff8e1 50%, #e8eaf6 100%);
+    min-height: 100vh; padding: 12px; color: #2d3436;
+}
+.app { max-width: 860px; margin: 0 auto; }
+.back-link { display: inline-block; margin-bottom: 10px; color: #1565c0; text-decoration: none; font-weight: 600; }
+.header {
+    text-align: center; padding: 18px 14px; border-radius: 20px; color: #fff; margin-bottom: 14px;
+    background: linear-gradient(135deg, #5c6bc0, #f9a825);
+    box-shadow: 0 4px 15px rgba(92,107,192,0.3);
+}
+.header h1 { font-size: 1.6em; font-weight: 800; }
+.header p { opacity: .92; margin-top: 4px; }
+.card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 3px 14px rgba(0,0,0,0.08); margin-bottom: 14px; }
+.card h2 { font-size: 1.25em; margin-bottom: 10px; color: #3949ab; }
+.intro ul { list-style: none; }
+.intro li { padding: 8px 10px; margin: 6px 0; border-radius: 12px; background: #f5f7ff; line-height: 1.55; }
+.intro .def { background: #fff3e0; border-right: 5px solid #fb8c00; font-weight: 500; }
+.btn {
+    font-family: inherit; font-size: 1em; font-weight: 600; border: none; border-radius: 14px;
+    padding: 11px 18px; cursor: pointer; transition: transform .15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: #3949ab; color: #fff; }
+.btn-green { background: #43a047; color: #fff; }
+.btn-light { background: #eef1f8; color: #2d3436; }
+.center { text-align: center; margin-top: 12px; }
+
+/* simulation */
+.stage { display: grid; grid-template-columns: 2.2fr 1fr; gap: 10px; }
+.panel { background: #fafafa; border-radius: 14px; padding: 6px; border: 1px solid #e3e6ee; }
+.panel-title { font-size: .85em; color: #667; text-align: center; margin-bottom: 4px; font-weight: 600; }
+svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+.readout { text-align: center; font-size: .95em; margin-top: 6px; min-height: 1.4em; color: #3949ab; font-weight: 600; }
+.controls { margin-top: 12px; display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row label.lbl { font-weight: 600; min-width: 120px; }
+.row input[type=range] { flex: 1; min-width: 160px; accent-color: #f9a825; height: 28px; }
+.chip {
+    font-family: inherit; font-size: .95em; border: 2px solid #d5d9e6; background: #fff; border-radius: 999px;
+    padding: 7px 13px; cursor: pointer; font-weight: 500;
+}
+.chip.on { border-color: #3949ab; background: #e8eaf6; color: #283593; font-weight: 700; }
+.end { font-size: .85em; color: #778; }
+.tip { font-size: .85em; color: #778; }
+
+/* questions */
+.q-progress { font-size: .9em; color: #778; margin-bottom: 6px; }
+.q-text { font-size: 1.15em; font-weight: 700; margin-bottom: 4px; line-height: 1.5; }
+.q-try { font-size: .92em; color: #6d4c41; background: #fff8e1; border-radius: 10px; padding: 7px 10px; margin: 8px 0 10px; }
+.options { display: grid; gap: 8px; }
+.opt {
+    font-family: inherit; font-size: 1em; text-align: right; padding: 11px 14px; border-radius: 12px;
+    border: 2px solid #e0e3ec; background: #fff; cursor: pointer; line-height: 1.4;
+}
+.opt:hover:not(:disabled) { border-color: #9fa8da; }
+.opt.right { border-color: #43a047; background: #e8f5e9; }
+.opt.wrong { border-color: #e53935; background: #ffebee; }
+.opt:disabled { cursor: default; }
+.feedback { margin-top: 10px; padding: 10px 12px; border-radius: 12px; line-height: 1.55; display: none; }
+.feedback.good { display: block; background: #e8f5e9; color: #1b5e20; }
+.feedback.bad { display: block; background: #fff3e0; color: #8d4b00; }
+.done-score { font-size: 2.2em; font-weight: 800; text-align: center; color: #3949ab; margin: 8px 0; }
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+    .stage { grid-template-columns: 1fr; }
+    #wallView { max-width: 190px; margin: 0 auto; }
+    .header h1 { font-size: 1.35em; }
+    .row label.lbl { min-width: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+    <div class="header">
+        <h1>🔦 אור וצל – סימולציה</h1>
+        <p>מדע וטכנולוגיה, כיתה ו' · במבט חדש, פרק "אור וראייה"</p>
+    </div>
+
+    <!-- 1. explanation -->
+    <div class="card intro" id="intro">
+        <h2>📖 קודם נזכרים</h2>
+        <ul>
+            <li>💡 <b>האור מתקדם בקווים ישרים ולכל הכיוונים.</b> הוא לא מתעקל מסביב לחפצים.</li>
+            <li>🪟 <b>גוף שקוף</b> (זכוכית, מים, אוויר): האור עובר דרכו כמעט כולו.</li>
+            <li>📄 <b>גוף שקוף למחצה</b> (נייר פרגמנט, זכוכית חלבית): רק חלק מהאור עובר.</li>
+            <li>📦 <b>גוף אטום</b> (קרטון, עץ, אבן, הגוף שלנו): האור לא עובר דרכו בכלל.</li>
+            <li class="def">🌑 <b>צל</b> הוא אזור חשוך מאחורי גוף אטום, שהאור אינו מגיע אליו.</li>
+        </ul>
+        <p class="tip" style="margin-top:10px">בסימולציה יש נורה, כוכב וקיר. אפשר לגרור את הנורה, להחליף את החומר של הכוכב ולראות מה קורה לצל.</p>
+        <div class="center"><button class="btn btn-primary" id="startBtn">לסימולציה ולשאלות ←</button></div>
+    </div>
+
+    <!-- 2. simulation -->
+    <div class="card hidden" id="simCard">
+        <h2>🔬 הסימולציה</h2>
+        <div class="stage">
+            <div class="panel">
+                <div class="panel-title">מבט מהצד (גררי את הנורה)</div>
+                <svg id="side" viewBox="0 0 700 300" aria-label="מבט מהצד: נורה, כוכב וקיר">
+                    <defs>
+                        <radialGradient id="glow">
+                            <stop offset="0" stop-color="#fff59d" stop-opacity=".9"/>
+                            <stop offset="1" stop-color="#fff59d" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <rect id="room" x="0" y="0" width="700" height="300" fill="#fffef5"/>
+                    <g id="rays"></g>
+                    <polygon id="shadowSide" fill="#37474f"/>
+                    <rect id="wall" x="40" y="5" width="16" height="290" rx="3" fill="#d7ccc8"/>
+                    <g id="stand"><rect x="297" y="176" width="6" height="34" fill="#9e9e9e"/><ellipse cx="300" cy="212" rx="22" ry="6" fill="#757575"/></g>
+                    <polygon id="obj" stroke-linejoin="round"/>
+                    <text x="300" y="240" font-size="19" text-anchor="middle" fill="#555" id="objLbl">כוכב</text>
+                    <text x="80" y="290" font-size="19" text-anchor="middle" fill="#5d4037">קיר</text>
+                    <g id="lamp" style="cursor:grab">
+                        <circle id="lampGlow" r="46" fill="url(#glow)"/>
+                        <circle id="bulb" r="15" fill="#ffeb3b" stroke="#f9a825" stroke-width="3"/>
+                        <rect id="base" x="-7" y="13" width="14" height="10" rx="2" fill="#90a4ae"/>
+                        <circle r="34" fill="transparent"/>
+                    </g>
+                </svg>
+            </div>
+            <div class="panel">
+                <div class="panel-title">מה רואים על הקיר</div>
+                <svg id="wallView" viewBox="0 0 300 300" aria-label="הקיר מלפנים">
+                    <defs>
+                        <radialGradient id="wallLit" cx=".5" cy=".5" r=".75">
+                            <stop offset="0" stop-color="#fffde7"/>
+                            <stop offset="1" stop-color="#ffe082"/>
+                        </radialGradient>
+                        <clipPath id="wallClip"><rect x="0" y="0" width="300" height="300" rx="10"/></clipPath>
+                    </defs>
+                    <g clip-path="url(#wallClip)">
+                        <rect id="wallFace" x="0" y="0" width="300" height="300" fill="url(#wallLit)"/>
+                        <polygon id="shadowStar" fill="#37474f"/>
+                    </g>
+                </svg>
+                <div class="readout" id="readout"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="row">
+                <label class="lbl" for="dist">📏 מרחק הנורה מהכוכב</label>
+                <span class="end">רחוק</span><input type="range" id="dist" dir="ltr" min="40" max="360" value="200"><span class="end">קרוב</span>
+            </div>
+            <div class="row">
+                <label class="lbl" for="height">↕️ גובה הנורה</label>
+                <span class="end">גבוה</span><input type="range" id="height" dir="ltr" min="60" max="240" value="150"><span class="end">נמוך</span>
+            </div>
+            <div class="row">
+                <span class="lbl" style="font-weight:600">🧱 הכוכב עשוי מ:</span>
+                <button class="chip on" data-mat="opaque">📦 קרטון (אטום)</button>
+                <button class="chip" data-mat="semi">📄 נייר פרגמנט (שקוף למחצה)</button>
+                <button class="chip" data-mat="clear">🪟 זכוכית (שקוף)</button>
+            </div>
+            <div class="row">
+                <button class="chip on" id="lightBtn">💡 האור דולק</button>
+                <button class="chip" id="raysBtn">➖ להראות קרני אור</button>
+                <button class="chip" id="resetBtn">↩️ להחזיר להתחלה</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. what-if questions -->
+    <div class="card hidden" id="qCard">
+        <h2>🤔 מה יקרה אם...?</h2>
+        <div class="q-progress" id="qProg"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-try" id="qTry"></div>
+        <div class="options" id="qOpts"></div>
+        <div class="feedback" id="qFb"></div>
+        <div class="center"><button class="btn btn-green hidden" id="nextBtn">לשאלה הבאה ←</button></div>
+    </div>
+
+    <div class="card hidden" id="doneCard">
+        <h2>🎉 סיימת!</h2>
+        <p style="text-align:center">תשובות נכונות בניסיון הראשון:</p>
+        <div class="done-score" id="doneScore"></div>
+        <p id="doneMsg" style="text-align:center;line-height:1.6"></p>
+        <div class="center">
+            <button class="btn btn-primary" id="againBtn">לענות שוב על כל השאלות</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const APP_ID = 'light-shadow-sim';
+const WALL_X = 56, OBJ_X = 300, OBJ_TOP = 122, OBJ_BOT = 176, OBJ_MID = 150;
+const MAT = {
+    opaque: { name: 'קרטון', fill: '#8d6e63', shade: 0.88, pass: 0 },
+    semi:   { name: 'נייר פרגמנט', fill: '#ffe0b2', shade: 0.32, pass: 0.45 },
+    clear:  { name: 'זכוכית', fill: '#b3e5fc', shade: 0.04, pass: 1 }
+};
+const state = { dist: 200, ly: 150, mat: 'opaque', on: true, rays: false };
+const $ = id => document.getElementById(id);
+
+// star shape around (150,150), height 60 (same as the object)
+const STAR = (() => {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 30 : 13;
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        pts.push([150 + r * Math.cos(a), 152 + r * Math.sin(a)]);
+    }
+    return pts;
+})();
+
+function lampX() { return OBJ_X + state.dist; }
+function scale() { return (lampX() - WALL_X) / (lampX() - OBJ_X); }
+function onWall(y) { const k = scale(); return state.ly + (y - state.ly) * k; }
+
+function rayEnd(lx, ly, ang) {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    let t = Infinity;
+    if (c < 0) t = Math.min(t, (WALL_X - lx) / c);
+    if (c > 0) t = Math.min(t, (700 - lx) / c);
+    if (s < 0) t = Math.min(t, (0 - ly) / s);
+    if (s > 0) t = Math.min(t, (300 - ly) / s);
+    return t;
+}
+
+function draw() {
+    const lx = lampX(), ly = state.ly, m = MAT[state.mat], on = state.on;
+    $('lamp').setAttribute('transform', `translate(${lx},${ly})`);
+    $('bulb').setAttribute('fill', on ? '#ffeb3b' : '#bdbdbd');
+    $('lampGlow').style.display = on ? '' : 'none';
+    $('room').setAttribute('fill', on ? '#fffef5' : '#263238');
+    $('wall').setAttribute('fill', on ? '#ffe082' : '#4e342e');
+    $('obj').setAttribute('points', STAR.map(([x, y]) => `${OBJ_X + (x - 150) * 0.55},${y}`).join(' '));
+    $('obj').setAttribute('fill', m.fill);
+    $('obj').setAttribute('stroke', state.mat === 'clear' ? '#4fc3f7' : '#6d4c41');
+    $('obj').setAttribute('stroke-width', 2);
+    $('obj').setAttribute('opacity', on ? (state.mat === 'clear' ? 0.6 : 1) : 0.25);
+    $('stand').setAttribute('opacity', on ? 1 : 0.25);
+    $('objLbl').textContent = 'כוכב מ' + m.name;
+    $('objLbl').setAttribute('fill', on ? '#555' : '#90a4ae');
+
+    // shadow behind the object (side view)
+    const yT = onWall(OBJ_TOP), yB = onWall(OBJ_BOT);
+    const sh = $('shadowSide');
+    sh.setAttribute('points', `${OBJ_X},${OBJ_TOP} ${OBJ_X},${OBJ_BOT} ${WALL_X},${yB} ${WALL_X},${yT}`);
+    sh.setAttribute('opacity', on ? m.shade * 0.55 : 0);
+
+    // rays
+    const g = $('rays');
+    g.innerHTML = '';
+    if (on) {
+        const lines = [];
+        if (state.rays) {
+            // the two rays that pass at the edges of the star
+            for (const yEdge of [OBJ_TOP, OBJ_BOT]) {
+                lines.push({ x2: WALL_X, y2: onWall(yEdge), w: 3, op: 1, dash: '' , col: '#ef6c00'});
+            }
+            // rays in all directions
+            for (let i = 0; i < 32; i++) {
+                const a = i * Math.PI / 16 + 0.05;
+                const c = Math.cos(a), s = Math.sin(a);
+                const t = rayEnd(lx, ly, a);
+                let hit = false, tHit = 0;
+                if (c < 0) {
+                    tHit = (OBJ_X - lx) / c;
+                    const yh = ly + tHit * s;
+                    hit = tHit < t && yh >= OBJ_TOP && yh <= OBJ_BOT;
+                }
+                if (hit) {
+                    lines.push({ x2: lx + tHit * c, y2: ly + tHit * s, w: 2, op: .75, dash: '6 5', col: '#f9a825' });
+                    if (m.pass > 0) lines.push({ x1: lx + tHit * c, y1: ly + tHit * s, x2: lx + t * c, y2: ly + t * s, w: 2, op: .75 * m.pass, dash: '6 5', col: '#f9a825' });
+                } else {
+                    lines.push({ x2: lx + t * c, y2: ly + t * s, w: 2, op: .75, dash: '6 5', col: '#f9a825' });
+                }
+            }
+        }
+        for (const L of lines) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            el.setAttribute('x1', L.x1 ?? lx); el.setAttribute('y1', L.y1 ?? ly);
+            el.setAttribute('x2', L.x2); el.setAttribute('y2', L.y2);
+            el.setAttribute('stroke', L.col); el.setAttribute('stroke-width', L.w);
+            el.setAttribute('opacity', L.op);
+            if (L.dash) el.setAttribute('stroke-dasharray', L.dash);
+            g.appendChild(el);
+        }
+    }
+
+    // wall view
+    const k = scale(), cy = onWall(152);
+    $('wallFace').setAttribute('fill', on ? 'url(#wallLit)' : '#1c1c1c');
+    $('shadowStar').setAttribute('points', STAR.map(([x, y]) => `${150 + (x - 150) * k},${cy + (y - 152) * k}`).join(' '));
+    $('shadowStar').setAttribute('opacity', on ? m.shade : 0);
+
+    let txt;
+    if (!on) txt = '🌑 חושך: אין אור, ולכן אין גם צל';
+    else if (state.mat === 'clear') txt = '✨ האור עובר דרך הזכוכית, כמעט אין צל';
+    else if (cy - 30 * k > 300) txt = '⬇️ הצל נפל נמוך, מתחת לקיר';
+    else if (cy + 30 * k < 0) txt = '⬆️ הצל עלה גבוה, מעל הקיר';
+    else txt = `גודל הצל: פי ${k.toFixed(1)} מהכוכב` + (state.mat === 'semi' ? ' (צל בהיר)' : '');
+    $('readout').textContent = txt;
+    $('dist').value = state.dist; $('height').value = 300 - state.ly;
+}
+
+// ---- controls ----
+$('dist').addEventListener('input', e => { state.dist = +e.target.value; track('dist'); draw(); });
+$('height').addEventListener('input', e => { state.ly = 300 - e.target.value; track('height'); draw(); });
+document.querySelectorAll('[data-mat]').forEach(b => b.addEventListener('click', () => {
+    state.mat = b.dataset.mat;
+    document.querySelectorAll('[data-mat]').forEach(x => x.classList.toggle('on', x === b));
+    track('mat_' + state.mat); draw();
+}));
+$('lightBtn').addEventListener('click', () => {
+    state.on = !state.on;
+    $('lightBtn').classList.toggle('on', state.on);
+    $('lightBtn').textContent = state.on ? '💡 האור דולק' : '🌑 האור כבוי';
+    track(state.on ? 'on' : 'off'); draw();
+});
+$('raysBtn').addEventListener('click', () => {
+    state.rays = !state.rays;
+    $('raysBtn').classList.toggle('on', state.rays);
+    $('raysBtn').textContent = state.rays ? '➖ להסתיר קרני אור' : '➖ להראות קרני אור';
+    track('rays'); draw();
+});
+$('resetBtn').addEventListener('click', () => {
+    Object.assign(state, { dist: 200, ly: 150, mat: 'opaque', on: true });
+    document.querySelectorAll('[data-mat]').forEach(x => x.classList.toggle('on', x.dataset.mat === 'opaque'));
+    $('lightBtn').classList.add('on'); $('lightBtn').textContent = '💡 האור דולק';
+    draw();
+});
+
+// drag the lamp
+(function () {
+    const svg = $('side'); let dragging = false;
+    function pt(ev) {
+        const r = svg.getBoundingClientRect();
+        return { x: (ev.clientX - r.left) * 700 / r.width, y: (ev.clientY - r.top) * 300 / r.height };
+    }
+    $('lamp').addEventListener('pointerdown', ev => { dragging = true; $('lamp').setPointerCapture(ev.pointerId); $('lamp').style.cursor = 'grabbing'; });
+    $('lamp').addEventListener('pointermove', ev => {
+        if (!dragging) return;
+        const p = pt(ev);
+        state.dist = Math.round(Math.max(40, Math.min(360, p.x - OBJ_X)));
+        state.ly = Math.round(Math.max(60, Math.min(240, p.y)));
+        track('dist'); track('height'); draw();
+    });
+    const stop = () => { dragging = false; $('lamp').style.cursor = 'grab'; };
+    $('lamp').addEventListener('pointerup', stop);
+    $('lamp').addEventListener('pointercancel', stop);
+})();
+
+// ---- what-if questions (correct answer always o[0]) ----
+const QUESTIONS = [
+    { q: 'מה יקרה לצל אם נקרב את הנורה אל הכוכב?',
+      t: 'גררי את הנורה לאט לכיוון הכוכב, ותסתכלי על הקיר.',
+      o: ['הצל יגדל', 'הצל יקטן', 'הצל לא ישתנה', 'הצל ייעלם'],
+      e: 'נכון! כשמקור האור קרוב לחפץ, הקרניים שעוברות ליד שולי החפץ נפתחות יותר, ולכן הצל על הקיר גדול יותר.' },
+    { q: 'איפה צריך לשים את הנורה כדי שהצל יהיה הכי קטן?',
+      t: 'הזיזי את פס המרחק עד הסוף לשני הצדדים, ושימי לב למספר "גודל הצל".',
+      o: ['הכי רחוק מהכוכב', 'הכי קרוב לכוכב', 'בדיוק באמצע', 'לא משנה איפה'],
+      e: 'נכון! ככל שמקור האור רחוק יותר מהחפץ, הצל קטן יותר וקרוב יותר לגודל של החפץ עצמו.' },
+    { q: 'מה יקרה לצל על הקיר אם נרים את הנורה למעלה?',
+      t: 'הזיזי את פס "גובה הנורה" למעלה ולמטה.',
+      o: ['הצל יזוז למטה', 'הצל יזוז למעלה', 'הצל לא יזוז', 'הצל ייעלם'],
+      e: 'נכון! האור מתקדם בקווים ישרים. כשהנורה גבוהה, הקרניים יורדות באלכסון, והצל נופל נמוך יותר. הצל תמיד בצד השני של החפץ, מול מקור האור.' },
+    { q: 'מה יקרה אם נחליף את הכוכב מקרטון בכוכב מזכוכית?',
+      t: 'לחצי על "🪟 זכוכית" ותסתכלי על הקיר.',
+      o: ['כמעט לא יהיה צל, כי האור עובר דרך הזכוכית', 'יהיה צל כהה יותר', 'יהיה צל גדול יותר', 'הצל יהיה צבעוני'],
+      e: 'נכון! זכוכית היא גוף שקוף. האור עובר דרכה כמעט כולו, ולכן כמעט לא נוצר צל.' },
+    { q: 'ומה יקרה אם הכוכב יהיה מנייר פרגמנט?',
+      t: 'לחצי על "📄 נייר פרגמנט" והשווי לקרטון.',
+      o: ['יהיה צל בהיר וחלש', 'יהיה צל כהה כמו של קרטון', 'לא יהיה צל בכלל', 'הצל יהיה קטן יותר'],
+      e: 'נכון! נייר פרגמנט הוא גוף שקוף למחצה. רק חלק מהאור עובר דרכו, ולכן הצל בהיר יותר מהצל של גוף אטום.' },
+    { q: 'מה יקרה אם נכבה את האור?',
+      t: 'לחצי על כפתור "💡 האור דולק" כדי לכבות.',
+      o: ['לא נראה צל, וגם לא נראה את הכוכב', 'הצל יישאר על הקיר', 'הצל יהיה כהה יותר', 'הצל יהיה גדול יותר'],
+      e: 'נכון! צל נוצר רק כשיש אור שגוף אטום חוסם. בלי אור אין צל, וגם לא רואים כלום, כי אור הוא תנאי הכרחי לראייה.' },
+    { q: 'למה לצל יש צורה של כוכב, כמו החפץ?',
+      t: 'לחצי על "➖ להראות קרני אור" ועקבי אחרי הקרניים הכתומות.',
+      o: ['כי האור מתקדם בקווים ישרים ולא מתעקל מסביב לחפץ', 'כי הקיר מצייר את הצורה', 'כי הצל הוא חלק מהחפץ שנדבק לקיר', 'כי האור מתקדם רק לכיוון אחד'],
+      e: 'נכון! האור מתקדם בקווים ישרים. הקרניים שפוגעות בכוכב נעצרות, והקרניים שעוברות ליד השוליים ממשיכות ישר אל הקיר. כך נוצר על הקיר אזור חשוך בצורת הכוכב.' },
+    { q: 'כשמראים את קרני האור, לאילו כיוונים יוצא האור מהנורה?',
+      t: 'הפעילי את קרני האור והזיזי את הנורה.',
+      o: ['לכל הכיוונים', 'רק לכיוון הקיר', 'רק למעלה', 'רק לכיוון הכוכב'],
+      e: 'נכון! האור מתקדם לכל הכיוונים ובקווים ישרים. בגלל זה אפשר לראות את הנורה מכל מקום בחדר.' }
+];
+
+let order = [], qi = 0, firstTry = 0, tries = 0;
+const used = new Set();
+function track(k) { used.add(k); }
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startQuestions() {
+    order = QUESTIONS.map((_, i) => i); qi = 0; firstTry = 0;
+    $('doneCard').classList.add('hidden'); $('qCard').classList.remove('hidden');
+    showQ();
+}
+function showQ() {
+    const Q = QUESTIONS[order[qi]]; tries = 0;
+    $('qProg').textContent = `שאלה ${qi + 1} מתוך ${order.length}`;
+    $('qText').textContent = Q.q;
+    $('qTry').textContent = '🔬 נסי בסימולציה: ' + Q.t;
+    $('qFb').className = 'feedback'; $('qFb').textContent = '';
+    $('nextBtn').classList.add('hidden');
+    const box = $('qOpts'); box.innerHTML = '';
+    shuffle(Q.o.map((text, i) => ({ text, right: i === 0 }))).forEach(op => {
+        const b = document.createElement('button');
+        b.className = 'opt'; b.textContent = op.text;
+        b.addEventListener('click', () => answer(b, op.right, Q));
+        box.appendChild(b);
+    });
+}
+function answer(btn, right, Q) {
+    tries++;
+    if (right) {
+        if (tries === 1) firstTry++;
+        btn.classList.add('right');
+        $('qOpts').querySelectorAll('.opt').forEach(b => b.disabled = true);
+        $('qFb').className = 'feedback good'; $('qFb').textContent = '✅ ' + Q.e;
+        $('nextBtn').classList.remove('hidden');
+        $('nextBtn').textContent = qi + 1 < order.length ? 'לשאלה הבאה ←' : 'לסיום ←';
+    } else {
+        btn.classList.add('wrong'); btn.disabled = true;
+        $('qFb').className = 'feedback bad';
+        $('qFb').textContent = '🤔 לא בדיוק. ' + Q.t + ' מה קורה לצל? אחר כך נסי לענות שוב.';
+    }
+}
+$('nextBtn').addEventListener('click', () => {
+    qi++;
+    if (qi < order.length) { showQ(); return; }
+    $('qCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+    $('doneScore').textContent = `${firstTry} / ${order.length}`;
+    $('doneMsg').textContent = firstTry === order.length
+        ? 'מושלם! את מבינה איך נוצר צל ואיך הוא משתנה.'
+        : 'כל הכבוד על הניסוי! כדאי לענות שוב ולנסות לקלוע בניסיון הראשון.';
+    try { const best = +localStorage.getItem(APP_ID + '-best') || 0; if (firstTry > best) localStorage.setItem(APP_ID + '-best', firstTry); } catch (e) {}
+    if (typeof saveAppScore === 'function') saveAppScore(APP_ID, firstTry, order.length);
+    $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('againBtn').addEventListener('click', () => { startQuestions(); $('qCard').scrollIntoView({ behavior: 'smooth' }); });
+
+$('startBtn').addEventListener('click', () => {
+    $('simCard').classList.remove('hidden');
+    $('intro').querySelector('.center').classList.add('hidden');
+    startQuestions();
+    $('simCard').scrollIntoView({ behavior: 'smooth' });
+});
+
+draw();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
