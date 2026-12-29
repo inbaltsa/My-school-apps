@@ -862,6 +862,130 @@ function mathQ2(level) {
     }
 }
 
+// ============================================================
+// כיוון לרמה של ההדגמה של משרד החינוך (29.12.2026)
+// ============================================================
+PAIRS.push(
+    [2, 'חרוץ : לעבוד', 'נדיב : לתת', 'עצלן : לעבוד', 'קמצן : לתת', 'רעב : לישון', 'בעל התכונה <b>אוהב</b> לעשות את הפעולה: החרוץ אוהב לעבוד, והנדיב אוהב לתת. (עצלן וקמצן – בדיוק ההפך.)'],
+    [3, 'ביישן : להופיע', 'פחדן : להסתכן', 'אמיץ : להסתכן', 'זמר : להופיע', 'רקדן : לרקוד', 'מה ש<b>קשה</b> לבעל התכונה לעשות: לביישן קשה להופיע מול קהל, ולפחדן קשה להסתכן.'],
+    [3, 'בלתי נראה : לראות', 'בלתי שביר : לשבור', 'שקוף : לראות', 'שביר : לשבור', 'גלוי : להסתתר', 'את מה שבלתי נראה <b>אי אפשר</b> לראות, ואת מה שבלתי שביר אי אפשר לשבור. (שביר – דווקא קל לשבור.)'],
+    [2, 'דג : דגיג', 'כוס : כוסית', 'עיר : רחוב', 'מגדל : מגדלור', 'ים : אגם', 'אותה מילה עם סיומת של <b>הקטנה</b>: דג קטן = דגיג, כוס קטנה = כוסית. (מגדלור הוא לא מגדל קטן.)'],
+    [3, 'גילח : זקן', 'ניכש : עשבים', 'צבע : קיר', 'גזר : נייר', 'שתל : פרחים', 'פעולה ש<b>מסירה</b> את הדבר: מגלחים כדי להוריד זקן, ומנכשים כדי להוריד עשבים. (שותלים פרחים – מוסיפים, לא מסירים.)'],
+    [2, 'מדחום : חום', 'מד גשם : גשם', 'שמש : חום', 'מטרייה : גשם', 'מים : קור', 'הכלי ומה שהוא <b>מודד</b>.'],
+    [3, 'מצחיק : לצחוק', 'מפחיד : לפחד', 'בוכה : לבכות', 'שמח : לחייך', 'מעייף : לרוץ', 'משהו ש<b>גורם לאחרים</b> לעשות את הפעולה: מה שמצחיק גורם לצחוק, ומה שמפחיד גורם לפחד. (מי שבוכה עושה את זה בעצמו.)'],
+    [2, 'מורה : ללמד', 'שופט : לשפוט', 'תלמיד : ללמד', 'ספר : לקרוא', 'כדור : לבעוט', 'בעל התפקיד והפעולה שהוא עושה, מאותו שורש.'],
+    [2, 'כינור : מיתר', 'פסנתר : קליד', 'תוף : מקל', 'חליל : נשיפה', 'גיטרה : זמר', 'כלי נגינה וחלק <b>ממנו</b> שבעזרתו מפיקים צליל. (המקל הוא לא חלק מהתוף.)'],
+    [2, 'רעב : שובע', 'צמא : רוויה', 'עייף : מיטה', 'חולה : רופא', 'קר : חורף', 'מצב, והמצב שבא כשהוא נגמר: אחרי הרעב – שובע, אחרי הצמא – רוויה.'],
+    [3, 'שועל : ערמומי', 'נמלה : חרוצה', 'ציפור : מעופפת', 'דג : שוחה', 'כלב : נובח', 'תכונת אופי ש<b>מייחסים</b> לבעל החיים בסיפורים ובמשלים. (לעוף ולשחות זה מה שהם עושים, לא תכונת אופי.)'],
+    [3, 'מתלבט : להחליט', 'מגמגם : לדבר', 'זריז : לרוץ', 'מחליט : לבחור', 'שותק : לשמוע', 'מי ש<b>מתקשה</b> בפעולה: למתלבט קשה להחליט, ולמגמגם קשה לדבר בשטף.']
+);
+SENTENCES.push(
+    [2, 'אם ___ מוקדם, ___ להגיע לתחנה ___ שהרכבת יוצאת.', 'נצא / נספיק / לפני', 'נצא / נאחר / אחרי', 'נישן / נספיק / לפני', 'נצא / נספיק / אחרי', 'יוצאים מוקדם ← מספיקים ← מגיעים <b>לפני</b> הרכבת. כששלוש מילים חסרות, בודקים את המשפט כולו עם כל שלישייה.'],
+    [2, 'דנה ___ למבחן כל השבוע, ___ היא ___ בו.', 'התכוננה / ולכן / הצליחה', 'התכוננה / ולכן / נכשלה', 'שכחה / ולכן / הצליחה', 'התכוננה / אבל / הצליחה', 'הכנה ← הצלחה: סיבה ותוצאה, ולכן "ולכן". "אבל" לא מתאים, כי אין כאן ניגוד.'],
+    [2, 'המשחק היה ___, ___ הקהל ___ בסופו.', 'מותח / ולכן / הריע', 'משעמם / ולכן / הריע', 'מותח / אבל / הריע', 'מותח / ולכן / נרדם', 'משחק מותח ← הקהל מתלהב ← מריע. בכל אחת מהתשובות האחרות יש מילה אחת שלא מסתדרת.'],
+    [3, '___ שהמחקר נמשך שנים רבות, המדענים ___ לוותר, ובסוף ___ את התרופה.', 'למרות / סירבו / גילו', 'בגלל / סירבו / גילו', 'למרות / מיהרו / גילו', 'למרות / סירבו / איבדו', 'למרות שזה היה ארוך וקשה, הם לא ויתרו ובסוף הצליחו. "בגלל" לא מתאים, כי אורך המחקר הוא לא סיבה לא לוותר.'],
+    [3, 'הכלב לא נבח בלילה, ___ השוטר ___ שהגנב היה מישהו ש___ לכלב.', 'ולכן / הסיק / מוכר', 'אבל / הסיק / זר', 'ולכן / שכח / מוכר', 'ולכן / הסיק / זר', 'כלב לא נובח על מי שהוא מכיר. מזה השוטר <b>הסיק</b> שהגנב מוכר לכלב.'],
+    [3, 'אילו ___ את המפה, לא ___ בדרך, ו___ בזמן.', 'היינו לוקחים / היינו טועים / היינו מגיעים', 'לקחנו / טעינו / הגענו', 'היינו לוקחים / היינו מגיעים / היינו טועים', 'היינו שוכחים / היינו טועים / היינו מגיעים', '"אילו" פותח תנאי שלא קרה, ואחריו באים פעלים בצורת "היינו...". בתשובה הנכונה גם התוכן הגיוני: עם מפה לא טועים ומגיעים בזמן.']
+);
+LOGIC.push(
+    [2, 'נועה היא הבת של האחות של אמא של רון. מה נועה לרון?', 'בת דודה', 'אחות', 'דודה', 'אחיינית', 'האחות של אמא של רון היא הדודה שלו. הבת של הדודה היא בת הדודה שלו.'],
+    [2, 'סבתא של שירה היא אמא של אבא שלה. לסבתא יש רק בן אחד. מי הבן הזה?', 'אבא של שירה', 'הדוד של שירה', 'סבא של שירה', 'אי אפשר לדעת', 'אבא של שירה הוא בן של סבתא, ולסבתא יש רק בן אחד. לכן הבן הוא אבא של שירה.'],
+    [3, 'דני מצביע על תמונה ואומר: "אין לי אחים ואחיות, אבל אבא של האיש הזה הוא הבן של אבא שלי." מי האיש בתמונה?', 'הבן של דני', 'דני עצמו', 'אבא של דני', 'אח של דני', 'לדני אין אחים, ולכן "הבן של אבא שלי" הוא דני עצמו. כלומר אבא של האיש הוא דני, והאיש הוא הבן של דני.'],
+    [3, 'גיל הוא סבא של מאיה. לגיל יש בת אחת, ואין לו בנים. מי אמא של מאיה?', 'הבת של גיל', 'אשתו של גיל', 'אחותו של גיל', 'אי אפשר לדעת', 'אחד ההורים של מאיה הוא ילד של גיל. לגיל יש רק בת, ולכן אחד ההורים של מאיה הוא הבת של גיל, והיא אמא של מאיה.']
+);
+const MATHFACTS = [
+    [2, 'מספר מתחלק גם ב-4 וגם ב-6. במה הוא <b>בהכרח</b> מתחלק?', '12', '24', '10', '8', 'המספר הקטן ביותר שמתחלק ב-4 וב-6 הוא 12, ולכן המספר מתחלק ב-12. 12 עצמו לא מתחלק ב-24 או ב-8, אז הן לא בהכרח נכונות.'],
+    [2, 'במספר דו-ספרתי סכום הספרות הוא 10, וההפרש ביניהן הוא 4. איזה מהמספרים יכול להיות המספר?', '73', '64', '55', '82', 'מחפשים שתי ספרות שסכומן 10 וההפרש ביניהן 4: אלה 7 ו-3. לכן 73 (או 37).'],
+    [3, 'נתונים שני מספרים עוקבים (כמו 7 ו-8). מה <b>בהכרח</b> נכון?', 'המכפלה שלהם זוגית', 'הסכום שלהם זוגי', 'המכפלה שלהם מתחלקת ב-3', 'שניהם אי-זוגיים', 'בכל זוג של מספרים עוקבים יש מספר זוגי אחד, ולכן המכפלה זוגית. הסכום שלהם דווקא תמיד אי-זוגי.'],
+    [3, 'הסכום של שלושה מספרים עוקבים הוא 48. מהו המספר הגדול מביניהם?', '17', '16', '15', '18', 'המספר האמצעי הוא 48 : 3 = 16. הגדול בא אחריו: 17. בדיקה: 15 + 16 + 17 = 48.'],
+    [3, 'המספר a מסתיים בספרה 5, והמספר b זוגי. במה <b>בהכרח</b> מתחלקת המכפלה a × b?', '10', '4', '15', '20', 'a מתחלק ב-5, ו-b מתחלק ב-2, ולכן המכפלה מתחלקת ב-10. למשל 5 × 2 = 10, ו-10 לא מתחלק ב-4, ב-15 או ב-20.'],
+    [3, 'כמה מספרים בין 1 ל-50 מתחלקים גם ב-2 וגם ב-3?', '8', '25', '16', '9', 'מספר שמתחלק ב-2 וגם ב-3 מתחלק ב-6: 6, 12, 18, ..., 48. יש 48 : 6 = 8 מספרים כאלה.']
+];
+
+// ---- טבעות: כל מספר נקבע לפי שני המספרים שמצביעים עליו ----
+function ringsQ(level) {
+    const rule = level === 1 ? 'sum' : level === 2 ? pick(['diff', 'sum']) : pick(['twiceMinus', 'sumTimes']);
+    const f = { sum: (b, t) => b + t, diff: (b, t) => b - t, twiceMinus: (b, t) => 2 * b - t, sumTimes: (b, t) => (b + t) * 2 }[rule];
+    let bot, top;
+    for (let tries = 0; tries < 50; tries++) {
+        top = [0, 1, 2].map(() => rnd(1, rule === 'sumTimes' ? 4 : 9));
+        bot = [rule === 'diff' ? rnd(30, 50) : rule === 'sumTimes' ? rnd(1, 4) : rnd(3, 15)];
+        for (let i = 0; i < 3; i++) bot.push(f(bot[i], top[i]));
+        if (bot.every(v => v > 0 && v < 200) && new Set(bot).size === 4) break;
+    }
+    const miss = level === 1 ? ['b', 3] : level === 2 ? pick([['b', 3], ['t', rnd(0, 2)]]) : ['b', rnd(1, 2)];
+    const ans = miss[0] === 'b' ? bot[miss[1]] : top[miss[1]];
+    const C = (x, y, v, q) => `<circle cx="${x}" cy="${y}" r="20" fill="${q ? '#ede7f6' : 'white'}" stroke="#5c6bc0" stroke-width="2.5"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="${q ? 20 : 15}" font-weight="700" font-family="Rubik" fill="${q ? '#7e57c2' : INK}">${q ? '?' : v}</text>`;
+    const A = (x1, y1, x2, y2) => { const a = Math.atan2(y2 - y1, x2 - x1), ex = x2 - 21 * Math.cos(a), ey = y2 - 21 * Math.sin(a), sx = x1 + 21 * Math.cos(a), sy = y1 + 21 * Math.sin(a);
+        return `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#90a4ae" stroke-width="2.5"/><polygon points="${ex},${ey} ${ex - 9 * Math.cos(a - 0.45)},${ey - 9 * Math.sin(a - 0.45)} ${ex - 9 * Math.cos(a + 0.45)},${ey - 9 * Math.sin(a + 0.45)}" fill="#90a4ae"/>`; };
+    let o = ''; const bx = i => 30 + i * 80, tx = i => 70 + i * 80;
+    for (let i = 0; i < 3; i++) o += A(bx(i), 95, bx(i + 1), 95) + A(tx(i), 28, bx(i + 1), 95);
+    for (let i = 0; i < 3; i++) o += C(tx(i), 28, top[i], miss[0] === 't' && miss[1] === i);
+    for (let i = 0; i < 4; i++) o += C(bx(i), 95, bot[i], miss[0] === 'b' && miss[1] === i);
+    const fig = `<div style="direction:ltr">${svgBox(300, 120, o)}</div>`;
+    const E = { sum: 'כל מספר בשורה התחתונה = המספר שלפניו בשורה <b>ועוד</b> המספר שמעליו, ששני החצים יוצאים מהם.',
+        diff: 'כל מספר בשורה התחתונה = המספר שלפניו בשורה <b>פחות</b> המספר שמעליו.',
+        twiceMinus: 'כל מספר בשורה התחתונה = <b>פעמיים</b> המספר שלפניו, <b>פחות</b> המספר שמעליו. כשחיבור וחיסור לא עובדים, מנסים לשלב כפל.',
+        sumTimes: 'כל מספר בשורה התחתונה = הסכום של המספר שלפניו והמספר שמעליו, <b>כפול 2</b>.' }[rule];
+    return { q: 'בכל עיגול בשורה התחתונה יש מספר שנקבע לפי <b>שני העיגולים שמצביעים עליו</b>. איזה מספר חסר?', fig, o: uniqueNums(ans, [ans + 1, ans - 1, ans + 2, ans * 2, ans + 10].filter(v => v > 0)).map(String), e: E + (miss[0] === 't' ? ' כאן חסר מספר למעלה, אז עובדים הפוך: מה צריך להוסיף או להוריד כדי להגיע למספר שבשורה התחתונה?' : ''), tpl: 'rings-' + rule + miss[0] };
+}
+// ---- טבלה עם כפל קבוע (גם במספר שלילי) ----
+function tableGeoQ(level) {
+    const k = level === 3 ? pick([-2, -3]) : pick([2, 3]), n = 4;
+    const r1 = [rnd(1, 4) * pick([1, -1])], r2 = [rnd(1, 4) * pick([1, -1])];
+    for (let i = 1; i < n; i++) { r1.push(r1[i - 1] * k); r2.push(r2[i - 1] * k); }
+    if (r1[0] === r2[0]) return tableGeoQ(level);
+    const ans = r2[n - 1];
+    const cell = (v, q) => `<td style="border:2px solid #b0bec5;padding:8px 12px;font-size:1.1em;font-weight:600;${q ? 'color:#7e57c2' : ''}"><span style="direction:ltr;unicode-bidi:isolate">${q ? '?' : v}</span></td>`;
+    const fig = `<table style="border-collapse:collapse;margin:0 auto;background:#fff;direction:rtl"><tr>${r1.map(v => cell(v)).join('')}</tr><tr>${r2.map((v, i) => cell(v, i === n - 1)).join('')}</tr></table>`;
+    const o = uniqueInts(ans, [-ans, r2[n - 2] * (-k), ans + k, r2[n - 2] + (r2[n - 2] - r2[n - 3])]).map(v => `<span style="direction:ltr;unicode-bidi:isolate">${v}</span>`);
+    return { q: 'בכל שורה בטבלה יש אותו חוק (קוראים מימין לשמאל). איזה מספר חסר?', fig, o, e: `בכל צעד בשורה כופלים ב-${k < 0 ? `(${k})` : k}.${k < 0 ? ' כפל במספר שלילי <b>מחליף את הסימן</b> בכל צעד: חיובי, שלילי, חיובי...' : ''} ${r2[n - 2]} × ${k < 0 ? `(${k})` : k} = ${ans}.`, tpl: 'tablegeo' + (k < 0 ? 'neg' : '') };
+}
+// ---- קוד סודי ----
+function codeQ(level) {
+    const all = []; for (let a = 0; a < 10; a++) for (let b = 0; b < 10; b++) for (let c = 0; c < 10; c++) if (a !== b && b !== c && a !== c) all.push([a, b, c]);
+    const fb = (g, s) => { let e = 0, m = 0; g.forEach((d, i) => { if (s[i] === d) e++; else if (s.includes(d)) m++; }); return [e, m]; };
+    const NUM = ['אף ספרה', 'ספרה אחת', 'שתי ספרות', 'שלוש ספרות'];
+    const say = ([e, m]) => e + m === 0 ? 'אף ספרה לא נכונה' : [e ? `${NUM[e]} ${e === 1 ? 'נכונה ובמקום הנכון' : 'נכונות ובמקום הנכון'}` : '', m ? `${NUM[m]} ${m === 1 ? 'נכונה אבל במקום לא נכון' : 'נכונות אבל במקום לא נכון'}` : ''].filter(Boolean).join(', ו');
+    for (let tries = 0; tries < 200; tries++) {
+        const secret = pick(all), clues = []; let cand = all;
+        while (cand.length > 1 && clues.length < 6) {
+            let best = null;
+            for (let j = 0; j < 30; j++) { const g = pick(all), f = fb(g, secret); if (level === 3 && f[0] + f[1] === 0) continue; const nc = cand.filter(s => { const x = fb(g, s); return x[0] === f[0] && x[1] === f[1]; }); if (nc.length < cand.length && (!best || nc.length < best.nc.length)) best = { g, f, nc }; }
+            if (!best) break; clues.push(best); cand = best.nc;
+        }
+        if (cand.length !== 1 || clues.length < 3 || clues.length > 5) continue;
+        const near = shuffle(all.filter(s => s.join() !== secret.join() && clues.filter(c => { const x = fb(c.g, s); return x[0] === c.f[0] && x[1] === c.f[1]; }).length === clues.length - 1)).slice(0, 3);
+        if (near.length < 3) continue;
+        const fmt = s => `<span style="direction:ltr;unicode-bidi:isolate;letter-spacing:4px;font-weight:700">${s.join('')}</span>`;
+        const fig = `<div style="display:inline-block;text-align:right;background:#fff;border:2px solid #b0bec5;border-radius:12px;padding:8px 14px;line-height:2">${clues.map(c => `${fmt(c.g)} ← ${say(c.f)}`).join('<br>')}</div>`;
+        return { q: 'למנעול יש קוד של 3 ספרות שונות. לפי הרמזים, מה הקוד?', fig, o: [secret, ...near].map(fmt), e: 'עוברים על הרמזים אחד אחד ופוסלים. טיפ: מתחילים ברמז עם "אף ספרה לא נכונה" (אם יש) ובספרות שמופיעות בכמה רמזים. בסוף בודקים שהתשובה מתאימה <b>לכל</b> הרמזים. כל תשובה אחרת לא מתאימה לרמז אחד לפחות.', tpl: 'code' };
+    }
+    return fromList(LOGIC, level);
+}
+// ---- ספרה חסרה בתרגיל ----
+function digitQ(level) {
+    for (let tries = 0; tries < 300; tries++) {
+        const d = rnd(1, 9), u = rnd(0, 9), k = level === 3 ? rnd(6, 9) : rnd(3, 6), n = d * 10 + u, R = String(n * k);
+        if (!R.includes(String(d)) || u === d) continue;
+        const pat = R.replace(new RegExp(d, 'g'), '▲');
+        const ok = []; for (let x = 1; x <= 9; x++) { if (x === u) continue; const r = pat.replace(/▲/g, x); if (r[0] !== '0' && (x * 10 + u) * k === +r) ok.push(x); }
+        if (ok.length !== 1 || ok[0] !== d) continue;
+        const eq = `<span style="direction:ltr;unicode-bidi:isolate;font-size:1.3em;font-weight:700">▲${u} × ${k} = ${pat}</span>`;
+        return { q: `בתרגיל, כל ▲ היא <b>אותה ספרה</b>. איזו ספרה היא ▲?<br>${eq}`, o: uniqueNums(d, [d + 1, d - 1, d + 2, u, k].filter(v => v >= 1 && v <= 9)).map(String), e: `מנסים ספרות: ${d}${u} × ${k} = ${R}. רק עם ▲ = ${d} שני הצדדים שווים. טיפ: מתחילים מספרת האחדות (${u} × ${k} = ${u * k}), ואז מעריכים את הגודל.`, tpl: 'digit' };
+    }
+    return mathQ(level);
+}
+// ---- חישובי שעות ----
+function timeQ(level) {
+    const h = rnd(14, 18), m = pick([0, 15, 30, 45]), N = level === 1 ? 2 : rnd(3, 4), L = pick([20, 25, 40, 45]), B = level === 1 ? 0 : pick([5, 10, 15]);
+    const at = mins => { const t = h * 60 + m + mins; return `${Math.floor(t / 60) % 24}:${String(t % 60).padStart(2, '0')}`; };
+    const tot = N * L + (N - 1) * B;
+    const opts = [...new Set([at(tot), at(N * L), at(tot + B), at(tot - 15), at(tot + 15), at(tot + 60)])].slice(0, 4);
+    const start = `${h}:${String(m).padStart(2, '0')}`;
+    return { q: `נדב מתחיל לצפות בסדרה בשעה ${start}. הוא רואה ${N} פרקים, כל פרק ${L} דקות${B ? `, ועושה הפסקה של ${B} דקות בין כל שני פרקים` : ', בלי הפסקות'}. באיזו שעה יסיים?`, o: opts.map(s => `<span style="direction:ltr;unicode-bidi:isolate">${s}</span>`), e: `הפרקים: ${N} × ${L} = ${N * L} דקות.${B ? ` הפסקות: יש רק ${N - 1} הפסקות (בין הפרקים, לא אחרי האחרון): ${N - 1} × ${B} = ${(N - 1) * B} דקות.` : ''} ביחד ${tot} דקות אחרי ${start}: ${at(tot)}.`, tpl: 'time' + (B ? 'b' : '') };
+}
+
 const fromList = (list, level) => {
     const pool = list.filter(x => x[0] === level), all = pool.length ? pool : list;
     const fresh = all.filter(x => !state.seen.includes(x[1]));     // קודם שאלות שעוד לא הופיעו לאחרונה
@@ -877,14 +1001,14 @@ const DOMAINS = [
       gen: lv => { const r = Math.random(); if (r < 0.2) return fromList(NONSENSE, lv); if (r < 0.4) return fromList(IDIOMS, lv);
                    const it = fromList(SENTENCES, lv); it.q = 'איזו השלמה הכי מתאימה?<br>' + it.q.replace(/___/g, '<b>______</b>'); return it; } },
     { id: 'analogy', icon: '🔗', color: '#5e35b1', title: 'אנלוגיות', desc: 'מה הקשר בין הזוג הראשון – ואיזו מילה יוצרת אותו קשר',
-      gen: lv => { if (Math.random() < 0.3) { const it = fromList(PAIRS, lv); it.q = `באיזה זוג יש <b>אותו קשר</b> כמו בזוג הזה?<br><b>${it.q}</b>`; it.list = false; return it; }
+      gen: lv => { if (Math.random() < 0.7) { const it = fromList(PAIRS, lv); it.q = `באיזה זוג יש <b>אותו קשר</b> כמו בזוג הזה?<br><b>${it.q}</b>`; it.list = false; return it; }
                    const it = fromList(ANALOGIES, lv); it.q = `השלימי את האנלוגיה:<br><b>${it.q}</b>`; it.list = false; return it; } },
     { id: 'series', icon: '🔢', color: '#1e88e5', title: 'סדרות', desc: 'סדרות, טבלאות, פירמידות ומכונת מספרים – מה החוק?',
-      gen: lv => { const r = Math.random(); return r < 0.32 ? numSeries(lv) : r < 0.55 ? shapeSeries(lv) : r < 0.67 ? numShapeQ(lv) : r < 0.78 ? pyramidQ(lv) : r < 0.89 ? machineQ(lv) : tableQ(lv); } },
+      gen: lv => { const r = Math.random(); return r < 0.26 ? numSeries(lv) : r < 0.44 ? shapeSeries(lv) : r < 0.54 ? numShapeQ(lv) : r < 0.63 ? pyramidQ(lv) : r < 0.72 ? machineQ(lv) : r < 0.8 ? tableQ(lv) : r < 0.9 ? ringsQ(lv) : tableGeoQ(lv); } },
     { id: 'logic', icon: '🧩', color: '#00897b', title: 'הגיון', desc: 'הסקת מסקנות, סידור לפי רמזים וחידות',
-      gen: lv => { const r = Math.random(); return r < 0.25 ? orderQ(lv) : r < 0.35 ? daysQ(lv) : fromList(LOGIC, lv); } },
+      gen: lv => { const r = Math.random(); return r < 0.2 ? orderQ(lv) : r < 0.28 ? daysQ(lv) : r < 0.42 && lv > 1 ? codeQ(lv) : fromList(LOGIC, lv); } },
     { id: 'math', icon: '➗', color: '#ef6c00', title: 'בעיות בחשבון', desc: 'בעיות מילוליות, מהירות ופעולות מומצאות',
-      gen: lv => { const r = Math.random(); return r < 0.15 ? opQ(lv) : r < 0.3 ? motionQ(lv) : r < 0.62 ? mathQ2(lv) : mathQ(lv); } },
+      gen: lv => { const r = Math.random(); return r < 0.12 ? opQ(lv) : r < 0.24 ? motionQ(lv) : r < 0.48 ? mathQ2(lv) : r < 0.58 ? digitQ(lv) : r < 0.68 ? timeQ(lv) : r < 0.78 && lv > 1 ? fromList(MATHFACTS, lv) : mathQ(lv); } },
     { id: 'shapes', icon: '🔷', color: '#6d4c41', title: 'צורות', desc: 'מטריצות, סיבוב ומראה, קיפול נייר, ספירת צורות',
       gen: lv => pick([shapesQ, shapesQ, rotateQ, overlayQ, foldQ, mirrorQ, countQ])(lv) }
 ];
@@ -908,7 +1032,7 @@ const STORE = 'gifted_prep_v1';
 function loadState() { try { const s = JSON.parse(localStorage.getItem(STORE) || '{}'); return { levels: s.levels || {}, streak: s.streak || {}, hist: s.hist || [], seen: Array.isArray(s.seen) ? s.seen : [] }; } catch (e) { return { levels: {}, streak: {}, hist: [], seen: [] }; } }
 function saveState() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
 let state = loadState();
-const levelOf = id => state.levels[id] || 1;
+const levelOf = id => state.levels[id] || 2;          // מתחילים מהרמה הבינונית (כמו בהדגמה של משרד החינוך)
 function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d.getTime(); }
 
 // ============================================================
@@ -939,7 +1063,7 @@ function resetProgress() {          // לחיצה ראשונה מבקשת איש
     const b = $('reset-btn');
     if (Date.now() - resetArmed > 5000) { resetArmed = Date.now(); b.textContent = '⚠️ בטוחה? ללחוץ שוב כדי לאפס'; setTimeout(() => { if (Date.now() - resetArmed >= 5000) b.textContent = '🔄 להתחיל מחדש'; }, 5100); return; }
     resetArmed = 0; state = { levels: {}, streak: {}, hist: [], seen: [] }; saveState();
-    b.textContent = '🔄 להתחיל מחדש'; renderHome(); $('reset-note').textContent = '✅ ההתקדמות אופסה. מתחילים מההתחלה, מהרמה הקלה.';
+    b.textContent = '🔄 להתחיל מחדש'; renderHome(); $('reset-note').textContent = '✅ ההתקדמות אופסה. מתחילים מההתחלה, מהרמה הבינונית.';
 }
 function markSeen(q) {          // זוכרים את 120 השאלות הכתובות האחרונות, כדי לא להחזיר אותן מהר
     if (!q.key) return;
