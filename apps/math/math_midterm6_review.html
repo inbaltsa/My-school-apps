@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבחן מחצית במתמטיקה - חזרה</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #fff8e1 50%, #e3f2fd 100%);
+            min-height: 100vh;
+            padding: 12px;
+            color: #2d3436;
+        }
+
+        .app-container { max-width: 760px; margin: 0 auto; }
+
+        .back-link { display: inline-block; margin-bottom: 10px; color: #2e7d32; text-decoration: none; font-weight: 600; }
+
+        .app-header {
+            text-align: center;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, #2e7d32, #1e88e5);
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(46,125,50,0.3);
+        }
+        .app-header h1 { font-size: 1.55em; font-weight: 800; }
+        .app-header p { font-size: 0.95em; opacity: 0.9; margin-top: 5px; }
+
+        .btn {
+            font-family: inherit; font-size: 1em; font-weight: 600;
+            border: none; border-radius: 14px; padding: 12px 20px; cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: #1e88e5; color: white; box-shadow: 0 3px 10px rgba(30,136,229,0.3); }
+        .btn-green { background: #43a047; color: white; box-shadow: 0 3px 10px rgba(67,160,71,0.3); }
+        .btn-orange { background: #fb8c00; color: white; }
+        .btn-light { background: white; color: #2d3436; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        .panel { background: white; border-radius: 18px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 15px; }
+        .panel h2 { margin-bottom: 12px; font-size: 1.3em; }
+
+        .exam-box { text-align: center; border-top: 5px solid #e53935; }
+        .exam-box h2 { font-size: 1.2em; margin-bottom: 6px; }
+        .exam-box p { color: #636e72; margin-bottom: 12px; font-size: 0.95em; }
+
+        .rules-box { background: #fffde7; border: 2px dashed #f9a825; border-radius: 18px; padding: 12px 16px; margin-bottom: 15px; line-height: 1.8; }
+        .rules-box h3 { color: #e65100; margin-bottom: 4px; text-align: center; }
+
+        .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .topic-card {
+            background: white; border-radius: 16px; padding: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08); cursor: pointer;
+            border-right: 6px solid var(--c, #2e7d32);
+            display: flex; flex-direction: column; gap: 4px;
+            transition: transform 0.15s;
+        }
+        .topic-card:hover { transform: translateY(-3px); }
+        .topic-card .t-icon { font-size: 1.8em; }
+        .topic-card .t-title { font-weight: 700; font-size: 1.02em; }
+        .topic-card .t-meta { font-size: 0.85em; color: #636e72; }
+        .topic-card .t-best { font-size: 0.85em; font-weight: 600; color: #43a047; }
+
+        .summary-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .summary-list li { background: #f5fbf5; border-radius: 12px; padding: 10px 14px; line-height: 1.9; border-right: 4px solid var(--c, #2e7d32); }
+        .summary-list b { color: #1b5e20; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+
+        /* שברים מוצגים "אחד מעל השני" */
+        .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: 0.92em; line-height: 1.15; }
+        .frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 3px; }
+        .frac > span:last-child { padding: 0 3px; }
+        .mixed { display: inline-flex; align-items: center; direction: ltr; }
+        .mixed > .w { margin-left: 1px; }
+        .expr { direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+        .progress-container { background: #e0e0e0; border-radius: 20px; height: 12px; margin: 10px 0 15px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #66bb6a, #1e88e5); border-radius: 20px; transition: width 0.4s; width: 0%; }
+        .q-meta { display: flex; justify-content: space-between; color: #636e72; font-size: 0.9em; flex-wrap: wrap; gap: 6px; }
+        .q-topic-tag { background: #e8f5e9; color: #2e7d32; padding: 2px 10px; border-radius: 20px; font-weight: 600; }
+        .q-text { font-size: 1.2em; font-weight: 600; margin: 14px 0; line-height: 2; }
+        .q-text .expr { font-size: 1.15em; }
+
+        /* תיבות תשובה: שלם + מונה/מכנה */
+        .answer-row { display: flex; align-items: center; justify-content: center; gap: 10px; direction: ltr; margin: 8px 0 4px; }
+        .answer-row input {
+            font-family: inherit; font-size: 1.25em; width: 62px; text-align: center;
+            padding: 6px 4px; border: 2px solid #c8e6c9; border-radius: 10px;
+        }
+        .answer-row input:focus { outline: none; border-color: #43a047; }
+        .answer-frac { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .answer-frac .bar { width: 70px; height: 3px; background: #2d3436; border-radius: 2px; }
+        .answer-hint { text-align: center; color: #888; font-size: 0.82em; }
+
+        .fig { text-align: center; margin: 10px 0 4px; direction: ltr; overflow-x: auto; }
+        .fig svg { max-width: 100%; height: auto; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option {
+            font-family: inherit; font-size: 1.1em; text-align: center;
+            background: #f8f9fa; border: 2px solid #dfe6e9; border-radius: 14px;
+            padding: 12px 16px; cursor: pointer; color: #2d3436;
+        }
+        .option:hover:not(:disabled) { background: #e8f5e9; border-color: #a5d6a7; }
+        .option.correct { background: #e8f5e9; border-color: #43a047; font-weight: 700; }
+        .option.wrong { background: #ffebee; border-color: #e53935; }
+        .option:disabled { cursor: default; }
+        .options.inline { flex-direction: row; justify-content: center; }
+        .options.inline .option { min-width: 70px; font-size: 1.5em; font-weight: 700; }
+
+        .feedback { margin-top: 14px; padding: 12px 16px; border-radius: 14px; line-height: 2; display: none; }
+        .feedback.show { display: block; }
+        .feedback.good { background: #e8f5e9; border-right: 5px solid #43a047; }
+        .feedback.mid { background: #fff8e1; border-right: 5px solid #f9a825; }
+        .feedback.bad { background: #fff3e0; border-right: 5px solid #fb8c00; }
+        .steps { margin-top: 6px; }
+        .steps div { margin: 2px 0; }
+
+        .result-big { font-size: 3em; text-align: center; margin: 10px 0; }
+        .result-score { text-align: center; font-size: 1.4em; font-weight: 700; }
+        .result-msg { text-align: center; color: #636e72; margin-top: 6px; }
+        .breakdown { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+        .breakdown-row { display: flex; justify-content: space-between; padding: 8px 12px; background: #f8f9fa; border-radius: 10px; }
+        .breakdown-row.weak { background: #fff3e0; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 480px) {
+            .app-header h1 { font-size: 1.25em; }
+            .q-text { font-size: 1.08em; }
+            .topics-grid { grid-template-columns: 1fr 1fr; }
+            .topic-card .t-title { font-size: 0.92em; }
+            .answer-row input { width: 54px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <a class="back-link" href="../../grade-6.html">→ חזרה לכיתה ו'</a>
+
+    <div class="app-header">
+        <h1>🧮 מבחן מחצית במתמטיקה – חזרה ותרגול</h1>
+        <p>📅 יום ג' 12.1 · 10 נושאים · כל פעם תרגילים חדשים · מצמצמים, ושבר גדול מ-1 כותבים כמספר מעורב</p>
+    </div>
+
+    <!-- ===== Menu ===== -->
+    <div id="menu-screen">
+        <div class="rules-box">
+            <h3>🧠 מה המורה מבקשת</h3>
+            <div>✍️ <b>דרך פתרון מסודרת</b> – לכתוב תרגיל ופתרון, לא רק תשובה.</div>
+            <div>📏 <b>יחידות מידה</b> – ס"מ, סמ"ר, סמ"ק, ₪. <b>ולהביא סרגל!</b></div>
+            <div>✂️ שברים – לצמצם עד הסוף, ושבר גדול מ-1 – למספר מעורב.</div>
+        </div>
+        <div class="panel exam-box">
+            <h2>📝 מבחן מסכם – כל הנושאים</h2>
+            <p>2 תרגילים מכל נושא (20 תרגילים), כל פעם אחרים!</p>
+            <button class="btn btn-primary" onclick="startExam()">להתחיל מבחן מסכם</button>
+        </div>
+        <div class="topics-grid" id="topics-grid"></div>
+    </div>
+
+    <!-- ===== Summary ===== -->
+    <div id="summary-screen" class="hidden">
+        <div class="panel" id="summary-panel"></div>
+    </div>
+
+    <!-- ===== Quiz ===== -->
+    <div id="quiz-screen" class="hidden">
+        <div class="panel">
+            <div class="q-meta">
+                <span id="q-counter"></span>
+                <span class="q-topic-tag" id="q-topic"></span>
+                <span id="q-score"></span>
+            </div>
+            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+            <div class="q-text" id="q-text"></div>
+
+            <div id="input-area" class="hidden">
+                <div class="answer-row">
+                    <input id="in-w" type="text" inputmode="numeric" placeholder="שלם" aria-label="שלם">
+                    <div class="answer-frac">
+                        <input id="in-n" type="text" inputmode="numeric" placeholder="מונה" aria-label="מונה">
+                        <div class="bar"></div>
+                        <input id="in-d" type="text" inputmode="numeric" placeholder="מכנה" aria-label="מכנה">
+                    </div>
+                </div>
+                <div class="answer-hint">מספר שלם – רק בתיבה השמאלית. שבר – מונה ומכנה. מספר מעורב – הכול.</div>
+                <div class="actions" style="margin-top:10px;"><button class="btn btn-green" id="check-btn" onclick="checkInput()">✅ לבדיקה</button></div>
+            </div>
+            <div class="options" id="options"></div>
+
+            <div class="feedback" id="feedback"></div>
+            <div class="actions">
+                <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+                <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">לתרגיל הבא ←</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Result ===== -->
+    <div id="result-screen" class="hidden">
+        <div class="panel" id="result-panel"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// שברים: { n, d } תמיד מצומצם, d > 0
+// ============================================================
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; }
+function F(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; }
+function M(w, n, d) { return F(w * d + n, d); }                       // מספר מעורב w n/d
+const mul = (a, b) => F(a.n * b.n, a.d * b.d);
+const div = (a, b) => F(a.n * b.d, a.d * b.n);
+const add = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d);
+const sub = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d);
+const eq = (a, b) => a.n * b.d === b.n * a.d;
+const cmp = (a, b) => Math.sign(a.n * b.d - b.n * a.d);
+const isInt = f => f.d === 1;
+
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// שבר פשוט אקראי (מצומצם), מכנה עד maxD
+function rProper(maxD = 9) { for (;;) { const d = rnd(2, maxD), n = rnd(1, d - 1); if (gcd(n, d) === 1) return F(n, d); } }
+function rMixed(maxW = 3, maxD = 6) { const p = rProper(maxD); return M(rnd(1, maxW), p.n, p.d); }
+
+// ---- תצוגה ----
+function fracHTML(n, d) { return `<span class="frac"><span>${n}</span><span>${d}</span></span>`; }
+function show(f, improper = false) {                 // כמספר מעורב/שלם, או כשבר מדומה
+    if (f.d === 1) return String(f.n);
+    if (improper || Math.abs(f.n) < f.d) return fracHTML(f.n, f.d);
+    const w = Math.trunc(f.n / f.d), r = Math.abs(f.n % f.d);
+    return `<span class="mixed"><span class="w">${w}</span>${fracHTML(r, f.d)}</span>`;
+}
+const imp = f => show(f, true);
+const X = (...parts) => `<span class="expr">${parts.join(' ')}</span>`;
+function plain(f) { if (f.d === 1) return String(f.n); const w = Math.trunc(f.n / f.d), r = f.n % f.d; return w ? `${w} ${r}/${f.d}` : `${f.n}/${f.d}`; }
+
+// שלבי פתרון לכפל/חילוק (כולל המרה למדומה, היפוך, צמצום ומספר מעורב)
+function steps(a, op, b) {
+    const lines = [];
+    const conv = (f) => show(f) !== imp(f);
+    if (conv(a) || conv(b)) lines.push(X(show(a), op, show(b), '=', imp(a), op, imp(b)) + ' <span style="font-size:.85em;color:#888">(מעורב ← מדומה)</span>');
+    let b2 = b, op2 = op;
+    if (op === ':') { b2 = F(b.d, b.n); op2 = '×'; lines.push(X('=', imp(a), '×', imp(b2)) + ' <span style="font-size:.85em;color:#888">(חילוק = כפל בהפוך)</span>'); }
+    const rawN = a.n * b2.n, rawD = a.d * b2.d;
+    const res = F(rawN, rawD);
+    lines.push(X('=', fracHTML(rawN, rawD)) + (gcd(rawN, rawD) > 1 ? ' <span style="font-size:.85em;color:#888">(לצמצם)</span>' : ''));
+    if (rawD !== res.d || rawN !== res.n) lines.push(X('=', imp(res)));
+    if (res.d !== 1 && res.n > res.d) lines.push(X('=', show(res)) + ' <span style="font-size:.85em;color:#888">(מספר מעורב)</span>');
+    return lines;
+}
+const stepsHTML = lines => `<div class="steps">${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
+
+// ---- עשרוניים: עובדים באלפיות (מספר שלם) כדי לא לקבל שגיאות עיגול ----
+const fmtD = t => (t / 1000).toFixed(3).replace(/\.?0+$/, '');
+function rDec(maxInt = 9, places = rnd(1, 2)) { const p = places === 1 ? 100 : places === 2 ? 10 : 1; return rnd(0, maxInt) * 1000 + rnd(1, 1000 / p - 1) * p; }
+const nf = n => n.toLocaleString('en-US').replace(/,/g, ',');         // 12,345
+function numOpts(correct, cands) { const out = [correct]; for (const c of cands) if (c > 0 && Number.isInteger(c) && !out.includes(c) && out.length < 4) out.push(c); let k = 1; while (out.length < 4) { const c = correct + k * 10; if (!out.includes(c)) out.push(c); k++; } return out; }
+const box = '<b style="font-size:1.2em">□</b>';
+
+// ---- ציורים (SVG, תמיד משמאל לימין) ----
+const dim = (...n) => X(n.join(' × '));
+const svgWrap = (w, h, inner) => `<div class="fig"><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" font-family="Rubik" font-size="14">${inner}</svg></div>`;
+function rectSVG(a, b, unit = 'ס"מ') {           // a = רוחב, b = גובה
+    const s = Math.min(200 / a, 110 / b, 22), w = a * s, h = b * s, x = 40, y = 20;
+    return svgWrap(w + 80, h + 50, `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e3f2fd" stroke="#1565c0" stroke-width="2.5"/>
+        <text x="${x + w / 2}" y="${y + h + 20}" text-anchor="middle">${a}</text>
+        <text x="${x + w + 8}" y="${y + h / 2 + 5}">${b}</text>`);
+}
+function triSVG(base, h, off) {                   // משולש עם בסיס וגובה מסומן
+    const s = Math.min(200 / base, 120 / h, 22), W = base * s, H = h * s, x = 30, y = 15, px = x + off * W;
+    return svgWrap(W + 70, H + 50, `<polygon points="${x},${y + H} ${x + W},${y + H} ${px},${y}" fill="#fff3e0" stroke="#e65100" stroke-width="2.5"/>
+        <line x1="${px}" y1="${y}" x2="${px}" y2="${y + H}" stroke="#6d4c41" stroke-width="2" stroke-dasharray="5,4"/>
+        <rect x="${px}" y="${y + H - 9}" width="9" height="9" fill="none" stroke="#6d4c41" stroke-width="1.5"/>
+        <text x="${x + W / 2}" y="${y + H + 20}" text-anchor="middle">${base}</text>
+        <text x="${off >= 0.5 ? px - 6 : px + 6}" y="${y + H / 2 + 5}" text-anchor="${off >= 0.5 ? 'end' : 'start'}" fill="#6d4c41" font-weight="700">${h}</text>`);
+}
+function lSVG(A, B, a, b) {                       // צורת L: מלבן A×B שחסר ממנו מלבן a×b בפינה הימנית העליונה
+    const s = Math.min(220 / A, 130 / B, 20), W = A * s, H = B * s, x = 30, y = 20, cw = a * s, ch = b * s;
+    return svgWrap(W + 80, H + 55, `<polygon points="${x},${y} ${x + W - cw},${y} ${x + W - cw},${y + ch} ${x + W},${y + ch} ${x + W},${y + H} ${x},${y + H}" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2.5"/>
+        <text x="${x + W / 2}" y="${y + H + 20}" text-anchor="middle">${A}</text>
+        <text x="${x - 6}" y="${y + H / 2 + 5}" text-anchor="end">${B}</text>
+        <text x="${x + W - cw / 2}" y="${y + ch - 6}" text-anchor="middle">${a}</text>
+        <text x="${x + W + 6}" y="${y + ch / 2 + 5}">${b}</text>`);
+}
+function boxSVG(a, b, c) {                        // תיבה: אורך a, רוחב b, גובה c
+    const s = Math.min(150 / a, 90 / c, 18), W = a * s, H = c * s, D = Math.min(b * s * 0.5, 50), x = 25, y = 15 + D;
+    return svgWrap(W + D + 90, H + D + 50, `<polygon points="${x},${y} ${x + W},${y} ${x + W},${y + H} ${x},${y + H}" fill="#ede7f6" stroke="#4527a0" stroke-width="2"/>
+        <polygon points="${x},${y} ${x + D},${y - D} ${x + W + D},${y - D} ${x + W},${y}" fill="#d1c4e9" stroke="#4527a0" stroke-width="2"/>
+        <polygon points="${x + W},${y} ${x + W + D},${y - D} ${x + W + D},${y + H - D} ${x + W},${y + H}" fill="#b39ddb" stroke="#4527a0" stroke-width="2"/>
+        <text x="${x + W / 2}" y="${y + H + 20}" text-anchor="middle">${a}</text>
+        <text x="${x + W + D / 2 + 8}" y="${y + H - D / 2 + 16}">${b}</text>
+        <text x="${x - 6}" y="${y + H / 2 + 5}" text-anchor="end">${c}</text>`);
+}
+// ציר מספרים: from..to, מחולק ל-parts חלקים; marks = [{v (מספר הקטע), label}]
+function lineSVG(from, to, parts, marks, labels) {
+    const W = 300, x0 = 20, y = 45, step = W / parts;
+    let t = `<line x1="${x0 - 8}" y1="${y}" x2="${x0 + W + 8}" y2="${y}" stroke="#37474f" stroke-width="2.5"/>`;
+    for (let i = 0; i <= parts; i++) t += `<line x1="${x0 + i * step}" y1="${y - (i === 0 || i === parts ? 10 : 6)}" x2="${x0 + i * step}" y2="${y + (i === 0 || i === parts ? 10 : 6)}" stroke="#37474f" stroke-width="2"/>`;
+    (labels || [[0, from], [parts, to]]).forEach(([i, l]) => t += `<text x="${x0 + i * step}" y="${y + 28}" text-anchor="middle" font-weight="700">${l}</text>`);
+    marks.forEach(m => t += `<circle cx="${x0 + m.v * step}" cy="${y}" r="7" fill="#e53935"/><text x="${x0 + m.v * step}" y="${y - 14}" text-anchor="middle" fill="#c62828" font-weight="700">${m.label}</text>`);
+    return svgWrap(W + 40, 85, t);
+}
+
+// ============================================================
+// מחוללי תרגילים לפי נושא.  כל מחולל מחזיר:
+//   { q, fig?, ans: שבר (שאלת הקלדה) | o: [נכונה (HTML), ...], inline?, e }
+// ============================================================
+const GEN = {
+    natural() {
+        switch (rnd(0, 6)) {
+            case 0: { let a, b; do { a = rnd(1000, 9999); b = rnd(1000, 9999); } while ((a % 10) + (b % 10) < 10 || a + b > 19999); return { q: `חשבי: ${X(nf(a), '+', nf(b), '=', '?')}`, ans: F(a + b), e: `${X(nf(a), '+', nf(b), '=', nf(a + b))}. שימי לב להמרה: כשסכום הספרות בטור עובר 9 – מעבירים 1 לטור הבא.` }; }
+            case 1: { const a = rnd(2, 9) * 1000 + rnd(0, 9), b = rnd(150, 999); return { q: `חשבי: ${X(nf(a), '−', b, '=', '?')}`, ans: F(a - b), e: `${X(nf(a), '−', b, '=', nf(a - b))}. כשיש אפסים במחוסר – פורטים מהטור השמאלי הקרוב שאינו 0 (אלף ← 10 מאות ← ...).` }; }
+            case 2: { const a = rnd(12, 95), k = rnd(2, 9), z = pick([10, 100]), m = k * z; return { q: `חשבי: ${X(a, '×', nf(m), '=', '?')}`, ans: F(a * m), e: `${X(a, '×', k, '=', a * k)}, ואז מוסיפים ${z === 10 ? 'אפס אחד' : 'שני אפסים'}: ${X(nf(a * m))}.` }; }
+            case 3: { const k = rnd(2, 9), z = pick([10, 100]), d = k * z, q = rnd(3, z === 10 ? 80 : 40), a = d * q; return { q: `חשבי: ${X(nf(a), ':', nf(d), '=', '?')}`, ans: F(q), e: `מורידים מהמחולק ומהמחלק ${z === 10 ? 'אפס אחד' : 'שני אפסים'}: ${X(nf(a / z), ':', k, '=', q)}.` }; }
+            case 4: { const a = rnd(23, 98), b = rnd(12, 49); return { q: `חשבי: ${X(a, '×', b, '=', '?')}`, ans: F(a * b), e: `מפרקים: ${X(a, '×', Math.floor(b / 10) * 10, '+', a, '×', b % 10, '=', a * Math.floor(b / 10) * 10, '+', a * (b % 10), '=', nf(a * b))}.` }; }
+            case 5: {
+                const a = rnd(5, 40), b = rnd(2, 9), c = rnd(2, 9);
+                switch (rnd(0, 3)) {
+                    case 0: return { q: `חשבי לפי סדר פעולות: ${X(a, '+', b, '×', c, '=', '?')}`, ans: F(a + b * c), e: `קודם כפל: ${X(b, '×', c, '=', b * c)}, ואז ${X(a, '+', b * c, '=', a + b * c)}.` };
+                    case 1: return { q: `חשבי לפי סדר פעולות: ${X('(', a, '+', b, ')', '×', c, '=', '?')}`, ans: F((a + b) * c), e: `קודם סוגריים: ${X(a, '+', b, '=', a + b)}, ואז ${X(a + b, '×', c, '=', (a + b) * c)}.` };
+                    case 2: { const p = b * c * rnd(1, 3); return { q: `חשבי לפי סדר פעולות: ${X(a + p, '−', p, ':', b, '=', '?')}`, ans: F(a + p - p / b), e: `קודם חילוק: ${X(p, ':', b, '=', p / b)}, ואז ${X(a + p, '−', p / b, '=', a + p - p / b)}.` }; }
+                    default: { const d = rnd(2, 6); return { q: `חשבי לפי סדר פעולות: ${X(b, '×', c, '+', d, '×', a, '=', '?')}`, ans: F(b * c + d * a), e: `קודם שני הכפלים: ${X(b * c, '+', d * a)}, ואז חיבור: ${b * c + d * a}.` }; }
+                }
+            }
+            default: {
+                const x = rnd(12, 300), a = rnd(15, 400), k = rnd(3, 12);
+                switch (rnd(0, 3)) {
+                    case 0: return { q: `מצאי את הנעלם: ${X(box, '+', a, '=', x + a)}`, ans: F(x), e: `מחובר חסר = סכום − מחובר: ${X(x + a, '−', a, '=', x)}.` };
+                    case 1: return { q: `מצאי את הנעלם: ${X(box, '−', a, '=', x)}`, ans: F(x + a), e: `מחוסר חסר = הפרש + מחסר: ${X(x, '+', a, '=', x + a)}.` };
+                    case 2: return { q: `מצאי את הנעלם: ${X(k, '×', box, '=', k * x)}`, ans: F(x), e: `גורם חסר = מכפלה : גורם: ${X(k * x, ':', k, '=', x)}.` };
+                    default: return { q: `מצאי את הנעלם: ${X(box, ':', k, '=', x)}`, ans: F(x * k), e: `מחולק חסר = מנה × מחלק: ${X(x, '×', k, '=', x * k)}.` };
+                }
+            }
+        }
+    },
+    fracops() {
+        for (;;) {
+            const kind = rnd(0, 5);
+            let a, b, op, r, e;
+            if (kind <= 1) { a = Math.random() < 0.5 ? rProper(8) : rMixed(3, 6); b = Math.random() < 0.5 ? rProper(8) : rMixed(2, 6); op = '+'; r = add(a, b); }
+            else if (kind <= 3) { a = rMixed(4, 6); b = Math.random() < 0.5 ? rProper(8) : rMixed(2, 6); op = '−'; r = sub(a, b); }
+            else if (kind === 4) { a = Math.random() < 0.5 ? rProper(9) : rMixed(3, 5); b = Math.random() < 0.5 ? rProper(9) : rMixed(2, 4); op = '×'; r = mul(a, b); }
+            else { a = Math.random() < 0.5 ? rProper(9) : rMixed(3, 5); b = Math.random() < 0.5 ? rProper(9) : rMixed(2, 4); op = ':'; r = div(a, b); }
+            if (r.n <= 0 || r.d > 40 || r.n / r.d > 25 || a.d === b.d && (op === '+' || op === '−') && Math.random() < 0.6) continue;
+            if (op === '+' || op === '−') {
+                const L = a.d * b.d / gcd(a.d, b.d);
+                e = `מכנה משותף ${L}: ${X(imp(a), op, imp(b), '=', fracHTML(a.n * L / a.d, L), op, fracHTML(b.n * L / b.d, L), '=', show(r))}` +
+                    (op === '−' ? ' <span style="font-size:.85em;color:#888">(אם המונה קטן מדי – פורטים שלם אחד, או עוברים לשבר מדומה)</span>' : '');
+            } else e = stepsHTML(steps(a, op, b));
+            return { q: `חשבי: ${X(show(a), op, show(b), '=', '?')}`, ans: r, e };
+        }
+    },
+    fraccompare() {
+        switch (rnd(0, 4)) {
+            case 0: case 1: {
+                const a = rProper(12); let b, showB;
+                if (Math.random() < 0.2) { const k = rnd(2, 3); b = a; showB = fracHTML(a.n * k, a.d * k); }
+                else { do { b = rProper(12); } while (eq(a, b)); showB = show(b); }
+                const c = cmp(a, b), sign = c > 0 ? '>' : c < 0 ? '<' : '=';
+                const L = a.d * b.d / gcd(a.d, b.d);
+                return { q: `השוואת שברים: ${X(show(a), '⬜', showB)}`, inline: true, o: [sign, ...['<', '>', '='].filter(s => s !== sign)],
+                    e: c === 0 ? `${X(showB)} מצטמצם ל-${X(show(a))} – השברים שווים.` : (a.n === b.n ? 'אותו מונה – השבר עם המכנה הקטן יותר גדול יותר (חלקים גדולים יותר). ' : '') + `מכנה משותף ${L}: ${X(fracHTML(a.n * L / a.d, L), sign, fracHTML(b.n * L / b.d, L))}` };
+            }
+            case 2: { const fs = []; while (fs.length < 4) { const f = rProper(10); if (!fs.some(g => eq(g, f))) fs.push(f); } const max = fs.reduce((m, f) => cmp(f, m) > 0 ? f : m);
+                return { q: 'איזה שבר הוא <b>הגדול ביותר</b>?', o: [X(show(max)), ...fs.filter(f => f !== max).map(f => X(show(f)))], inline: true, e: 'משווים בעזרת מכנה משותף, או בודקים כמה כל שבר רחוק מ-1 (או מחצי).' }; }
+            case 3: { const w = rnd(2, 12), p = rProper(9); return { q: `חשבי: ${X(w, '×', show(p), '=', '?')}`, ans: mul(F(w), p), e: `שלם × שבר – כופלים רק את המונה: ${X(w, '×', show(p), '=', fracHTML(w * p.n, p.d), '=', show(mul(F(w), p)))}` }; }
+            default: { const w = rnd(10, 60), p = rProper(9); return { q: `בלי לחשב: ${X(w, '×', show(p), '⬜', w)}`, inline: true, o: ['<', '>', '='], e: `כופלים בשבר <b>קטן מ-1</b> – התוצאה קטנה מהמספר (לוקחים רק חלק ממנו).` }; }
+        }
+    },
+    partof() {
+        const p = rProper(8), k = rnd(2, 9), total = p.d * k, part = p.n * k, rest = total - part;
+        const unit = p.n === 1 ? '' : ` ${X(fracHTML(1, p.d))} הוא ${X(part, ':', p.n, '=', k)}, ו`;
+        const S = pick([
+            { all: n => `בכיתה ${n} תלמידים`, some: f => `${f} מהם בנות`, ask: 'כמה בנות בכיתה?', askAll: 'כמה תלמידים בכיתה?', askRest: 'כמה בנים בכיתה?', u: 'תלמידים', givenSome: (m, f) => `בכיתה ${m} בנות, והן ${f} מהתלמידים` },
+            { all: n => `בקופסה ${n} עפרונות`, some: f => `${f} מהם אדומים`, ask: 'כמה עפרונות אדומים?', askAll: 'כמה עפרונות בקופסה?', askRest: 'כמה עפרונות אינם אדומים?', u: 'עפרונות', givenSome: (m, f) => `בקופסה ${m} עפרונות אדומים, והם ${f} מכל העפרונות` },
+            { all: n => `לדני היו ${n} ₪`, some: f => `הוא הוציא ${f} מהכסף`, ask: 'כמה שקלים הוציא?', askAll: 'כמה כסף היה לדני בהתחלה?', askRest: 'כמה כסף נשאר לו?', u: '₪', givenSome: (m, f) => `דני הוציא ${m} ₪, שהם ${f} מהכסף שהיה לו` },
+            { all: n => `באוטובוס ${n} נוסעים`, some: f => `${f} מהם ירדו בתחנה`, ask: 'כמה נוסעים ירדו?', askAll: 'כמה נוסעים היו באוטובוס?', askRest: 'כמה נוסעים נשארו באוטובוס?', u: 'נוסעים', givenSome: (m, f) => `בתחנה ירדו ${m} נוסעים, שהם ${f} מהנוסעים באוטובוס` }]);
+        const f = X(show(p));
+        switch (rnd(0, 3)) {
+            case 0: return { q: `${S.all(total)}. ${S.some(f)}. ${S.ask}`, ans: F(part), e: `<b>כמות חלקית</b> = כמות כוללת × השבר: ${X(total, ':', p.d, '=', k)}, ${X(k, '×', p.n, '=', part)} ${S.u}.` };
+            case 1: return { q: `${S.givenSome(part, f)}. ${S.askAll}`, ans: F(total), e: `<b>כמות כוללת</b>:${unit} ${X(fracHTML(p.d, p.d))} (הכול) = ${X(k, '×', p.d, '=', total)} ${S.u}.` };
+            case 2: return { q: `${S.all(total)}. ${S.some(f)}. ${S.askRest}`, ans: F(rest), e: `<b>כמות נותרת</b>: החלק – ${X(total, '×', show(p), '=', part)}. נשארו ${X(total, '−', part, '=', rest)} ${S.u}. (או: נשאר ${X(fracHTML(p.d - p.n, p.d))} מ-${total}.)` };
+            default: return { q: `דנה קראה ${f} מהספר, ונשארו לה עוד ${rest} עמודים. כמה עמודים יש בספר?`, ans: F(total), e: `הנותר הוא ${X(fracHTML(p.d - p.n, p.d))} מהספר = ${rest} עמודים.${p.d - p.n === 1 ? '' : ` ${X(fracHTML(1, p.d))} = ${X(rest, ':', p.d - p.n, '=', k)}.`} כל הספר: ${X(k, '×', p.d, '=', total)} עמודים.` };
+        }
+    },
+    decimals() {
+        switch (rnd(0, 5)) {
+            case 0: { const n = rnd(1, 9) * 1000 + rnd(100, 999); const s = fmtD(n).padEnd(5, '0'); const pos = rnd(0, 3);
+                const names = ['יחידות', 'עשיריות', 'מאיות', 'אלפיות'], idx = [0, 2, 3, 4][pos], dig = s[idx];
+                if (dig === '0' || [...s].filter(c => c === dig).length > 1) return GEN.decimals();
+                return { q: `במספר ${X(s)} – מה ערך הספרה ${dig}?`, o: [`${dig} ${names[pos]}`, ...names.filter((_, i) => i !== pos).map(nm => `${dig} ${nm}`)], e: `אחרי הנקודה: עשיריות, מאיות, אלפיות. ב-${X(s)} הספרה ${dig} נמצאת במקום ה${names[pos]}.` }; }
+            case 1: { const [n, d] = pick([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [rnd(1, 9), 10], [rnd(11, 99), 100], [rnd(1, 9), 100], [rnd(101, 999), 1000]]);
+                if (gcd(n, d) > 1 && d !== 100 && d !== 1000) return GEN.decimals();
+                const t = Math.round(n * 1000 / d), c = fmtD(t);
+                const o = [c]; [t < 1000 ? fmtD(t * 10) : fmtD(t + 100), t % 10 === 0 && t >= 20 ? fmtD(t / 10) : fmtD(t + 10), `${n}.${d}`, fmtD(t + 100)].forEach(v => { if (!o.includes(v) && o.length < 4) o.push(v); });
+                const ext = d === 2 || d === 5 ? 10 : 100;
+                return { q: `כתבי כמספר עשרוני: ${X(fracHTML(n, d), '=', '?')}`, inline: true, o: o.map(v => X(v)),
+                    e: d === 10 || d === 100 || d === 1000 ? `מכנה ${d} ← ${String(d).length - 1} ספרות אחרי הנקודה: ${X(fracHTML(n, d), '=', c)}.` : `מרחיבים למכנה ${ext}: ${X(fracHTML(n, d), '=', fracHTML(n * ext / d, ext), '=', c)}.` }; }
+            case 2: { const t = pick([rnd(1, 9) * 100, rnd(1, 99) * 10, 250, 750, 500, 200, 25 * 10]); const f = F(t, 1000);
+                const cands = [F(t / 10 | 0, 10), F(t, 100), F(t / 10, 1000)].filter(g => !eq(g, f) && g.n > 0);
+                const uniq = []; cands.forEach(g => { if (!uniq.some(h => eq(h, g))) uniq.push(g); }); if (uniq.length < 2) return GEN.decimals();
+                return { q: `איזה שבר שווה ל-${X(fmtD(t))}?`, inline: true, o: [X(show(f)), ...uniq.slice(0, 3).map(g => X(show(g)))], e: `${X(fmtD(t), '=', fracHTML(t / (t % 100 === 0 ? 100 : 10), t % 100 === 0 ? 10 : 100), '=', show(f))} (מצמצמים).` }; }
+            case 3: case 4: { const a = rDec(9, rnd(1, 2)), b = rDec(9, rnd(1, 2)); const plus = Math.random() < 0.5;
+                const A = plus ? a : Math.max(a, b), B = plus ? b : Math.min(a, b), r = plus ? A + B : A - B;
+                if (r <= 0) return GEN.decimals();
+                const dg = s => (s.split('.')[1] || '').length, sA = fmtD(A), sB = fmtD(B), pl = Math.max(dg(sA), dg(sB));
+                const iA = Number(sA.replace('.', '')), iB = Number(sB.replace('.', ''));   // טעות נפוצה: מיישרים לימין בלי להתחשב בנקודה
+                const mis = (plus ? iA + iB : Math.abs(iA - iB)) * 1000 / 10 ** pl;
+                const o = [fmtD(r)]; [mis, r + 100, r - 100, r + 10, r + 1000].forEach(v => { const s = fmtD(Math.round(v)); if (v > 0 && !o.includes(s) && o.length < 4) o.push(s); });
+                return { q: `חשבי: ${X(sA, plus ? '+' : '−', sB, '=', '?')}`, inline: true, o: o.map(v => X(v)), e: `כותבים נקודה מתחת לנקודה (אפשר להוסיף אפסים בסוף): ${X(sA, plus ? '+' : '−', sB, '=', fmtD(r))}.` }; }
+            default: { let a, b; do { a = rDec(3, 1); b = rDec(3, 2); } while (Math.floor(a / 1000) !== Math.floor(b / 1000) || a === b);
+                const big = Math.max(a, b);
+                return { q: `איזה מספר גדול יותר?`, inline: true, o: [X(fmtD(big)), X(fmtD(Math.min(a, b))), 'הם שווים'], e: `משווים ספרה-ספרה משמאל: קודם השלמים, אחר כך העשיריות, ואז המאיות. (${X(fmtD(a))} = ${X(fmtD(a).padEnd(fmtD(a).indexOf('.') + 3, '0'))})` }; }
+        }
+    },
+    numberline() {
+        switch (rnd(0, 3)) {
+            case 0: { const d = pick([4, 5, 6, 8, 10]), k = rnd(1, d - 1), f = F(k, d);
+                const wrongs = [F(k + 1, d), F(Math.max(1, k - 1), d), F(k, d + 1), F(k, d * 2)].filter(g => !eq(g, f));
+                const uniq = []; wrongs.forEach(g => { if (!uniq.some(h => eq(h, g)) && g.n < g.d) uniq.push(g); });
+                return { q: 'איזה מספר מסומן על ציר המספרים?', fig: lineSVG(0, 1, d, [{ v: k, label: '?' }]), inline: true, o: [X(show(f)), ...uniq.slice(0, 3).map(g => X(show(g)))], e: `בין 0 ל-1 יש ${d} קטעים שווים – כל קטע הוא ${X(fracHTML(1, d))}. הנקודה אחרי ${k} קטעים: ${X(fracHTML(k, d))}${gcd(k, d) > 1 ? ` = ${X(show(f))}` : ''}.` }; }
+            case 1: { const s = rnd(0, 5), d = pick([2, 4, 5]), k = rnd(1, 2 * d - 1); if (k === d) return GEN.numberline(); const f = add(F(s), F(k, d));
+                const opts = [f, add(F(s), F(k + 1, d)), add(F(s + 1), F(k % d || 1, d)), add(F(s), F(k, d + 1))]; const u = []; opts.forEach(g => { if (!u.some(h => eq(h, g))) u.push(g); });
+                return { q: 'איזה מספר מסומן על ציר המספרים?', fig: lineSVG(s, s + 2, 2 * d, [{ v: k, label: '?' }], [[0, s], [d, s + 1], [2 * d, s + 2]]), inline: true, o: u.slice(0, 4).map(g => X(show(g))), e: `בין כל שני מספרים שלמים יש ${d} קטעים – כל קטע ${X(fracHTML(1, d))}. הנקודה: ${X(show(f))}.` }; }
+            case 2: { const s = rnd(0, 6), k = rnd(1, 9), t = s * 1000 + k * 100;
+                return { q: 'איזה מספר עשרוני מסומן על הציר?', fig: lineSVG(s, s + 1, 10, [{ v: k, label: '?' }]), inline: true, o: [fmtD(t), fmtD(s * 1000 + k * 10), fmtD(s * 1000 + (10 - k) * 100 === t ? t + 100 : s * 1000 + (10 - k) * 100), `${s}.${k + 1}`].filter((v, i, a) => a.indexOf(v) === i).map(v => X(v)), e: `בין ${s} ל-${s + 1} יש 10 קטעים – כל קטע הוא עשירית (0.1). הנקודה אחרי ${k} קטעים: ${X(fmtD(t))}.` }; }
+            default: { const d = pick([5, 8, 10]), ks = shuffle([...Array(d - 1).keys()].map(i => i + 1)).slice(0, 4).sort((a, b) => a - b), L = ['א', 'ב', 'ג', 'ד'], target = rnd(0, 3), f = F(ks[target], d);
+                const asDec = d === 10 || (d === 5 && Math.random() < 0.6) || (d === 8 && Math.random() < 0.3);
+                const label = asDec ? X(fmtD(Math.round(ks[target] * 1000 / d))) : X(show(f));
+                return { q: `איזו נקודה מסמנת את המספר ${label}?`, fig: lineSVG(0, 1, d, ks.map((v, i) => ({ v, label: L[i] }))), inline: true, o: [L[target], ...L.filter((_, i) => i !== target)], e: `כל קטע הוא ${X(fracHTML(1, d))}. ${label} ${asDec ? `= ${X(fracHTML(ks[target], d))} ` : ''}← ${ks[target]} קטעים מ-0, בנקודה ${L[target]}.` }; }
+        }
+    },
+    prisms() {
+        const bases = [['משולש', 'משולשת', 3], ['מרובע', 'מרובעת', 4], ['מחומש', 'מחומשת', 5], ['משושה', 'משושה', 6], ['מתומן', 'מתומנת', 8]];
+        const [bn, pn, n] = pick(bases);
+        switch (rnd(0, 6)) {
+            case 0: return { q: `כמה <b>פאות</b> יש למנסרה ${pn}?`, ans: F(n + 2), e: `2 בסיסים (${bn}ים) + ${n} פאות צדדיות (מלבנים) = ${n + 2}.` };
+            case 1: return { q: `כמה <b>מקצועות</b> יש למנסרה ${pn}?`, ans: F(3 * n), e: `${n} מקצועות בכל בסיס (×2) ועוד ${n} מקצועות צדדיים: ${X(n, '×', 3, '=', 3 * n)}.` };
+            case 2: return { q: `כמה <b>קודקודים</b> יש למנסרה ${pn}?`, ans: F(2 * n), e: `${n} קודקודים בכל בסיס, ויש שני בסיסים: ${X(n, '×', 2, '=', 2 * n)}.` };
+            case 3: return { q: `למנסרה יש בסיס בצורת ${bn}. איך קוראים לה?`, o: [`מנסרה ${pn}`, ...bases.filter(b => b[2] !== n).slice(0, 3).map(b => `מנסרה ${b[1]}`)], e: 'מנסרה נקראת לפי צורת הבסיס שלה.' };
+            case 4: return pick([
+                { q: 'איזה מהגופים <b>אינו</b> מנסרה?', o: ['פירמידה', 'תיבה', 'קובייה', 'מנסרה משולשת'], e: 'למנסרה יש שני בסיסים חופפים ומקבילים, והפאות הצדדיות מלבנים. לפירמידה יש בסיס אחד, והפאות הצדדיות משולשים שנפגשים בקודקוד.' },
+                { q: 'איזה מהגופים <b>אינו</b> מנסרה?', o: ['חרוט', 'תיבה', 'מנסרה מחומשת', 'קובייה'], e: 'לחרוט בסיס עגול אחד וקודקוד – אין לו שני בסיסים מצולעים ופאות צדדיות מלבניות.' },
+                { q: 'מה נכון לגבי <b>כל</b> מנסרה?', o: ['יש לה שני בסיסים חופפים ומקבילים, והפאות הצדדיות מלבנים', 'כל הפאות שלה משולשים', 'יש לה בסיס אחד וקודקוד אחד למעלה', 'כל הפאות שלה ריבועים'], e: 'זו ההגדרה של מנסרה (ישרה).' },
+                { q: 'תיבה היא מנסרה. מה צורת הבסיס שלה?', o: ['מלבן', 'משולש', 'עיגול', 'מחומש'], e: 'תיבה היא מנסרה מרובעת – הבסיסים מלבנים.' }]);
+            case 5: { const a = rnd(2, 8), b = rnd(2, 6), c = rnd(2, 7); if (a === b || b === c || a === c) return GEN.prisms();
+                return { q: `בפריסה של תיבה שמידותיה ${dim(a, b, c)} ס"מ – אילו מלבנים יש?`, o: [`2 של ${dim(a, b)}, 2 של ${dim(a, c)}, 2 של ${dim(b, c)}`, `6 מלבנים של ${dim(a, b)}`, `3 של ${dim(a, b)} ו-3 של ${dim(b, c)}`, `2 של ${dim(a, b)}, 2 של ${dim(a, c)}, 2 של ${dim(a, a)}`], e: 'לתיבה 6 פאות: 3 זוגות של מלבנים חופפים (מול כל פאה יש פאה זהה).' }; }
+            default: { const a = rnd(2, 8), b = rnd(2, 6), c = rnd(2, 7), S = 2 * (a * b + a * c + b * c);
+                return { q: `מהו שטח הפריסה (שטח הפנים) של תיבה שמידותיה ${dim(a, b, c)} ס"מ? (בסמ"ר)`, fig: boxSVG(a, b, c), ans: F(S), e: `3 זוגות פאות: ${X('2×(', a * b, '+', a * c, '+', b * c, ')', '=', '2×', a * b + a * c + b * c, '=', S)} סמ"ר.` }; }
+        }
+    },
+    volume() {
+        const a = rnd(2, 12), b = rnd(2, 8), c = rnd(2, 10), V = a * b * c;
+        switch (rnd(0, 3)) {
+            case 0: return { q: 'מהו הנפח של התיבה? (המידות בס"מ)', fig: boxSVG(a, b, c), ans: F(V), e: `נפח = אורך × רוחב × גובה: ${X(a, '×', b, '×', c, '=', V)} סמ"ק.` };
+            case 1: { const s = rnd(2, 10); return { q: `מהו הנפח של קובייה שאורך המקצוע שלה ${s} ס"מ? (בסמ"ק)`, ans: F(s ** 3), e: `${X(s, '×', s, '×', s, '=', s ** 3)} סמ"ק.` }; }
+            case 2: return { q: `נפח של תיבה הוא ${V} סמ"ק. האורך ${a} ס"מ והרוחב ${b} ס"מ. מה הגובה? (בס"מ)`, ans: F(c), e: `שטח הבסיס: ${X(a, '×', b, '=', a * b)}. גובה = נפח : שטח הבסיס: ${X(V, ':', a * b, '=', c)} ס"מ.` };
+            default: { let a2, b2, c2; do { a2 = rnd(2, 12); b2 = rnd(2, 8); c2 = rnd(2, 10); } while (Math.random() < 0.7 && a2 * b2 * c2 === V);
+                const V2 = a2 * b2 * c2, ans = V > V2 ? 'לתיבה א' : V < V2 ? 'לתיבה ב' : 'הנפחים שווים';
+                return { q: `תיבה א: ${dim(a, b, c)} ס"מ. תיבה ב: ${dim(a2, b2, c2)} ס"מ. לאיזו תיבה נפח גדול יותר?`, o: [ans, ...['לתיבה א', 'לתיבה ב', 'הנפחים שווים'].filter(x => x !== ans)], e: `תיבה א: ${V} סמ"ק. תיבה ב: ${V2} סמ"ק.` }; }
+        }
+    },
+    area() {
+        switch (rnd(0, 6)) {
+            case 0: { const a = rnd(3, 15), b = rnd(2, 9); return { q: 'מהו <b>השטח</b> של המלבן? (המידות בס"מ)', fig: rectSVG(a, b), ans: F(a * b), e: `שטח מלבן = אורך × רוחב: ${X(a, '×', b, '=', a * b)} סמ"ר.` }; }
+            case 1: { const a = rnd(3, 15), b = rnd(2, 9); return { q: 'מהו <b>ההיקף</b> של המלבן? (המידות בס"מ)', fig: rectSVG(a, b), ans: F(2 * (a + b)), e: `היקף = סכום כל הצלעות: ${X('2×(', a, '+', b, ')', '=', 2 * (a + b))} ס"מ.` }; }
+            case 2: { const s = rnd(3, 12), ask = rnd(0, 2);
+                if (ask === 0) return { q: `היקף ריבוע הוא ${4 * s} ס"מ. מהו השטח שלו? (בסמ"ר)`, ans: F(s * s), e: `צלע: ${X(4 * s, ':', 4, '=', s)}. שטח: ${X(s, '×', s, '=', s * s)} סמ"ר.` };
+                if (ask === 1) return { q: `שטח ריבוע הוא ${s * s} סמ"ר. מהו ההיקף שלו? (בס"מ)`, ans: F(4 * s), e: `${X(s, '×', s, '=', s * s)}, לכן הצלע ${s}. היקף: ${X(4, '×', s, '=', 4 * s)} ס"מ.` };
+                return { q: `שטח מלבן הוא ${s * (s + 3)} סמ"ר, ואורכו ${s + 3} ס"מ. מה הרוחב? (בס"מ)`, ans: F(s), e: `רוחב = שטח : אורך: ${X(s * (s + 3), ':', s + 3, '=', s)} ס"מ.` }; }
+            case 3: case 4: { const base = 2 * rnd(2, 8), h = rnd(2, 9), off = pick([0, 0.3, 0.5, 0.8]); return { q: 'מהו השטח של המשולש? (המידות בס"מ, הקו המקווקו הוא הגובה)', fig: triSVG(base, h, off), ans: F(base * h / 2), e: `שטח משולש = בסיס × גובה : 2: ${X(base, '×', h, ':', 2, '=', base * h / 2)} סמ"ר. (הגובה מאונך לבסיס – הקו המקווקו.)` }; }
+            case 5: { const A = rnd(7, 14), B = rnd(6, 10), a = rnd(2, A - 3), b = rnd(2, B - 2), S = A * B - a * b; return { q: 'מהו השטח של הצורה? (המידות בס"מ)', fig: lSVG(A, B, a, b), ans: F(S), e: `משלימים למלבן גדול וחסרים את החלק החסר: ${X(A, '×', B, '−', a, '×', b, '=', A * B, '−', a * b, '=', S)} סמ"ר. (אפשר גם לחלק לשני מלבנים.)` }; }
+            default: { const [w, h] = pick([[4, 6], [3, 8], [5, 4], [2, 9], [3, 7], [5, 6]]), A = w * h, P = 2 * (w + h);
+                const cands = []; for (let x = 1; x <= 12; x++) for (let y = x; y <= 12; y++) if ((x * y === A) !== (2 * (x + y) === P) && !(x === Math.min(w, h) && y === Math.max(w, h))) cands.push(`${dim(x, y)} ס"מ`);
+                return { q: `רוצים לסרטט מלבן ש<b>שטחו ${A} סמ"ר</b> ו<b>היקפו ${P} ס"מ</b>. מה צריכות להיות המידות?`, o: [`${dim(Math.min(w, h), Math.max(w, h))} ס"מ`, ...shuffle(cands).slice(0, 3)], e: `בודקים את שני התנאים: ${X(w, '×', h, '=', A)} וגם ${X('2×(', w, '+', h, ')', '=', P)}.` }; }
+        }
+    },
+    word() {
+        switch (rnd(0, 5)) {
+            case 0: { const p = rnd(12, 35), n = rnd(3, 9), m = rnd(200, 500); return p * n < m ? { q: `לנועה היו ${m} ₪. היא קנתה ${n} ספרים במחיר ${p} ₪ לספר. כמה כסף נשאר לה?`, ans: F(m - p * n), e: `${X(n, '×', p, '=', p * n)}. נשאר: ${X(m, '−', p * n, '=', m - p * n)} ₪.` } : GEN.word(); }
+            case 1: { const per = rnd(24, 48), buses = rnd(3, 8), extra = rnd(1, per - 1), kids = per * buses + extra; return { q: `${kids} תלמידים יוצאים לטיול. בכל אוטובוס יש ${per} מקומות. כמה אוטובוסים צריך?`, ans: F(buses + 1), e: `${X(kids, ':', per, '=', buses)} ושארית ${extra}. גם ל-${extra} התלמידים שנשארו צריך אוטובוס – לכן ${buses + 1}.` }; }
+            case 2: { const a = rnd(4, 12), b = rnd(3, 8), c = rnd(2, 5); return { q: `אקווריום בצורת תיבה: אורך ${a * 10} ס"מ, רוחב ${b * 10} ס"מ, גובה ${c * 10} ס"מ. מה הנפח שלו? (בסמ"ק)`, ans: F(a * b * c * 1000), e: `${X(a * 10, '×', b * 10, '×', c * 10, '=', nf(a * b * c * 1000))} סמ"ק.` }; }
+            case 3: { const w = rnd(4, 12), l = w + rnd(2, 8), t = rnd(2, 5); return { q: `גינה מלבנית באורך ${l} מ' וברוחב ${w} מ'. רוצים לגדר אותה, ומטר גדר עולה ${t * 10} ₪. כמה תעלה הגדר?`, ans: F(2 * (l + w) * t * 10), e: `היקף: ${X('2×(', l, '+', w, ')', '=', 2 * (l + w))} מ'. מחיר: ${X(2 * (l + w), '×', t * 10, '=', 2 * (l + w) * t * 10)} ₪.` }; }
+            case 4: { const p = rProper(5), q2 = rProper(5); const tot = p.d * q2.d * rnd(2, 4); const first = tot * p.n / p.d; const rest = tot - first; if (rest * q2.n % q2.d) return GEN.word(); const second = rest * q2.n / q2.d;
+                return { q: `ביום הראשון קרא יואב ${X(show(p))} מספר של ${tot} עמודים. ביום השני קרא ${X(show(q2))} <b>מהעמודים שנשארו</b>. כמה עמודים נשארו לו לקרוא?`, ans: F(rest - second), e: `יום 1: ${X(tot, '×', show(p), '=', first)}, נשארו ${rest}. יום 2: ${X(rest, '×', show(q2), '=', second)}. נשארו ${X(rest, '−', second, '=', rest - second)} עמודים.` }; }
+            default: { const s = rnd(3, 8), n = rnd(3, 6); return { q: `יש ${n * n} אריחים מרובעים, כל אחד בגודל ${dim(s, s)} ס"מ. מרכיבים מהם ריבוע גדול (${n} בשורה). מה השטח של הריבוע הגדול? (בסמ"ר)`, ans: F(n * n * s * s), e: `צלע הריבוע הגדול: ${X(n, '×', s, '=', n * s)} ס"מ. שטח: ${X(n * s, '×', n * s, '=', n * n * s * s)} סמ"ר (או ${n * n} אריחים × ${s * s}).` }; }
+        }
+    }
+};
+
+const TOPICS = [
+    { id: 'natural', icon: '🔢', color: '#1565c0', title: 'מספרים טבעיים', summary: [
+        '<b>חיבור עם המרה:</b> כשסכום הספרות בטור גדול מ-9 – כותבים את האחדות ומעבירים 1 לטור הבא.',
+        '<b>חיסור עם פריטה:</b> כשהספרה למעלה קטנה – "לווים" 1 מהטור השמאלי (עשרת = 10 אחדות). עם אפסים: פורטים מהטור הקרוב שאינו 0.',
+        '<b>כפל בעשרות/מאות שלמות:</b> ' + X('23 × 400') + ' ← ' + X('23 × 4 = 92') + ' ומוסיפים 2 אפסים: 9,200.',
+        '<b>חילוק בעשרות/מאות שלמות:</b> ' + X('4,800 : 60') + ' ← מורידים אפס אחד משניהם: ' + X('480 : 6 = 80') + '.',
+        '<b>סדר פעולות:</b> סוגריים ← כפל וחילוק (משמאל לימין) ← חיבור וחיסור.',
+        '<b>נעלמים:</b> מחובר חסר = סכום − מחובר · מחוסר חסר = הפרש + מחסר · גורם חסר = מכפלה : גורם · מחולק חסר = מנה × מחלק.'] },
+    { id: 'fracops', icon: '🍕', color: '#e53935', title: 'ארבע פעולות בשברים', summary: [
+        '<b>חיבור וחיסור:</b> מכנה משותף, ואז מחברים/מחסרים מונים: ' + X(fracHTML(1, 2), '+', fracHTML(1, 3), '=', fracHTML(3, 6), '+', fracHTML(2, 6), '=', fracHTML(5, 6)) + '.',
+        '<b>מספרים מעורבים:</b> מחברים שלמים לחוד ושברים לחוד, או עוברים לשבר מדומה. בחיסור – אם השבר קטן מדי, פורטים שלם אחד.',
+        '<b>כפל:</b> מונה × מונה, מכנה × מכנה (מעורב ← קודם למדומה).',
+        '<b>חילוק:</b> כופלים בשבר ההפוך.',
+        '<b>בסוף:</b> מצמצמים, ושבר גדול מ-1 הופכים למספר מעורב.'] },
+    { id: 'fraccompare', icon: '⚖️', color: '#5e35b1', title: 'שלם × שבר והשוואת שברים', summary: [
+        '<b>שלם × שבר:</b> כופלים את המונה: ' + X(5, '×', fracHTML(2, 3), '=', fracHTML(10, 3), '=', show(F(10, 3))) + '.',
+        '<b>השוואה:</b> מכנה משותף ומשווים מונים. <b>אותו מכנה</b> – המונה הגדול גדול יותר. <b>אותו מונה</b> – המכנה ה<b>קטן</b> גדול יותר.',
+        'אפשר להשוות גם לחצי או ל-1: ' + X(fracHTML(3, 7)) + ' קטן מחצי, ' + X(fracHTML(5, 8)) + ' גדול מחצי.',
+        'כפל בשבר קטן מ-1 ← התוצאה קטנה מהמספר.'] },
+    { id: 'partof', icon: '🧺', color: '#00897b', title: 'השבר כחלק מכמות', summary: [
+        '<b>כמות חלקית</b> (' + X(fracHTML(3, 4)) + ' מ-20): ' + X('20 : 4 × 3 = 15') + '.',
+        '<b>כמות כוללת</b> (' + X(fracHTML(3, 4)) + ' מהכמות הם 15): ' + X('15 : 3 = 5') + ' (רבע), ' + X('5 × 4 = 20') + '.',
+        '<b>כמות נותרת</b>: מחסרים את החלק מהכול, או מחשבים את השבר שנשאר: ' + X('1 −', fracHTML(3, 4), '=', fracHTML(1, 4)) + ' מ-20 = 5.',
+        'כדאי לצייר <b>פס</b> שמחולק לפי המכנה – רואים מה ידוע ומה מחפשים.'] },
+    { id: 'decimals', icon: '🔟', color: '#ef6c00', title: 'מספרים עשרוניים', summary: [
+        '<b>המבנה העשרוני:</b> אחרי הנקודה – <b>עשיריות</b>, <b>מאיות</b>, <b>אלפיות</b>. ב-' + X('3.472') + ': 4 עשיריות, 7 מאיות, 2 אלפיות.',
+        '<b>שבר ← עשרוני:</b> מכנה 10 ← ספרה אחת אחרי הנקודה, 100 ← שתיים, 1000 ← שלוש. ' + X(fracHTML(3, 4), '=', fracHTML(75, 100), '= 0.75') + '.',
+        '<b>עשרוני ← שבר:</b> ' + X('0.25 =', fracHTML(25, 100), '=', fracHTML(1, 4)) + ' (מצמצמים).',
+        '<b>חיבור וחיסור:</b> נקודה מתחת לנקודה! אפשר להוסיף אפסים בסוף: ' + X('2.5 − 1.25 = 2.50 − 1.25 = 1.25') + '.',
+        '<b>השוואה:</b> 0.5 גדול מ-0.45 (5 עשיריות לעומת 4 עשיריות). אורך המספר לא קובע!'] },
+    { id: 'numberline', icon: '📏', color: '#00838f', title: 'ציר המספרים', summary: [
+        'קודם סופרים <b>כמה קטעים</b> יש בין שני מספרים שלמים – זה המכנה.',
+        '10 קטעים בין שלמים ← כל קטע הוא <b>עשירית (0.1)</b>.',
+        'נקודה אחרי השלם 2 ועוד 3 רבעים ← ' + X(show(M(2, 3, 4))) + ' = 2.75.',
+        'ככל שהמספר גדול יותר – הוא <b>ימינה</b> יותר על הציר.'] },
+    { id: 'prisms', icon: '🧊', color: '#6d4c41', title: 'מנסרות ופריסת תיבה', summary: [
+        '<b>מנסרה:</b> גוף עם <b>שני בסיסים חופפים ומקבילים</b> (מצולעים), והפאות הצדדיות <b>מלבנים</b>. נקראת לפי הבסיס: משולשת, מרובעת (תיבה), מחומשת...',
+        '<b>לא מנסרות:</b> פירמידה (בסיס אחד וקודקוד), חרוט, כדור, גליל (בסיס עגול).',
+        'למנסרה שבבסיס שלה n צלעות: <b>n+2 פאות</b>, <b>3n מקצועות</b>, <b>2n קודקודים</b>. (תיבה: 6, 12, 8.)',
+        '<b>פריסת תיבה:</b> 6 מלבנים – 3 זוגות זהים. בתיבה a×b×c: 2 של a×b, 2 של a×c, 2 של b×c.',
+        '<b>שטח הפנים</b> = סכום שטחי כל הפאות: ' + X('2×(ab + ac + bc)') + '.'] },
+    { id: 'volume', icon: '📦', color: '#4527a0', title: 'נפח תיבה', summary: [
+        '<b>נפח</b> = כמה קוביות של 1 סמ"ק נכנסות בגוף.',
+        '<b>נפח תיבה = אורך × רוחב × גובה</b> (או: שטח הבסיס × גובה). יחידות: סמ"ק.',
+        '<b>קובייה:</b> צלע × צלע × צלע.',
+        '<b>מידה חסרה:</b> גובה = נפח : (אורך × רוחב).',
+        'להשוואת נפחים – מחשבים את שניהם. תיבות שונות יכולות להיות עם אותו נפח!'] },
+    { id: 'area', icon: '📐', color: '#2e7d32', title: 'שטח והיקף', summary: [
+        '<b>היקף</b> = סכום אורכי כל הצלעות (ס"מ). <b>שטח</b> = כמה ריבועים של 1 סמ"ר מכסים (סמ"ר).',
+        '<b>מלבן:</b> שטח = אורך × רוחב · היקף = 2 × (אורך + רוחב).',
+        '<b>ריבוע:</b> שטח = צלע × צלע · היקף = 4 × צלע.',
+        '<b>משולש:</b> שטח = בסיס × גובה : 2 (הגובה <b>מאונך</b> לבסיס).',
+        '<b>צורה מורכבת:</b> מחלקים למלבנים ומחברים, או משלימים למלבן גדול ומחסרים.',
+        '<b>סרטוט לפי נתונים:</b> בודקים שהמידות מתאימות לכל התנאים (גם שטח וגם היקף).'] },
+    { id: 'word', icon: '📖', color: '#c62828', title: 'בעיות מילוליות', summary: [
+        'קוראים פעמיים: <b>מה ידוע? מה שואלים?</b>',
+        'כותבים <b>תרגיל, פתרון, ומשפט תשובה עם יחידות</b> (₪, ס"מ, סמ"ר, סמ"ק).',
+        'בעיה עם שארית ("כמה אוטובוסים") – לחשוב מה עושים עם השארית.',
+        '"מהנותר" – קודם מחשבים כמה נשאר, ורק אז לוקחים ממנו חלק.'] }
+];
+
+// ============================================================
+// מצב
+// ============================================================
+const EXAM_APP_ID = 'math-midterm6-review';
+const TOPIC_QUIZ_SIZE = 10;
+let quiz = [], qIndex = 0, score = 0, mode = 'topic', currentTopic = null, wrongList = [], perTopic = {}, answered = false;
+
+function $(id) { return document.getElementById(id); }
+function loadBest() { try { return JSON.parse(localStorage.getItem('midterm6_best') || '{}'); } catch (e) { return {}; } }
+function saveBest(key, pct) { try { const b = loadBest(); if (!b[key] || pct > b[key]) { b[key] = pct; localStorage.setItem('midterm6_best', JSON.stringify(b)); } } catch (e) {} }
+function showScreen(id) { ['menu-screen', 'summary-screen', 'quiz-screen', 'result-screen'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); }
+
+function showMenu() {
+    const best = loadBest();
+    $('topics-grid').innerHTML = TOPICS.map((t, i) => `
+        <div class="topic-card" style="--c:${t.color}" onclick="showSummary(${i})">
+            <span class="t-icon">${t.icon}</span>
+            <span class="t-title">${t.title}</span>
+            <span class="t-meta">${TOPIC_QUIZ_SIZE} תרגילים · סיכום</span>
+            ${best[t.id] !== undefined ? `<span class="t-best">הכי טוב: ${best[t.id]}% ${best[t.id] >= 90 ? '⭐' : ''}</span>` : ''}
+        </div>`).join('');
+    showScreen('menu-screen');
+}
+
+function showSummary(i) {
+    const t = TOPICS[i]; currentTopic = i;
+    $('summary-panel').style.setProperty('--c', t.color);
+    $('summary-panel').innerHTML = `
+        <h2>${t.icon} ${t.title} – סיכום</h2>
+        <ul class="summary-list">${t.summary.map(s => `<li>${s}</li>`).join('')}</ul>
+        <div class="actions">
+            <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+            <button class="btn btn-green" onclick="startTopic(${i})">✏️ לתרגול (${TOPIC_QUIZ_SIZE} תרגילים)</button>
+        </div>`;
+    showScreen('summary-screen');
+}
+
+function makeItem(t) { return { topicId: t.id, topicTitle: t.title, ...GEN[t.id]() }; }
+function startTopic(i) { mode = 'topic'; currentTopic = i; begin(Array.from({ length: TOPIC_QUIZ_SIZE }, () => makeItem(TOPICS[i]))); }
+function startExam() { mode = 'exam'; const items = []; TOPICS.forEach(t => { items.push(makeItem(t)); items.push(makeItem(t)); }); begin(shuffle(items)); }
+// בתרגול טעויות מגרילים תרגיל חדש מאותו נושא (ולא את אותו התרגיל שוב)
+function startRetry() { mode = 'retry'; begin(shuffle(wrongList.map(w => makeItem(TOPICS.find(t => t.id === w.topicId))))); }
+function begin(items) { quiz = items; qIndex = 0; score = 0; wrongList = []; perTopic = {}; showScreen('quiz-screen'); render(); }
+
+function render() {
+    const it = quiz[qIndex]; answered = false;
+    $('q-counter').textContent = `תרגיל ${qIndex + 1} מתוך ${quiz.length}`;
+    $('q-topic').textContent = it.topicTitle;
+    $('q-score').textContent = `✅ ${score}`;
+    $('progress-bar').style.width = (qIndex / quiz.length * 100) + '%';
+    $('q-text').innerHTML = it.q + (it.fig || '');
+    $('feedback').className = 'feedback'; $('feedback').innerHTML = '';
+    $('next-btn').classList.add('hidden');
+    const opts = $('options'); opts.innerHTML = ''; opts.className = 'options' + (it.inline ? ' inline' : '');
+    if (it.o) {
+        $('input-area').classList.add('hidden');
+        shuffle(it.o.map((html, idx) => ({ html, idx }))).forEach(op => {
+            const b = document.createElement('button'); b.className = 'option'; b.innerHTML = op.html; b.dataset.idx = op.idx;
+            b.onclick = () => answerMC(b, op.idx === 0); opts.appendChild(b);
+        });
+    } else {
+        $('input-area').classList.remove('hidden');
+        ['in-w', 'in-n', 'in-d'].forEach(id => { $(id).value = ''; $(id).disabled = false; });
+        $('check-btn').disabled = false;
+        setTimeout(() => $('in-w').focus(), 50);
+    }
+}
+
+function record(it, ok) {
+    if (!perTopic[it.topicId]) perTopic[it.topicId] = { title: it.topicTitle, ok: 0, total: 0 };
+    perTopic[it.topicId].total++;
+    if (ok) { score++; perTopic[it.topicId].ok++; } else wrongList.push(it);
+    $('q-score').textContent = `✅ ${score}`;
+    $('next-btn').textContent = qIndex + 1 < quiz.length ? 'לתרגיל הבא ←' : 'לסיכום התוצאות 🏁';
+    $('next-btn').classList.remove('hidden');
+    answered = true;
+}
+
+function answerMC(btn, ok) {
+    if (answered) return;
+    const it = quiz[qIndex];
+    document.querySelectorAll('.option').forEach(b => { b.disabled = true; if (b.dataset.idx === '0') b.classList.add('correct'); });
+    if (!ok) btn.classList.add('wrong');
+    const fb = $('feedback');
+    fb.className = 'feedback show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = (ok ? '<b>✅ נכון!</b> ' : `<b>❌ לא בדיוק.</b> התשובה הנכונה: <b>${it.o[0]}</b><br>`) + it.e;
+    record(it, ok);
+}
+
+// קריאת התשובה מהתיבות: שלם / מונה / מכנה
+function readInput() {
+    const v = id => $(id).value.trim();
+    const w = v('in-w'), n = v('in-n'), d = v('in-d');
+    const num = s => /^\d+$/.test(s) ? parseInt(s, 10) : null;
+    if (!w && !n && !d) return { err: 'כתבי תשובה 🙂' };
+    if ((n && !d) || (!n && d)) return { err: 'בשבר צריך גם מונה וגם מכנה.' };
+    const W = w ? num(w) : 0, N = n ? num(n) : 0, D = d ? num(d) : 1;
+    if (W === null || N === null || D === null) return { err: 'כתבי רק ספרות.' };
+    if (D === 0) return { err: 'מכנה לא יכול להיות 0.' };
+    return { W, N, D, hasFrac: !!n, hasWhole: !!w };
+}
+
+function checkInput() {
+    if (answered) return;
+    const it = quiz[qIndex], r = readInput(), fb = $('feedback');
+    if (r.err) { fb.className = 'feedback show mid'; fb.innerHTML = '✏️ ' + r.err; return; }
+    const val = F(r.W * r.D + r.N, r.D);
+    const correctShown = X(show(it.ans));
+    ['in-w', 'in-n', 'in-d'].forEach(id => $(id).disabled = true); $('check-btn').disabled = true;
+    // בהשלמת מונה/מכנה: מותר לכתוב רק את המספר החסר, או את כל השבר השווה (למשל 2/6)
+    if (it.full && r.hasFrac && !r.hasWhole && r.N === it.full[0] && r.D === it.full[1]) {
+        fb.className = 'feedback show good';
+        fb.innerHTML = `<b>✅ נכון!</b> ${X(fracHTML(it.full[0], it.full[1]))}<br>${it.e}`;
+        record(it, true); return;
+    }
+    if (!eq(val, it.ans)) {
+        fb.className = 'feedback show bad';
+        fb.innerHTML = `<b>❌ לא בדיוק.</b> התשובה: ${correctShown}<br>${it.e}`;
+        record(it, false); return;
+    }
+    // הערך נכון – בודקים את צורת הכתיבה (כמו שהמורה דורשת)
+    let note = '';
+    if (r.hasFrac && gcd(r.N, r.D) > 1) note = 'התוצאה נכונה, אבל <b>צריך לצמצם</b> את השבר עד הסוף.';
+    else if (r.hasFrac && r.N >= r.D) note = 'התוצאה נכונה, אבל שבר גדול מ-1 צריך <b>להפוך למספר מעורב</b> (או לשלם).';
+    if (note) {
+        fb.className = 'feedback show mid';
+        fb.innerHTML = `<b>🟡 כמעט!</b> ${note}<br>הכתיבה הנכונה: ${correctShown}<br>${it.e}`;
+        record(it, false); return;
+    }
+    fb.className = 'feedback show good';
+    fb.innerHTML = `<b>✅ נכון!</b> ${correctShown}<br>${it.e}`;
+    record(it, true);
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || $('quiz-screen').classList.contains('hidden')) return;
+    if (answered) nextQuestion(); else if (!$('input-area').classList.contains('hidden')) checkInput();
+});
+
+function nextQuestion() { qIndex++; if (qIndex < quiz.length) render(); else showResult(); }
+
+function showResult() {
+    const total = quiz.length, pct = Math.round(score / total * 100);
+    let emoji = '💪', msg = 'כדאי לחזור על הסיכום ולנסות שוב!';
+    if (pct >= 90) { emoji = '🏆'; msg = 'מצוין! את מוכנה למבחן!'; }
+    else if (pct >= 75) { emoji = '🌟'; msg = 'כל הכבוד! עוד קצת תרגול על הטעויות ומושלם.'; }
+    else if (pct >= 55) { emoji = '👍'; msg = 'בכיוון הנכון! כדאי לתרגל את הנושאים החלשים.'; }
+    if (mode === 'topic') saveBest(TOPICS[currentTopic].id, pct);
+    if (mode === 'exam') { saveBest('exam', pct); if (typeof saveAppScore === 'function') saveAppScore(EXAM_APP_ID, score, total); }
+    let breakdown = '';
+    if (mode === 'exam') {
+        const rows = Object.values(perTopic).sort((a, b) => (a.ok / a.total) - (b.ok / b.total));
+        breakdown = `<h3 style="margin-top:18px;">לפי נושא:</h3><div class="breakdown">` +
+            rows.map(r => `<div class="breakdown-row ${r.ok < r.total ? 'weak' : ''}"><span>${r.title}</span><span>${r.ok}/${r.total} ${r.ok === r.total ? '✅' : '🔁'}</span></div>`).join('') + `</div>`;
+    }
+    const retryBtn = wrongList.length ? `<button class="btn btn-orange" onclick="startRetry()">🔁 תרגילים חדשים בנושאים של הטעויות (${wrongList.length})</button>` : '';
+    const againBtn = mode === 'exam' ? `<button class="btn btn-primary" onclick="startExam()">📝 מבחן מסכם חדש</button>`
+        : mode === 'topic' ? `<button class="btn btn-primary" onclick="startTopic(${currentTopic})">🔄 עוד תרגילים בנושא</button>` : '';
+    $('result-panel').innerHTML = `
+        <div class="result-big">${emoji}</div>
+        <div class="result-score">${score} מתוך ${total} (${pct}%)</div>
+        <div class="result-msg">${msg}</div>
+        ${breakdown}
+        <div class="actions">${retryBtn}${againBtn}
+            <a class="btn btn-light" href="math_midterm6_open.html" style="text-decoration:none;">✍️ לשלב הבא: שאלות פתוחות</a>
+            <button class="btn btn-light" onclick="showMenu()">🏠 לתפריט</button>
+        </div>`;
+    showScreen('result-screen');
+}
+
+showMenu();
+</script>
+<script src="../../app-tracker.js"></script>
+</body>
+</html>
