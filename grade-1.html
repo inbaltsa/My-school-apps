@@ -48,6 +48,8 @@
         .letters-bar .lb-all { font-family: inherit; font-weight: 700; font-size: .95em; border-radius: 30px; cursor: pointer;
                                padding: 7px 14px; border: 2px solid #cfd8dc; background: #f5f5f5; color: #555; }
         .letters-bar .lb-all[aria-pressed="true"] { background: #fff3e0; border-color: #ff9800; color: #e65100; }
+        .letters-bar .lb-note { font-size: .8em; font-weight: 500; color: #8d6e63; margin-top: 2px; }
+        .letters-bar .lb-note:empty { display: none; }
         .skill-sub { font-size: .7em; font-weight: 500; color: #888; }
     </style>
 </head>
@@ -88,7 +90,8 @@
             <!-- ===== משחקי אותיות (31.12): לפי המטרות של המורה. כולם עם האותיות שנבחרו בלוח ההורים,
                  או עם כל האותיות כשהמתג "🎲 כל האותיות" דלוק (localStorage g1-all-letters) ===== -->
             <div class="letters-bar" id="lettersBar">
-                <div class="lb-text">🔤 האותיות שלנו עכשיו: <b id="lbLetters" class="lb-letters">…</b></div>
+                <div class="lb-text">🔤 האותיות שלנו עכשיו: <b id="lbLetters" class="lb-letters">…</b>
+                    <div class="lb-note" id="lbNote"></div></div>
                 <button type="button" class="lb-all" id="lbAll" aria-pressed="false">🎲 כל האותיות</button>
             </div>
 
@@ -218,6 +221,13 @@
                             <span class="card-desc">כמה הברות יש במילה?</span>
                         </a>
                     </div>
+                    <div class="card" data-app-id="g1-seg" data-added="2026-12-31">
+                        <a class="card-main" href="apps/reading/phono-games/segments.html?station=g1p7_seg">
+                            <span class="icon">🧮</span>
+                            <span class="card-title">כמה צלילים במילה?</span>
+                            <span class="card-desc">אומרים את המילה לאט ולוחצים על כל צליל (סוּ·ס = 2)</span>
+                        </a>
+                    </div>
                     <div class="card" data-app-id="g1-rhymepair">
                         <a class="card-main" href="apps/reading/phono-games/rhyme-match.html?station=g1p7_rhyme">
                             <span class="icon">🎵</span>
@@ -286,12 +296,14 @@
 </div>
 
 <script src="remember-name.js"></script>
+<script src="apps/reading/chosen-letters.js?v=4"></script>
 <script>
 // "האותיות שלנו עכשיו" + המתג "🎲 כל האותיות" (נשמר במכשיר; כל משחקי האותיות קוראים אותו)
 (function () {
     const ALL_KEY = 'g1-all-letters', KEY = 'g1-chosen-letters';
     const ORDER = 'אבגדהוזחטיכלמנסעפצקרשת';
-    const btn = document.getElementById('lbAll'), out = document.getElementById('lbLetters');
+    const btn = document.getElementById('lbAll'), out = document.getElementById('lbLetters'), note = document.getElementById('lbNote');
+    let fetched = false;
     function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function render() {
         const all = read(ALL_KEY) === '1';
@@ -299,14 +311,21 @@
         try { chosen = JSON.parse(read(KEY) || '[]'); } catch (e) {}
         chosen = Array.isArray(chosen) ? ORDER.split('').filter(l => chosen.includes(l)) : [];
         btn.setAttribute('aria-pressed', all ? 'true' : 'false');
-        out.textContent = all ? 'כל האותיות א–ת' : (chosen.length >= 2 ? chosen.join(' ') : 'א ב ג ד ה (עוד לא בחרו בלוח ההורים)');
+        out.textContent = all ? 'כל האותיות א–ת' : (chosen.length >= 2 ? chosen.join(' ') : 'א ב ג ד ה');
+        // שורה קטנה: למה אין בחירה (כדי שאפשר יהיה לאבחן אם הקריאה מלוח ההורים נכשלת)
+        const err = [window._g1LettersError, window.ChosenLetters && ChosenLetters.lastError()].filter(Boolean).join(' · ');
+        note.textContent = all || chosen.length >= 2 ? '' :
+            (!fetched ? 'מביאים את הבחירה מלוח ההורים…' :
+             err ? 'לא הצלחנו להביא את הבחירה מלוח ההורים (' + err + ')' : 'עוד לא בחרו אותיות בלוח ההורים');
     }
     btn.addEventListener('click', () => {
         try { if (read(ALL_KEY) === '1') localStorage.removeItem(ALL_KEY); else localStorage.setItem(ALL_KEY, '1'); } catch (e) {}
         render();
     });
-    window.addEventListener('chosen-letters-changed', render);
+    window.addEventListener('chosen-letters-changed', () => { fetched = true; render(); });
     render();
+    // גם בלי התחברות: קריאה עם טוקן App Check (chosen-letters.js)
+    if (window.ChosenLetters) ChosenLetters.refresh().then(() => { fetched = true; render(); });
 })();
 </script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
