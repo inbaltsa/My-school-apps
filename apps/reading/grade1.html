@@ -123,6 +123,7 @@
   <script src="reading-voices.js?v=19"></script>
   <script src="reading-engine.js?v=20"></script>
   <script src="phono-data.js?v=32"></script>
+  <script src="chosen-letters.js?v=2"></script>
   <script>
     document.getElementById('logo').innerHTML = RG.unicorn(32);
     document.getElementById('heroUni').innerHTML = RG.unicorn(80);
@@ -145,23 +146,13 @@
     const stations = GRADE1_STATIONS.filter(s => s.setId === SET.id);
     const phonoStations = (window.GRADE1_PHONO_STATIONS || []).filter(s => s.setId === SET.id);
 
-    // האותיות שבחרנו: מושכים את הבחירה העדכנית מ-Firebase (קריאה ציבורית, בלי SDK).
+    // האותיות שבחרנו: מושכים את הבחירה העדכנית מ-Firebase (עם טוקן App Check, ב-chosen-letters.js).
     // אם היא השתנתה — שומרים ומרעננים פעם אחת, כדי שכל התחנות ייבנו מחדש עם האותיות החדשות.
     if (SET.chosen) {
-      fetch('https://homework-barad-default-rtdb.europe-west1.firebasedatabase.app/grade1_letters.json', { cache: 'no-store' })
-        .then(r => r.ok ? r.json() : null)
-        .then(v => {
-          const fresh = v && Array.isArray(v.letters) ? v.letters : null;
-          if (!fresh) return;
-          let old = null;
-          try { old = localStorage.getItem(G1_CHOSEN_KEY); } catch (e) {}
-          const now = JSON.stringify(fresh);
-          if (old !== now) {
-            try { localStorage.setItem(G1_CHOSEN_KEY, now); } catch (e) { return; }
-            location.reload();
-          }
-        })
-        .catch(() => {});
+      ChosenLetters.refresh().then(fresh => {
+        const now = JSON.stringify(fresh || []);
+        if (fresh && fresh.length >= 2 && now !== JSON.stringify(SET.letters)) location.reload();
+      });
     }
 
     document.title = (SET.chosen ? 'האותיות שבחרנו' : SET.random ? 'כל האותיות' : 'אותיות ' + SET.label) + " · כיתה א' 🌱";

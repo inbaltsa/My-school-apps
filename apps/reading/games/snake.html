@@ -103,7 +103,7 @@
   <script src="../reading-profile.js?v=16"></script>
   <script src="../reading-voices.js?v=19"></script>
   <script src="../reading-engine.js?v=20"></script>
-  <script src="../chosen-letters.js"></script>
+  <script src="../chosen-letters.js?v=2"></script>
   <script>
     RG.audioBase = '../../../letters/';
     const station = RG.currentStation();
@@ -138,12 +138,23 @@
         document.getElementById('tl').textContent = target;
       }
       chooseTarget(station.letters.slice());
-      // "האותיות שבחרנו": אם הבחירה בלוח ההורים השתנתה — מעדכנים לפני שמתחילים
+      // "האותיות שבחרנו": קודם מושכים את הבחירה העדכנית מלוח ההורים, ורק אז אפשר להתחיל.
+      // (אחרת, במכשיר שעוד לא שמר בחירה, המשחק היה מתחיל עם א–ה.)
+      let ready = true;
       if (/^g1h_/.test(station.id) && window.ChosenLetters) {
-        ChosenLetters.refresh().then(ls => {
-          if (started || ls.length < 2 || ls.includes(target)) return;
-          chooseTarget(ls); items.forEach(i => i.el.remove()); items = []; fillItems();
-        });
+        ready = false;
+        document.getElementById('coverText').textContent = 'רגע, מביאים את האותיות שלך…';
+        const gotLetters = ls => {
+          if (ready) return;
+          ready = true;
+          if (ls && ls.length >= 1 && !ls.includes(target)) {
+            chooseTarget(ls); items.forEach(i => i.el.remove()); items = []; fillItems();
+          }
+          document.getElementById('coverText').textContent = 'לחצי על חץ כדי להתחיל';
+          sayTarget();
+        };
+        ChosenLetters.refresh().then(gotLetters);
+        setTimeout(() => gotLetters(ChosenLetters.get()), 5000);
       }
 
       // ---------- לוח ----------
@@ -268,7 +279,7 @@
       }
 
       function go(d) {
-        if (over) return;
+        if (over || !ready) return;
         if (!started) {
           started = true;
           document.getElementById('cover').classList.add('hide');
@@ -315,7 +326,7 @@
       window.addEventListener('resize', layout);
       layout();
       fillItems();
-      setTimeout(sayTarget, 500);
+      if (ready) setTimeout(sayTarget, 500);
     }
   </script>
 </body>

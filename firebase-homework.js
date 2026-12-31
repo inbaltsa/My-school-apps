@@ -26,6 +26,15 @@ if (firebase.appCheck) {
     appCheck.activate('6Lc3ybEsAAAAAJpdWESSOGNXCqW764S9qIpsbc0k', true);
 }
 
+// --- "האותיות שבחרנו" (כיתה א'): שומרים במכשיר את הבחירה מלוח ההורים ---
+// המשחקים קוראים אותה מ-localStorage. כאן יש כבר Firebase עם App Check, אז זו הדרך הבטוחה לרענן.
+if (document.querySelector('[data-app-id$="-chosen"]')) {
+    db.ref('grade1_letters/letters').on('value', snap => {
+        const v = snap.val();
+        if (Array.isArray(v)) { try { localStorage.setItem('g1-chosen-letters', JSON.stringify(v)); } catch (e) {} }
+    }, () => {});
+}
+
 // --- הגדרות ---
 const SOFT_DELETE_DAYS = 7;
 
