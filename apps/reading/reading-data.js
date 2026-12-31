@@ -347,7 +347,11 @@ const GRADE1_SETS = {
 // "האותיות שבחרנו": ההורים בוחרים אותיות בלוח ההורים (parents.html) → Firebase grade1_letters.
 // grade1.html?set=my מושך את הבחירה ושומר אותה ב-localStorage, וכל המשחקים קוראים משם (בלי Firebase).
 const G1_CHOSEN_KEY = 'g1-chosen-letters';
+// מתג "🎲 כל האותיות" בעמוד כיתה א': כל המשחקים עובדים עם כל 22 האותיות
+const G1_ALL_KEY = 'g1-all-letters';
+function grade1AllMode() { try { return localStorage.getItem(G1_ALL_KEY) === '1'; } catch (e) { return false; } }
 function grade1ChosenLetters() {
+  if (grade1AllMode()) return GRADE1_SETS.mix.letters.slice();
   try {
     const a = JSON.parse(localStorage.getItem(G1_CHOSEN_KEY) || '[]');
     return Array.isArray(a) ? GRADE1_SETS.mix.letters.filter(l => a.includes(l)) : [];
@@ -357,7 +361,7 @@ function grade1ChosenLetters() {
   const chosen = grade1ChosenLetters();
   GRADE1_SETS.my = { id: 'my', label: chosen.join(' '), prefix: 'g1h_', chosen: true, empty: chosen.length < 2,
         letters: chosen.length >= 2 ? chosen : GRADE1_SETS.ae.letters,
-        back: '../grade1.html?set=my',
+        back: '../../../grade-1.html',
         tracks: [
           { id: 't0', name: 'המטרות של המורה',   emoji: '🎯', types: ['say', 'soundpick', 'snake'] },
           { id: 't1', name: 'מכירים את האותיות', emoji: '🌱', types: ['meet', 'hunt', 'hear'] },

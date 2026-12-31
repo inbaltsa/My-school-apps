@@ -13,8 +13,16 @@
   const URL = 'https://homework-barad-default-rtdb.europe-west1.firebasedatabase.app/grade1_letters.json';
   const ALL = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
 
+  const ALL_KEY = 'g1-all-letters';   // מתג "🎲 כל האותיות" בעמוד כיתה א'
+  function allMode() { try { return localStorage.getItem(ALL_KEY) === '1'; } catch (e) { return false; } }
+  function setAllMode(on) { try { if (on) localStorage.setItem(ALL_KEY, '1'); else localStorage.removeItem(ALL_KEY); } catch (e) {} }
   function clean(a) { return Array.isArray(a) ? ALL.filter(l => a.includes(l)) : []; }
+  // הבחירה שלפיה משחקים: כל האותיות אם המתג דלוק, אחרת הבחירה מלוח ההורים
   function get() {
+    if (allMode()) return ALL.slice();
+    return saved();
+  }
+  function saved() {
     try { return clean(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { return []; }
   }
   // מאז שהופעלה אכיפת App Check על ה-Realtime Database, קריאה בלי טוקן נדחית
@@ -51,12 +59,12 @@
         if (!v || !Array.isArray(v.letters)) return get();
         const fresh = clean(v.letters);
         try { localStorage.setItem(KEY, JSON.stringify(fresh)); } catch (e) {}
-        return fresh;
+        return allMode() ? ALL.slice() : fresh;
       })
       .catch(() => get());
   }
   function active() {
     try { return new URLSearchParams(location.search).get('set') === 'my'; } catch (e) { return false; }
   }
-  window.ChosenLetters = { get, refresh, active, ALL };
+  window.ChosenLetters = { get, saved, refresh, active, allMode, setAllMode, ALL };
 })();

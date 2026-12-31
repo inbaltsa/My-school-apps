@@ -303,7 +303,7 @@ GRADE1_PHONO_STATIONS.forEach(s => { s.setId = 'ae'; });
 });
 
 function addGrade1PhonoSet(g) {
-  const back = '../grade1.html?set=' + g.setId;
+  const back = g.back || ('../grade1.html?set=' + g.setId);
   GRADE1_PHONO_STATIONS.push(
     { id: g.pre + 'catch', setId: g.setId, type: 'catch', sounds: g.sounds.slice(),
       title: PHONO_TYPE_META.catch.title, emoji: PHONO_TYPE_META.catch.emoji,
@@ -316,6 +316,11 @@ function addGrade1PhonoSet(g) {
       title: 'זוגות שמתחרזים', emoji: '🎵', short: 'זוגות חורזים', back },
     { id: g.pre + 'rhyme2', setId: g.setId, type: 'rhyme',
       title: 'שומרי החרוזים', emoji: '🚪', short: 'שומרי החרוזים', back });
+  if (g.extras) GRADE1_PHONO_STATIONS.push(
+    { id: g.pre + 'syll', setId: g.setId, type: 'syll',
+      title: PHONO_TYPE_META.syll.title, emoji: PHONO_TYPE_META.syll.emoji, short: PHONO_TYPE_META.syll.short, back },
+    { id: g.pre + 'blend', setId: g.setId, type: 'blend', mixed: true,
+      title: PHONO_TYPE_META.blend.title, emoji: PHONO_TYPE_META.blend.emoji, short: PHONO_TYPE_META.blend.short, back });
 }
 
 // כל האותיות: בכל פתיחה של משחק מוגרלים 5–6 צלילים (רק כאלה שיש להם 3 מילים לפחות)
@@ -337,13 +342,21 @@ function addGrade1PhonoSet(g) {
 
 // "האותיות שבחרנו" (set=my): הצלילים של האותיות שההורים בחרו, לפי האוזן (כּ→ק, ע→א, ת→ט, כ→ח)
 (function () {
-  let letters = [];
+  let letters = [], all = false;
   try { letters = JSON.parse(localStorage.getItem('g1-chosen-letters') || '[]'); } catch (e) {}
+  try { all = localStorage.getItem('g1-all-letters') === '1'; } catch (e) {}
   if (!Array.isArray(letters)) letters = [];
   const BY_EAR = { 'כ': 'ק', 'ע': 'א', 'ת': 'ט' };
-  const sounds = [...new Set(letters.map(l => BY_EAR[l] || l))]
-    .filter(s => PHONO_SOUNDS[s] && PHONO_WORDS.filter(w => w.init === s).length >= 3);
-  if (sounds.length >= 2) addGrade1PhonoSet({ setId: 'my', pre: 'g1p7_', sounds });
+  const ok = s => PHONO_SOUNDS[s] && PHONO_WORDS.filter(w => w.init === s).length >= 3;
+  let sounds = [...new Set(letters.map(l => BY_EAR[l] || l))].filter(ok);
+  if (all) {
+    // "כל האותיות": 6 צלילים מוגרלים בכל משחק (כמו בסט mix)
+    sounds = Object.keys(PHONO_SOUNDS).filter(ok).sort(() => Math.random() - 0.5).slice(0, 6);
+  } else if (sounds.length < 2) {
+    sounds = ['א', 'ב', 'ג', 'ד', 'ה'].filter(ok);   // עוד לא בחרו — כמו באותיות: א–ה
+  }
+  // מעמוד כיתה א' ישירות: כפתור הבית חוזר לעמוד הכיתה
+  addGrade1PhonoSet({ setId: 'my', pre: 'g1p7_', sounds, rhymes: true, extras: true, back: '../../../grade-1.html' });
 })();
 
 function getPhonoStationById(id) {

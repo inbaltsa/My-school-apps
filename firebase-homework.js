@@ -32,6 +32,7 @@ if (document.querySelector('[data-app-id$="-chosen"]')) {
     db.ref('grade1_letters/letters').on('value', snap => {
         const v = snap.val();
         if (Array.isArray(v)) { try { localStorage.setItem('g1-chosen-letters', JSON.stringify(v)); } catch (e) {} }
+        window.dispatchEvent(new Event('chosen-letters-changed'));
     }, () => {});
 }
 
