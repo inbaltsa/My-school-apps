@@ -32,6 +32,7 @@ if (document.getElementById('lettersBar')) {
     db.ref('grade1_letters/letters').on('value', snap => {
         const v = snap.val();
         if (Array.isArray(v)) { try { localStorage.setItem('g1-chosen-letters', JSON.stringify(v)); } catch (e) {} }
+        if (window.ChosenLetters) ChosenLetters.syncStars();
         window.dispatchEvent(new Event('chosen-letters-changed'));
     }, err => { window._g1LettersError = 'SDK: ' + (err && err.message || err); window.dispatchEvent(new Event('chosen-letters-changed')); });
 }

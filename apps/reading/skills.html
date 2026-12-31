@@ -55,15 +55,11 @@
         border:2px solid transparent;}
   .card b{display:block;font-size:1.08rem;color:var(--c);}
   .card span{display:block;font-size:.86rem;color:#666;margin-top:2px;}
-  .card .stars{font-size:.95rem;margin-top:4px;letter-spacing:1px;}
+  .card .stars{font-size:1.05rem;margin-top:4px;letter-spacing:2px;}
+  .card .stars .off{display:inline;margin:0;filter:grayscale(1);opacity:.28;}
 
   .step.done .stone{background:var(--light);border-color:var(--c);}
   .step.done .num{background:#43a047;}
-  .step.next .stone{border-color:var(--c);animation:pulse 1.6s infinite;}
-  .step.next .card{border-color:var(--c);}
-  .go{display:inline-block;background:var(--c);color:#fff;border-radius:20px;padding:3px 10px;font-weight:700;font-size:.82rem;margin-top:6px;}
-  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent),0 6px 0 color-mix(in srgb,var(--c) 25%,transparent)}
-                   60%{box-shadow:0 0 0 14px transparent,0 6px 0 color-mix(in srgb,var(--c) 25%,transparent)}}
 
   .finish{text-align:center;font-weight:900;color:var(--c);font-size:1.15rem;margin:0 0 10px;}
   .finish .trophy{font-size:2.6rem;display:block;}
@@ -75,6 +71,13 @@
   .others a{text-decoration:none;border-radius:16px;padding:10px 6px;text-align:center;font-weight:700;font-size:.82rem;
             color:#fff;line-height:1.25;}
   .others a .e{display:block;font-size:1.6rem;}
+  /* מחשב: עמוד רחב יותר, אבנים וכרטיסים גדולים יותר */
+  @media (min-width:760px){
+    .top,.head,.bar,.count,.path,.others{max-width:760px;}
+    .step{width:70%;margin-bottom:34px;}
+    .stone{width:104px;height:104px;font-size:3rem;}
+    .card{padding:14px 18px;} .card b{font-size:1.25rem;} .card span{font-size:1rem;}
+  }
 </style>
 </head>
 <body>
@@ -94,9 +97,9 @@
   <div class="path" id="path"></div>
   <div class="others"><h2>עוד משחקים</h2><div class="row" id="others"></div></div>
 
-  <script src="skills-data.js?v=1"></script>
+  <script src="skills-data.js?v=2"></script>
   <script src="reading-progress.js?v=16"></script>
-  <script src="chosen-letters.js?v=4"></script>
+  <script src="chosen-letters.js?v=5"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const cat = G1_SKILLS.find(c => String(c.id) === params.get('c')) || G1_SKILLS[0];
@@ -107,10 +110,6 @@
     document.getElementById('title').textContent = cat.title;
     document.getElementById('sub').textContent = cat.sub;
 
-    // משחקים בלי תחנה (החתול, הבועות): "ביקרנו" נשמר במכשיר
-    const VISIT = 'g1-skill-visited';
-    function visited() { try { return JSON.parse(localStorage.getItem(VISIT) || '{}') || {}; } catch (e) { return {}; } }
-    function markVisit(file) { try { const v = visited(); v[file] = 1; localStorage.setItem(VISIT, JSON.stringify(v)); } catch (e) {} }
 
     function showLetters(ls) {
       const el = document.getElementById('letters');
@@ -118,33 +117,32 @@
     }
     showLetters(window.ChosenLetters ? ChosenLetters.get() : []);
     if (window.ChosenLetters) ChosenLetters.refresh().then(showLetters);
+    // הבחירה השתנתה → הכוכבים התאפסו (chosen-letters.js) → מציירים מחדש
+    window.addEventListener('chosen-letters-changed', () => render());
 
-    const starsOf = g => g.st ? ReadingProgress.starsOf(g.st) : (visited()[g.file] ? 1 : 0);
+    const starsOf = g => g1SkillStars(g);
 
     function render() {
       const path = document.getElementById('path');
       path.innerHTML = '<svg id="line"></svg>';
-      const done = cat.games.filter(g => starsOf(g) > 0).length;
-      const nextIdx = cat.games.findIndex(g => starsOf(g) === 0);
-      document.getElementById('barFill').style.width = Math.round(100 * done / cat.games.length) + '%';
-      document.getElementById('count').textContent = done === cat.games.length
-        ? `שיחקת בכל ${cat.games.length} המשחקים! 🏆` : `שיחקת ב-${done} מתוך ${cat.games.length} משחקים`;
+      const got = cat.games.reduce((n, g) => n + starsOf(g), 0), max = cat.games.length * 3;
+      const allDone = cat.games.every(g => starsOf(g) > 0);
+      document.getElementById('barFill').style.width = Math.round(100 * got / max) + '%';
+      document.getElementById('count').textContent = `⭐ ${got} מתוך ${max} כוכבים` + (got === max ? ' — אלופה! 🏆' : '');
 
       cat.games.forEach((g, i) => {
         const s = starsOf(g);
         const a = document.createElement('a');
-        a.className = 'step ' + (i % 2 ? 'l' : 'r') + (s > 0 ? ' done' : '') + (i === nextIdx ? ' next' : '');
+        a.className = 'step ' + (i % 2 ? 'l' : 'r') + (s > 0 ? ' done' : '');
         a.href = g1SkillHref(g);
         a.style.animationDelay = (i * 0.06) + 's';
-        a.addEventListener('click', () => { if (!g.st) markVisit(g.file); });
         a.innerHTML = `
           <div class="stone"><span class="num">${s > 0 ? '✓' : i + 1}</span>${g.emoji}</div>
           <div class="card"><b>${g.title}</b><span>${g.desc}</span>
-            ${g.st && s > 0 ? `<div class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3 - s)}</div>` : ''}
-            ${i === nextIdx ? '<div class="go">▶ מתחילים כאן</div>' : ''}</div>`;
+            <div class="stars" aria-label="${s} כוכבים מתוך 3">${'⭐'.repeat(s)}<span class="off">${'⭐'.repeat(3 - s)}</span></div></div>`;
         path.appendChild(a);
       });
-      if (nextIdx === -1) {
+      if (allDone) {
         const f = document.createElement('div');
         f.className = 'finish';
         f.innerHTML = '<span class="trophy">🏆</span>אלופה! אפשר לשחק שוב בכל משחק';

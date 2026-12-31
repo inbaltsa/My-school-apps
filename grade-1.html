@@ -62,6 +62,7 @@
         .skill-tile .p i b { display: block; height: 100%; background: #fff; border-radius: 6px; }
         .skill-tile::after { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%;
                              background: rgba(255,255,255,.14); left: -30px; top: -40px; }
+        @media (min-width: 760px) { .skill-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .skill-tile { min-height: 170px; } }
         .songs-link { display: block; text-align: center; background: #fff; border-radius: 16px; padding: 10px; margin: 0 0 16px;
                       text-decoration: none; font-weight: 700; color: #c2185b; box-shadow: 0 3px 10px rgba(0,0,0,.07); }
     </style>
@@ -129,27 +130,31 @@
 </div>
 
 <script src="remember-name.js"></script>
-<script src="apps/reading/chosen-letters.js?v=4"></script>
-<script src="apps/reading/skills-data.js?v=1"></script>
+<script src="apps/reading/chosen-letters.js?v=5"></script>
+<script src="apps/reading/skills-data.js?v=2"></script>
 <script src="apps/reading/reading-progress.js?v=16"></script>
 <script>
 // ארבעה אריחים בצבעי הקטגוריות, עם כמה משחקים כבר שיחקו
 (function () {
     const box = document.getElementById('skillTiles');
     if (!box || !window.G1_SKILLS) return;
-    let visited = {};
-    try { visited = JSON.parse(localStorage.getItem('g1-skill-visited') || '{}') || {}; } catch (e) {}
-    const played = g => g.st ? (window.ReadingProgress && ReadingProgress.starsOf(g.st) > 0) : !!visited[g.file];
+    function draw() {
+    box.innerHTML = '';
     G1_SKILLS.forEach(c => {
-        const done = c.games.filter(played).length, n = c.games.length;
+        const got = c.games.reduce((s, g) => s + g1SkillStars(g), 0), max = c.games.length * 3;
         const a = document.createElement('a');
         a.className = 'skill-tile';
         a.href = 'apps/reading/skills.html?c=' + c.id;
         a.style.background = 'linear-gradient(140deg,' + c.color + ',' + c.mid + ')';
         a.innerHTML = '<span class="e">' + c.emoji + '</span><span class="t">' + c.title + '</span>' +
-            '<span class="p">' + done + ' מתוך ' + n + ' משחקים<i><b style="width:' + Math.round(100 * done / n) + '%"></b></i></span>';
+            '<span class="p">⭐ ' + got + ' מתוך ' + max + '<i><b style="width:' + Math.round(100 * got / max) + '%"></b></i></span>';
         box.appendChild(a);
     });
+    }
+    draw();
+    // הבחירה השתנתה → הכוכבים התאפסו → מעדכנים את האריחים
+    window.addEventListener('chosen-letters-changed', draw);
+    window.addEventListener('pageshow', draw);
 })();
 </script>
 <script>
@@ -174,8 +179,9 @@
              err ? 'לא הצלחנו להביא את הבחירה מלוח ההורים (' + err + ')' : 'עוד לא בחרו אותיות בלוח ההורים');
     }
     btn.addEventListener('click', () => {
-        try { if (read(ALL_KEY) === '1') localStorage.removeItem(ALL_KEY); else localStorage.setItem(ALL_KEY, '1'); } catch (e) {}
-        render();
+        if (window.ChosenLetters) ChosenLetters.setAllMode(read(ALL_KEY) !== '1');   // מאפס/משחזר כוכבים לפי הסט
+        else { try { if (read(ALL_KEY) === '1') localStorage.removeItem(ALL_KEY); else localStorage.setItem(ALL_KEY, '1'); } catch (e) {} }
+        window.dispatchEvent(new Event('chosen-letters-changed'));
     });
     window.addEventListener('chosen-letters-changed', () => { fetched = true; render(); });
     render();

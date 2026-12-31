@@ -3,7 +3,7 @@
 // ------------------------------------------------------------
 // עמוד כיתה א' מציג 4 אריחים (צבע לכל קטגוריה), ו-skills.html?c=N מציג את
 // המשחקים של קטגוריה N כמסלול מהקל לקשה. כל המשחקים עובדים עם "האותיות שבחרנו".
-//   file — יחסית ל-apps/reading/ ·  st — מזהה התחנה (לכוכבים ולכתובת), null = בלי כוכבים
+//   file — יחסית ל-apps/reading/ ·  st — מזהה התחנה (לכוכבים ולכתובת) · pid — מזהה כוכבים למשחק בלי תחנה
 // משחק חדש: מוסיפים שורה כאן, ובסוג החדש גם את הקטגוריה ב-G1_SKILL_OF
 // (reading-data.js / phono-data.js), כדי שכפתור הבית יחזור לקטגוריה.
 // ============================================================
@@ -30,8 +30,8 @@ const G1_SKILLS = [
     games: [
       { st: 'g1h_t2_sound',      file: 'games/sound.html',          emoji: '🔤', title: 'צליל פותח',          desc: 'באיזו אות מתחילה התמונה?' },
       { st: 'g1h_t2_memory',     file: 'games/memory.html',         emoji: '🧩', title: 'זיכרון אות ותמונה',  desc: 'מתאימים אות לתמונה שמתחילה בה' },
-      { st: null,                file: '../hebrew/cat_catcher.html?set=my',  emoji: '🐱', title: 'החתול התופס', desc: 'תופסים את האות שבה מתחילה התמונה' },
-      { st: null,                file: '../hebrew/magic_bubbles.html?set=my', emoji: '🫧', title: 'בועות הקסם', desc: 'מפוצצים את הבועה עם האות הנכונה' },
+      { st: null, pid: 'g1x_cat', file: '../hebrew/cat_catcher.html?set=my',  emoji: '🐱', title: 'החתול התופס', desc: 'תופסים את האות שבה מתחילה התמונה' },
+      { st: null, pid: 'g1x_bubbles', file: '../hebrew/magic_bubbles.html?set=my', emoji: '🫧', title: 'בועות הקסם', desc: 'מפוצצים את הבועה עם האות הנכונה' },
       { st: 'g1p7_catch',        file: 'phono-games/initial.html',  emoji: '🏭', title: 'מפעל המיון',         desc: 'תופסים רק תמונות שמתחילות בצליל' },
       { st: 'g1h_t0_snake',      file: 'games/snake.html',          emoji: '🐍', title: 'הנחש הרעב',          desc: 'הנחש אוכל רק דברים שמתחילים באות' },
     ] },
@@ -46,6 +46,8 @@ const G1_SKILLS = [
       { st: 'g1p7_blend',        file: 'phono-games/blend.html',       emoji: '✨', title: 'קסם החיבור',       desc: 'מחברים צלילים למילה' },
     ] },
 ];
+function g1SkillStars(g) { return window.ReadingProgress ? ReadingProgress.starsOf(g.st || g.pid) : 0; }
+window.g1SkillStars = g1SkillStars;
 function g1SkillHref(g) { return g.file + (g.st ? (g.file.includes('?') ? '&' : '?') + 'station=' + g.st : ''); }
 window.G1_SKILLS = G1_SKILLS;
 window.g1SkillHref = g1SkillHref;

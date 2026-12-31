@@ -78,7 +78,8 @@
     <button type="button" id="play-again" onclick="location.reload()">🔄 לשחק שוב</button>
     <p id="instructions">מזיזים את הדמות עם האצבע, עם הכפתורים או עם החצים במקלדת</p>
 
-<script src="../reading/chosen-letters.js?v=4"></script>
+<script src="../reading/chosen-letters.js?v=5"></script>
+<script src="../reading/reading-progress.js?v=16"></script>
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -195,7 +196,7 @@
 
         let currentTarget = null;
         let fallingLetters = [];
-        let score = 0;
+        let score = 0, wrongCatches = 0;
         let correctGuessesCount = 0; 
         let frameCount = 0;
         let isGameOver = false; 
@@ -395,6 +396,9 @@
             if (correctGuessesCount >= levelsConfig.length * 5) {
                 isGameOver = true;
                 drawWinScreen();
+                // כוכבים במסלול של כיתה א' (רק במשחק עם האותיות שבחרנו)
+                try { if (window.ChosenLetters && ChosenLetters.active() && window.ReadingProgress)
+                    ReadingProgress.record('g1x_cat', wrongCatches <= 2 ? 3 : wrongCatches <= 6 ? 2 : 1); } catch (e) {}
                 return; 
             }
 
@@ -464,6 +468,7 @@
                         continue;
                     } else {
                         l.isError = true;
+                        wrongCatches++;
                         l.errorFrames = 60; 
                         l.originalX = l.x;
                         l.ignored = true; 
