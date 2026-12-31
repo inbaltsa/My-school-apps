@@ -349,6 +349,9 @@ const GRADE1_SETS = {
 const G1_CHOSEN_KEY = 'g1-chosen-letters';
 // מתג "🎲 כל האותיות" בעמוד כיתה א': כל המשחקים עובדים עם כל 22 האותיות
 const G1_ALL_KEY = 'g1-all-letters';
+// לאיזו קטגוריה בעמוד כיתה א' שייך כל משחק (skills-data.js) — לכפתור החזרה
+const G1_SKILL_OF = { meet: 1, hunt: 1, letterpair: 1, hear: 1, write: 1, quiz: 1, shop: 1,
+                      say: 2, soundpick: 2, sound: 3, memory: 3, snake: 3 };
 function grade1AllMode() { try { return localStorage.getItem(G1_ALL_KEY) === '1'; } catch (e) { return false; } }
 function grade1ChosenLetters() {
   if (grade1AllMode()) return GRADE1_SETS.mix.letters.slice();
@@ -404,7 +407,8 @@ function buildGrade1Stations() {
           soundOnly: !!track.soundOnly,
           groupName: set.random ? 'אותיות מעורבבות' : 'אותיות ' + set.label,
           isBoss: type === 'quiz',
-          back: set.back,   // כפתור הבית/המפה חוזר למסלול של הסט, לא למסע הגדול
+          // כפתור הבית/המפה חוזר למסלול של הסט, לא למסע הגדול. בסט "האותיות שבחרנו" — לקטגוריה בעמוד כיתה א'
+          back: set.chosen && G1_SKILL_OF[type] ? '../skills.html?c=' + G1_SKILL_OF[type] : set.back,
         };
         // בחזרה על כל העשר: אותיות מוגרלות בכל סיבוב, וזיכרון בכמה לוחות
         if (set.review) {

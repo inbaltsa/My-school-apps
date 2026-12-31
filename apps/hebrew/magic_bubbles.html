@@ -522,7 +522,8 @@ const LETTER_AUDIO = {
 const ALL_LETTERS = Object.keys(LETTER_AUDIO);
 </script>
 <!-- ?set=my: רק האותיות שההורים בחרו בלוח ההורים -->
-<script src="../reading/chosen-letters.js?v=4"></script>
+<script src="../reading/chosen-letters.js?v=5"></script>
+<script src="../reading/reading-progress.js?v=16"></script>
 <script id="words-script">
 // --- בנק המילים: מילה, אות פותחת, קובץ שמע, ואיור SVG חמוד ---
 const S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"';
@@ -813,7 +814,7 @@ function shuffle(arr) {
     }
     return a;
 }
-function goBack() { window.location.href = '../../grade-1.html'; }
+function goBack() { window.location.href = (window.ChosenLetters && ChosenLetters.active()) ? '../reading/skills.html?c=3' : '../../grade-1.html'; }
 
 // ================= תפאורה לפי שלב =================
 function buildScenery(stageIdx) {
@@ -1197,6 +1198,8 @@ function showWinScreen() {
 
     document.getElementById('win-screen').classList.remove('hidden');
     launchConfetti();
+    // כוכבים במסלול של כיתה א' (רק במשחק עם האותיות שבחרנו)
+    try { if (window.ChosenLetters && ChosenLetters.active() && window.ReadingProgress) ReadingProgress.record('g1x_bubbles', stars); } catch (e) {}
 
     // דיווח ציון (אם המשחק משובץ בעמוד עם app-tracker)
     try {

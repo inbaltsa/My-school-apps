@@ -15,7 +15,32 @@
 
   const ALL_KEY = 'g1-all-letters';   // מתג "🎲 כל האותיות" בעמוד כיתה א'
   function allMode() { try { return localStorage.getItem(ALL_KEY) === '1'; } catch (e) { return false; } }
-  function setAllMode(on) { try { if (on) localStorage.setItem(ALL_KEY, '1'); else localStorage.removeItem(ALL_KEY); } catch (e) {} }
+  function setAllMode(on) { try { if (on) localStorage.setItem(ALL_KEY, '1'); else localStorage.removeItem(ALL_KEY); } catch (e) {} syncStars(); }
+
+  // ---- כוכבים לפי סט האותיות ----
+  // הכוכבים של משחקי כיתה א' (תחנות g1h_ / g1p7_ / g1x_ ב-reading_progress_v1) שייכים לסט האותיות שבו שיחקו.
+  // כשהסט מתחלף (בחירה חדשה בלוח ההורים או המתג "כל האותיות") — הכוכבים מתאפסים.
+  // הכוכבים של הסט הקודם נשמרים בצד, וחוזרים אם חוזרים לאותו סט.
+  const PROG = 'reading_progress_v1', SIG = 'g1-stars-sig', ARCH = 'g1-stars-archive';
+  const OURS = id => /^(g1h_|g1p7_|g1x_)/.test(id);
+  function signature() { return allMode() ? 'ALL' : (saved().length >= 2 ? saved().join('') : 'אבגדה'); }
+  function syncStars() {
+    try {
+      const now = signature(), was = localStorage.getItem(SIG);
+      if (was === now) return false;
+      localStorage.setItem(SIG, now);
+      if (was === null) return false;                  // פעם ראשונה — לא מוחקים כוכבים קיימים
+      const prog = JSON.parse(localStorage.getItem(PROG) || '{}') || {};
+      const arch = JSON.parse(localStorage.getItem(ARCH) || '{}') || {};
+      const old = {};
+      Object.keys(prog).forEach(id => { if (OURS(id)) { old[id] = prog[id]; delete prog[id]; } });
+      arch[was] = old;
+      Object.assign(prog, arch[now] || {});
+      localStorage.setItem(PROG, JSON.stringify(prog));
+      localStorage.setItem(ARCH, JSON.stringify(arch));
+      return true;
+    } catch (e) { return false; }
+  }
   function clean(a) { return Array.isArray(a) ? ALL.filter(l => a.includes(l)) : []; }
   // הבחירה שלפיה משחקים: כל האותיות אם המתג דלוק, אחרת הבחירה מלוח ההורים
   function get() {
@@ -58,7 +83,10 @@
       .then(v => {
         if (!v || !Array.isArray(v.letters)) return get();
         const fresh = clean(v.letters);
-        try { localStorage.setItem(KEY, JSON.stringify(fresh)); } catch (e) {}
+        let changed = false;
+        try { changed = localStorage.getItem(KEY) !== JSON.stringify(fresh); localStorage.setItem(KEY, JSON.stringify(fresh)); } catch (e) {}
+        syncStars();
+        if (changed) window.dispatchEvent(new Event('chosen-letters-changed'));
         return allMode() ? ALL.slice() : fresh;
       })
       .catch(e => { lastError = (lastError ? lastError + ' | ' : '') + (e && e.message || e); return get(); });
@@ -66,5 +94,6 @@
   function active() {
     try { return new URLSearchParams(location.search).get('set') === 'my'; } catch (e) { return false; }
   }
-  window.ChosenLetters = { get, saved, refresh, active, allMode, setAllMode, ALL, lastError: () => lastError };
+  syncStars();
+  window.ChosenLetters = { get, saved, refresh, active, allMode, setAllMode, syncStars, ALL, lastError: () => lastError };
 })();

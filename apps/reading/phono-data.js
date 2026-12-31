@@ -334,26 +334,29 @@ GRADE1_PHONO_STATIONS.forEach(s => { s.setId = 'ae'; });
 });
 
 function addGrade1PhonoSet(g) {
-  const back = g.back || ('../grade1.html?set=' + g.setId);
+  const base = g.back || ('../grade1.html?set=' + g.setId);
+  // בסט "האותיות שבחרנו" כפתור הבית חוזר לקטגוריה בעמוד כיתה א' (skills.html)
+  const SKILL = { catch: 3, odd: 4, rhymematch: 4, rhyme: 4, syll: 4, seg: 4, blend: 4 };
+  const backOf = type => (g.setId === 'my' && SKILL[type]) ? '../skills.html?c=' + SKILL[type] : base;
   GRADE1_PHONO_STATIONS.push(
     { id: g.pre + 'catch', setId: g.setId, type: 'catch', sounds: g.sounds.slice(),
       title: PHONO_TYPE_META.catch.title, emoji: PHONO_TYPE_META.catch.emoji,
-      short: 'מיון צלילים', back },
+      short: 'מיון צלילים', back: backOf('catch') },
     { id: g.pre + 'odd', setId: g.setId, type: 'odd', sounds: g.sounds.slice(),
       title: PHONO_TYPE_META.odd.title, emoji: PHONO_TYPE_META.odd.emoji,
-      short: PHONO_TYPE_META.odd.short, back });
+      short: PHONO_TYPE_META.odd.short, back: backOf('odd') });
   if (g.rhymes) GRADE1_PHONO_STATIONS.push(
     { id: g.pre + 'rhyme', setId: g.setId, type: 'rhymematch',
-      title: 'זוגות שמתחרזים', emoji: '🎵', short: 'זוגות חורזים', back },
+      title: 'זוגות שמתחרזים', emoji: '🎵', short: 'זוגות חורזים', back: backOf('rhymematch') },
     { id: g.pre + 'rhyme2', setId: g.setId, type: 'rhyme',
-      title: 'שומרי החרוזים', emoji: '🚪', short: 'שומרי החרוזים', back });
+      title: 'שומרי החרוזים', emoji: '🚪', short: 'שומרי החרוזים', back: backOf('rhyme') });
   if (g.extras) GRADE1_PHONO_STATIONS.push(
     { id: g.pre + 'syll', setId: g.setId, type: 'syll',
-      title: PHONO_TYPE_META.syll.title, emoji: PHONO_TYPE_META.syll.emoji, short: PHONO_TYPE_META.syll.short, back },
+      title: PHONO_TYPE_META.syll.title, emoji: PHONO_TYPE_META.syll.emoji, short: PHONO_TYPE_META.syll.short, back: backOf('syll') },
     { id: g.pre + 'seg', setId: g.setId, type: 'seg',
-      title: PHONO_TYPE_META.seg.title, emoji: PHONO_TYPE_META.seg.emoji, short: PHONO_TYPE_META.seg.short, back },
+      title: PHONO_TYPE_META.seg.title, emoji: PHONO_TYPE_META.seg.emoji, short: PHONO_TYPE_META.seg.short, back: backOf('seg') },
     { id: g.pre + 'blend', setId: g.setId, type: 'blend', mixed: true,
-      title: PHONO_TYPE_META.blend.title, emoji: PHONO_TYPE_META.blend.emoji, short: PHONO_TYPE_META.blend.short, back });
+      title: PHONO_TYPE_META.blend.title, emoji: PHONO_TYPE_META.blend.emoji, short: PHONO_TYPE_META.blend.short, back: backOf('blend') });
 }
 
 // כל האותיות: בכל פתיחה של משחק מוגרלים 5–6 צלילים (רק כאלה שיש להם 3 מילים לפחות)
