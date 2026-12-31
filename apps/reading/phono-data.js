@@ -211,6 +211,36 @@ function phonoOne(a) { return a[Math.floor(Math.random() * a.length)]; }
 function phonoWordsBySound(sound) { return PHONO_WORDS.filter(w => w.init === sound); }
 function phonoWordsBySyl(n) { return PHONO_WORDS.filter(w => w.syl === n); }
 function phonoWordsByRime(rime) { return PHONO_WORDS.filter(w => w.rime === rime); }
+// --- חלוקת מילה לצלילים (לפי המורה, 31.12) ---
+// כל צליל = אות + הניקוד שלה: סוּס = סוּ·ס (2), קַרְנַף = קַ·רְ·נַ·ף (4).
+// אהו"י שהן רק "הכוונה איך לקרוא" (אם קריאה: ו בסוּס, י בפִּיל, ה בסוף מְנוֹרָה) לא נחשבות צליל —
+// הן מצטרפות לצליל שלפניהן. אות עם ניקוד משלה (יָּ, וָ, אָ) היא צליל.
+function phonoSegments(word) {
+  const units = [];
+  for (const ch of (word || '')) {
+    if (/[\u05D0-\u05EA]/.test(ch)) units.push({ l: ch, m: '' });
+    else if (units.length) units[units.length - 1].m += ch;
+  }
+  const out = [];
+  units.forEach((u, i) => {
+    const marks = u.m.replace(/[\u05C1\u05C2]/g, '');             // נקודת שין/סין אינה תנועה
+    const prevHasVowel = i > 0 && /[\u05B0-\u05BB]/.test(units[i - 1].m);
+    const reading = 'אהוי'.includes(u.l) && i > 0 && (
+      marks === '' ||                                                // אין ניקוד בכלל
+      (u.l === 'ו' && (marks === '\u05B9' || marks === '\u05BC') && !prevHasVowel)   // חוֹלָם / שׁוּרוּק
+    );
+    if (reading && out.length) out[out.length - 1] += u.l + u.m;
+    else out.push(u.l + u.m);
+  });
+  return out;
+}
+// מילים שמתאימות למשחק החלוקה: 2–4 צלילים, בלי פתח גנובה בסוף (רוּחַ, תַּפּוּחַ — שנוי במחלוקת)
+function phonoSegWords() {
+  return PHONO_WORDS.filter(w => {
+    const sg = phonoSegments(w.word);
+    return sg.length >= 2 && sg.length <= 4 && !/^[חע]\u05B7$/.test(sg[sg.length - 1]);
+  });
+}
 function phonoSoundLabel(s) { return (PHONO_SOUNDS[s] || {}).label || s; }
 function phonoSoundSay(s) { return (PHONO_SOUNDS[s] || {}).say || s; }
 
@@ -237,6 +267,7 @@ const PHONO_TYPE_META = {
   catch: { title: 'מפעל המיון',    emoji: '🏭', short: 'צליל פותח' },
   odd:   { title: 'בלש הצלילים',   emoji: '🔍', short: 'יוצא דופן' },
   blend: { title: 'קסם החיבור',    emoji: '✨', short: 'חיבור צלילים' },
+  seg:   { title: 'כמה צלילים במילה?', emoji: '🧮', short: 'חלוקה לצלילים' },
 };
 
 function buildPhonoStations() {
@@ -319,6 +350,8 @@ function addGrade1PhonoSet(g) {
   if (g.extras) GRADE1_PHONO_STATIONS.push(
     { id: g.pre + 'syll', setId: g.setId, type: 'syll',
       title: PHONO_TYPE_META.syll.title, emoji: PHONO_TYPE_META.syll.emoji, short: PHONO_TYPE_META.syll.short, back },
+    { id: g.pre + 'seg', setId: g.setId, type: 'seg',
+      title: PHONO_TYPE_META.seg.title, emoji: PHONO_TYPE_META.seg.emoji, short: PHONO_TYPE_META.seg.short, back },
     { id: g.pre + 'blend', setId: g.setId, type: 'blend', mixed: true,
       title: PHONO_TYPE_META.blend.title, emoji: PHONO_TYPE_META.blend.emoji, short: PHONO_TYPE_META.blend.short, back });
 }

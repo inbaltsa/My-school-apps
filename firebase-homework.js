@@ -28,12 +28,12 @@ if (firebase.appCheck) {
 
 // --- "האותיות שבחרנו" (כיתה א'): שומרים במכשיר את הבחירה מלוח ההורים ---
 // המשחקים קוראים אותה מ-localStorage. כאן יש כבר Firebase עם App Check, אז זו הדרך הבטוחה לרענן.
-if (document.querySelector('[data-app-id$="-chosen"]')) {
+if (document.getElementById('lettersBar')) {
     db.ref('grade1_letters/letters').on('value', snap => {
         const v = snap.val();
         if (Array.isArray(v)) { try { localStorage.setItem('g1-chosen-letters', JSON.stringify(v)); } catch (e) {} }
         window.dispatchEvent(new Event('chosen-letters-changed'));
-    }, () => {});
+    }, err => { window._g1LettersError = 'SDK: ' + (err && err.message || err); window.dispatchEvent(new Event('chosen-letters-changed')); });
 }
 
 // --- הגדרות ---

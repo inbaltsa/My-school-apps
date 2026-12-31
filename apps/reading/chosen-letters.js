@@ -29,7 +29,7 @@
   // (401 "Missing appcheck token"). לכן קודם מבקשים טוקן App Check (reCAPTCHA v3),
   // ושולחים אותו בכותרת X-Firebase-AppCheck. בלי רשת / בלי טוקן — הבחירה השמורה במכשיר.
   const SDK = 'https://www.gstatic.com/firebasejs/12.19.0/';
-  let tokenPromise = null;
+  let tokenPromise = null, lastError = '';
   function appCheckToken() {
     if (!tokenPromise) {
       tokenPromise = Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-app-check.js')])
@@ -47,24 +47,24 @@
           });
           return fc.getToken(ac, false).then(r => r.token);
         })
-        .catch(() => null);
+        .catch(e => { lastError = 'App Check: ' + (e && (e.code || e.message) || e); return null; });
     }
     return tokenPromise;
   }
   function refresh() {
     return appCheckToken()
       .then(token => fetch(URL, { cache: 'no-store', headers: token ? { 'X-Firebase-AppCheck': token } : {} }))
-      .then(r => r.ok ? r.json() : null)
+      .then(r => { if (!r.ok) { lastError = (lastError ? lastError + ' | ' : '') + 'HTTP ' + r.status; return null; } lastError = ''; return r.json(); })
       .then(v => {
         if (!v || !Array.isArray(v.letters)) return get();
         const fresh = clean(v.letters);
         try { localStorage.setItem(KEY, JSON.stringify(fresh)); } catch (e) {}
         return allMode() ? ALL.slice() : fresh;
       })
-      .catch(() => get());
+      .catch(e => { lastError = (lastError ? lastError + ' | ' : '') + (e && e.message || e); return get(); });
   }
   function active() {
     try { return new URLSearchParams(location.search).get('set') === 'my'; } catch (e) { return false; }
   }
-  window.ChosenLetters = { get, saved, refresh, active, allMode, setAllMode, ALL };
+  window.ChosenLetters = { get, saved, refresh, active, allMode, setAllMode, ALL, lastError: () => lastError };
 })();
