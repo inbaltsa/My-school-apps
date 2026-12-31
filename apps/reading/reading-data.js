@@ -294,7 +294,7 @@ const GRADE1_SETS = {
         letters: ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר', 'ש', 'ת'],
         back: '../../../grade-1.html',
         tracks: [
-          { id: 't1', name: 'המטרות של המורה', emoji: '🎯', types: ['say', 'soundpick'] },
+          { id: 't1', name: 'המטרות של המורה', emoji: '🎯', types: ['say', 'soundpick', 'snake'] },
         ] },
   mix: { id: 'mix', label: 'א–ת', prefix: 'g1d_', random: true,
         letters: ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר', 'ש', 'ת'],
@@ -359,7 +359,7 @@ function grade1ChosenLetters() {
         letters: chosen.length >= 2 ? chosen : GRADE1_SETS.ae.letters,
         back: '../grade1.html?set=my',
         tracks: [
-          { id: 't0', name: 'המטרות של המורה',   emoji: '🎯', types: ['say', 'soundpick'] },
+          { id: 't0', name: 'המטרות של המורה',   emoji: '🎯', types: ['say', 'soundpick', 'snake'] },
           { id: 't1', name: 'מכירים את האותיות', emoji: '🌱', types: ['meet', 'hunt', 'hear'] },
           { id: 't2', name: 'משחקים ומתרגלים',   emoji: '🎨', types: ['sound', 'memory', 'letterpair', 'write'] },
           { id: 't3', name: 'אלופי האותיות',     emoji: '🏆', types: ['quiz', 'shop'] },
@@ -382,6 +382,7 @@ function buildGrade1Stations() {
     shop:   { title: 'חנות האותיות',       emoji: '🏪', short: 'חנות' },
     say:    { title: 'מה שם האות? מה הצליל שלה?', emoji: '🗣️', short: 'שם וצליל' },
     soundpick: { title: 'הצליל והאות',     emoji: '🔊', short: 'הצליל והאות' },
+    snake:  { title: 'הנחש הרעב',          emoji: '🐍', short: 'נחש' },
   };
   const stations = [];
   Object.values(GRADE1_SETS).forEach(set => {
