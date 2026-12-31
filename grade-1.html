@@ -50,7 +50,20 @@
         .letters-bar .lb-all[aria-pressed="true"] { background: #fff3e0; border-color: #ff9800; color: #e65100; }
         .letters-bar .lb-note { font-size: .8em; font-weight: 500; color: #8d6e63; margin-top: 2px; }
         .letters-bar .lb-note:empty { display: none; }
-        .skill-sub { font-size: .7em; font-weight: 500; color: #888; }
+        .skill-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 12px; }
+        .skill-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 150px;
+                      border-radius: 22px; padding: 14px 14px 12px; color: #fff; text-decoration: none; overflow: hidden;
+                      box-shadow: 0 6px 0 rgba(0,0,0,.12), 0 8px 18px rgba(0,0,0,.08); transition: transform .12s; }
+        .skill-tile:active { transform: translateY(3px); }
+        .skill-tile .e { font-size: 2.6rem; line-height: 1; }
+        .skill-tile .t { font-weight: 900; font-size: 1.12rem; line-height: 1.2; margin-top: 8px; }
+        .skill-tile .p { font-size: .82rem; opacity: .95; margin-top: 6px; }
+        .skill-tile .p i { display: block; height: 7px; border-radius: 6px; background: rgba(255,255,255,.35); margin-top: 4px; overflow: hidden; }
+        .skill-tile .p i b { display: block; height: 100%; background: #fff; border-radius: 6px; }
+        .skill-tile::after { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%;
+                             background: rgba(255,255,255,.14); left: -30px; top: -40px; }
+        .songs-link { display: block; text-align: center; background: #fff; border-radius: 16px; padding: 10px; margin: 0 0 16px;
+                      text-decoration: none; font-weight: 700; color: #c2185b; box-shadow: 0 3px 10px rgba(0,0,0,.07); }
     </style>
 </head>
 
@@ -95,189 +108,9 @@
                 <button type="button" class="lb-all" id="lbAll" aria-pressed="false">🎲 כל האותיות</button>
             </div>
 
-            <details class="subject-box letter-skill" open>
-                <summary class="subject-title">🔤 מכירים את האות <span class="skill-sub">· שם האות וצורתה</span></summary>
-                <div class="apps-grid">
-                    <div class="card" data-app-id="g1-meet">
-                        <a class="card-main" href="apps/reading/games/meet.html?station=g1h_t1_meet">
-                            <span class="icon">👋</span>
-                            <span class="card-title">מכירים את האותיות</span>
-                            <span class="card-desc">רואים אות, שומעים את השם שלה ומילה שמתחילה בה</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-hunt">
-                        <a class="card-main" href="apps/reading/games/hunt.html?station=g1h_t1_hunt">
-                            <span class="icon">🔍</span>
-                            <span class="card-title">ציד האותיות</span>
-                            <span class="card-desc">מוצאים את האות בין הרבה אותיות</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-letterpair">
-                        <a class="card-main" href="apps/reading/games/memory-letters.html?station=g1h_t2_letterpair">
-                            <span class="icon">🎴</span>
-                            <span class="card-title">זיכרון זוגות אותיות</span>
-                            <span class="card-desc">מוצאים שתי אותיות זהות</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-hear">
-                        <a class="card-main" href="apps/reading/games/hear.html?station=g1h_t1_hear">
-                            <span class="icon">👂</span>
-                            <span class="card-title">איזו אות שמעת?</span>
-                            <span class="card-desc">שומעים שם של אות ובוחרים אותה</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-quiz">
-                        <a class="card-main" href="apps/reading/games/quiz.html?station=g1h_t3_quiz">
-                            <span class="icon">💎</span>
-                            <span class="card-title">מסע האוצרות</span>
-                            <span class="card-desc">אתגר: מזהים אותיות ואוספים אוצרות</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-shop">
-                        <a class="card-main" href="apps/reading/games/shop.html?station=g1h_t3_shop">
-                            <span class="icon">🏪</span>
-                            <span class="card-title">חנות האותיות</span>
-                            <span class="card-desc">קונים בחנות לפי האות</span>
-                        </a>
-                    </div>
-                </div>
-            </details>
-
-            <details class="subject-box letter-skill" open>
-                <summary class="subject-title">🔊 הצליל של האות <span class="skill-sub">· איך האות נשמעת</span></summary>
-                <div class="apps-grid">
-                    <div class="card" data-app-id="g1-say">
-                        <a class="card-main" href="apps/reading/games/say.html?station=g1h_t0_say">
-                            <span class="icon">🗣️</span>
-                            <span class="card-title">מה שם האות? מה הצליל שלה?</span>
-                            <span class="card-desc">אומרים בקול את השם ואת הצליל, ובודקים</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-soundpick">
-                        <a class="card-main" href="apps/reading/games/soundpick.html?station=g1h_t0_soundpick">
-                            <span class="icon">🔊</span>
-                            <span class="card-title">הצליל והאות</span>
-                            <span class="card-desc">שומעים צליל ובוחרים אות, ורואים אות ובוחרים צליל</span>
-                        </a>
-                    </div>
-                </div>
-            </details>
-
-            <details class="subject-box letter-skill" open>
-                <summary class="subject-title">🐍 באיזו אות מתחילה המילה <span class="skill-sub">· שומעים מילה ומוצאים את האות שלה</span></summary>
-                <div class="apps-grid">
-                    <div class="card" data-app-id="g1-sound">
-                        <a class="card-main" href="apps/reading/games/sound.html?station=g1h_t2_sound">
-                            <span class="icon">🔤</span>
-                            <span class="card-title">צליל פותח</span>
-                            <span class="card-desc">באיזו אות מתחילה התמונה?</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-memory">
-                        <a class="card-main" href="apps/reading/games/memory.html?station=g1h_t2_memory">
-                            <span class="icon">🧩</span>
-                            <span class="card-title">זיכרון אות ותמונה</span>
-                            <span class="card-desc">מתאימים אות לתמונה שמתחילה בה</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-bubbles">
-                        <a class="card-main" href="apps/hebrew/magic_bubbles.html?set=my">
-                            <span class="icon">🫧</span>
-                            <span class="card-title">בועות הקסם</span>
-                            <span class="card-desc">מפוצצים את הבועה עם האות הנכונה</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-cat">
-                        <a class="card-main" href="apps/hebrew/cat_catcher.html?set=my">
-                            <span class="icon">🐱</span>
-                            <span class="card-title">החתול התופס</span>
-                            <span class="card-desc">רואים תמונה ותופסים את האות שבה היא מתחילה</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-snake">
-                        <a class="card-main" href="apps/reading/games/snake.html?station=g1h_t0_snake">
-                            <span class="icon">🐍</span>
-                            <span class="card-title">הנחש הרעב</span>
-                            <span class="card-desc">הנחש אוכל רק דברים שמתחילים באות</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-catch">
-                        <a class="card-main" href="apps/reading/phono-games/initial.html?station=g1p7_catch">
-                            <span class="icon">🏭</span>
-                            <span class="card-title">מפעל המיון</span>
-                            <span class="card-desc">תופסים רק תמונות שמתחילות בצליל</span>
-                        </a>
-                    </div>
-                </div>
-            </details>
-
-            <details class="subject-box letter-skill" open>
-                <summary class="subject-title">👂 משחקי אוזן — בלי אותיות <span class="skill-sub">· הברות, חרוזים וצלילים בתוך המילה</span></summary>
-                <div class="apps-grid">
-                    <div class="card" data-app-id="g1-syll">
-                        <a class="card-main" href="apps/reading/phono-games/syllables.html?station=g1p7_syll">
-                            <span class="icon">🥁</span>
-                            <span class="card-title">מכונת ההברות</span>
-                            <span class="card-desc">כמה הברות יש במילה?</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-seg" data-added="2026-12-31">
-                        <a class="card-main" href="apps/reading/phono-games/segments.html?station=g1p7_seg">
-                            <span class="icon">🧮</span>
-                            <span class="card-title">כמה צלילים במילה?</span>
-                            <span class="card-desc">אומרים את המילה לאט ולוחצים על כל צליל (סוּ·ס = 2)</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-rhymepair">
-                        <a class="card-main" href="apps/reading/phono-games/rhyme-match.html?station=g1p7_rhyme">
-                            <span class="icon">🎵</span>
-                            <span class="card-title">זוגות שמתחרזים</span>
-                            <span class="card-desc">מוצאים שתי מילים שמתחרזות</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-rhyme">
-                        <a class="card-main" href="apps/reading/phono-games/rhyme.html?station=g1p7_rhyme2">
-                            <span class="icon">🚪</span>
-                            <span class="card-title">שומרי החרוזים</span>
-                            <span class="card-desc">איזו מילה מתחרזת?</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-odd">
-                        <a class="card-main" href="apps/reading/phono-games/odd.html?station=g1p7_odd">
-                            <span class="icon">🕵️</span>
-                            <span class="card-title">בלש הצלילים</span>
-                            <span class="card-desc">איזו תמונה לא מתחילה באותו צליל?</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-blend">
-                        <a class="card-main" href="apps/reading/phono-games/blend.html?station=g1p7_blend">
-                            <span class="icon">✨</span>
-                            <span class="card-title">קסם החיבור</span>
-                            <span class="card-desc">מחברים צלילים למילה</span>
-                        </a>
-                    </div>
-                </div>
-            </details>
-
-            <details class="subject-box letter-skill" open>
-                <summary class="subject-title">✍️ כתיבה ושירים</summary>
-                <div class="apps-grid">
-                    <div class="card" data-app-id="g1-write">
-                        <a class="card-main" href="apps/reading/games/write.html?station=g1h_t2_write">
-                            <span class="icon">✍️</span>
-                            <span class="card-title">כותבים את האות</span>
-                            <span class="card-desc">כותבים עם האצבע לפי הסדר</span>
-                        </a>
-                    </div>
-                    <div class="card" data-app-id="g1-songs">
-                        <a class="card-main" href="apps/reading/songs.html">
-                            <span class="icon">🎵</span>
-                            <span class="card-title">שירי האותיות</span>
-                            <span class="card-desc">שרים יחד עם סרטונים</span>
-                        </a>
-                    </div>
-                </div>
-            </details>
+            <!-- ארבע הקטגוריות (apps/reading/skills-data.js). לחיצה → apps/reading/skills.html?c=N -->
+            <div class="skill-tiles" id="skillTiles"></div>
+            <a class="songs-link" href="apps/reading/songs.html">🎵 שירי האותיות — שרים יחד</a>
 
             <!-- ===== חשבון ===== -->
             <details class="subject-box" open>
@@ -297,6 +130,28 @@
 
 <script src="remember-name.js"></script>
 <script src="apps/reading/chosen-letters.js?v=4"></script>
+<script src="apps/reading/skills-data.js?v=1"></script>
+<script src="apps/reading/reading-progress.js?v=16"></script>
+<script>
+// ארבעה אריחים בצבעי הקטגוריות, עם כמה משחקים כבר שיחקו
+(function () {
+    const box = document.getElementById('skillTiles');
+    if (!box || !window.G1_SKILLS) return;
+    let visited = {};
+    try { visited = JSON.parse(localStorage.getItem('g1-skill-visited') || '{}') || {}; } catch (e) {}
+    const played = g => g.st ? (window.ReadingProgress && ReadingProgress.starsOf(g.st) > 0) : !!visited[g.file];
+    G1_SKILLS.forEach(c => {
+        const done = c.games.filter(played).length, n = c.games.length;
+        const a = document.createElement('a');
+        a.className = 'skill-tile';
+        a.href = 'apps/reading/skills.html?c=' + c.id;
+        a.style.background = 'linear-gradient(140deg,' + c.color + ',' + c.mid + ')';
+        a.innerHTML = '<span class="e">' + c.emoji + '</span><span class="t">' + c.title + '</span>' +
+            '<span class="p">' + done + ' מתוך ' + n + ' משחקים<i><b style="width:' + Math.round(100 * done / n) + '%"></b></i></span>';
+        box.appendChild(a);
+    });
+})();
+</script>
 <script>
 // "האותיות שלנו עכשיו" + המתג "🎲 כל האותיות" (נשמר במכשיר; כל משחקי האותיות קוראים אותו)
 (function () {

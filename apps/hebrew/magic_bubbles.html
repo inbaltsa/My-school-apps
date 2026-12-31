@@ -813,7 +813,7 @@ function shuffle(arr) {
     }
     return a;
 }
-function goBack() { window.location.href = '../../grade-1.html'; }
+function goBack() { window.location.href = (window.ChosenLetters && ChosenLetters.active()) ? '../reading/skills.html?c=3' : '../../grade-1.html'; }
 
 // ================= תפאורה לפי שלב =================
 function buildScenery(stageIdx) {

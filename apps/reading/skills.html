@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <!-- Google Analytics (מזהה האתר הגדול) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-W58S98V8J0"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-W58S98V8J0');
+    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>משחקי אותיות · כיתה א'</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+  :root{--c:#ef6c00;--light:#fff3e0;--mid:#ffcc80;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{font-family:'Rubik',system-ui,sans-serif;color:#2b2b2b;min-height:100vh;
+       background:linear-gradient(180deg,var(--light) 0%,#fff 70%);}
+  a{color:inherit;}
+
+  /* כותרת בצבע הקטגוריה */
+  .hero{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#fff));color:#fff;
+        padding:12px 16px 22px;border-radius:0 0 28px 28px;box-shadow:0 6px 18px color-mix(in srgb,var(--c) 35%,transparent);}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:560px;margin:0 auto;}
+  .back{background:rgba(255,255,255,.22);border-radius:30px;padding:7px 14px;text-decoration:none;font-weight:700;font-size:.95rem;}
+  .letters{background:#fff;color:var(--c);border-radius:30px;padding:5px 12px;font-weight:900;font-size:1.05rem;letter-spacing:3px;}
+  .head{max-width:560px;margin:10px auto 0;display:flex;align-items:center;gap:12px;}
+  .head .big{font-size:3rem;background:rgba(255,255,255,.25);border-radius:22px;width:72px;height:72px;
+             display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .head h1{margin:0;font-size:1.55rem;font-weight:900;line-height:1.15;}
+  .head p{margin:3px 0 0;opacity:.92;font-weight:500;font-size:.95rem;}
+  .bar{max-width:560px;margin:12px auto 0;background:rgba(255,255,255,.3);border-radius:20px;height:12px;overflow:hidden;}
+  .bar i{display:block;height:100%;background:#fff;border-radius:20px;width:0;transition:width .6s;}
+  .count{max-width:560px;margin:5px auto 0;font-weight:700;font-size:.9rem;opacity:.95;}
+
+  /* המסלול */
+  .path{position:relative;max-width:560px;margin:6px auto 0;padding:10px 12px 10px;}
+  .path svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+  .step{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 26px;text-decoration:none;
+        width:86%;animation:in .45s both;}
+  .step.l{margin-inline-start:auto;flex-direction:row-reverse;text-align:left;}
+  .step.l .card{text-align:right;}
+  @keyframes in{from{opacity:0;transform:translateY(14px)}}
+  .stone{position:relative;flex-shrink:0;width:84px;height:84px;border-radius:50%;background:#fff;
+         border:5px solid var(--mid);display:flex;align-items:center;justify-content:center;font-size:2.4rem;
+         box-shadow:0 6px 0 color-mix(in srgb,var(--c) 25%,transparent);transition:transform .15s;}
+  .step:active .stone{transform:scale(.93);}
+  .num{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;
+       font-weight:900;font-size:.95rem;display:flex;align-items:center;justify-content:center;border:3px solid #fff;}
+  .card{flex:1;min-width:0;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 4px 12px rgba(0,0,0,.07);
+        border:2px solid transparent;}
+  .card b{display:block;font-size:1.08rem;color:var(--c);}
+  .card span{display:block;font-size:.86rem;color:#666;margin-top:2px;}
+  .card .stars{font-size:.95rem;margin-top:4px;letter-spacing:1px;}
+
+  .step.done .stone{background:var(--light);border-color:var(--c);}
+  .step.done .num{background:#43a047;}
+  .step.next .stone{border-color:var(--c);animation:pulse 1.6s infinite;}
+  .step.next .card{border-color:var(--c);}
+  .go{display:inline-block;background:var(--c);color:#fff;border-radius:20px;padding:3px 10px;font-weight:700;font-size:.82rem;margin-top:6px;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent),0 6px 0 color-mix(in srgb,var(--c) 25%,transparent)}
+                   60%{box-shadow:0 0 0 14px transparent,0 6px 0 color-mix(in srgb,var(--c) 25%,transparent)}}
+
+  .finish{text-align:center;font-weight:900;color:var(--c);font-size:1.15rem;margin:0 0 10px;}
+  .finish .trophy{font-size:2.6rem;display:block;}
+
+  /* מעבר לקטגוריות האחרות */
+  .others{max-width:560px;margin:10px auto 30px;padding:0 12px;}
+  .others h2{font-size:1rem;color:#777;margin:0 0 8px;font-weight:700;}
+  .others .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .others a{text-decoration:none;border-radius:16px;padding:10px 6px;text-align:center;font-weight:700;font-size:.82rem;
+            color:#fff;line-height:1.25;}
+  .others a .e{display:block;font-size:1.6rem;}
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="top">
+      <a class="back" href="../../grade-1.html">→ לכיתה א'</a>
+      <span class="letters rg-letter" id="letters"></span>
+    </div>
+    <div class="head">
+      <div class="big" id="big"></div>
+      <div><h1 id="title"></h1><p id="sub"></p></div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="count" id="count"></div>
+  </div>
+
+  <div class="path" id="path"></div>
+  <div class="others"><h2>עוד משחקים</h2><div class="row" id="others"></div></div>
+
+  <script src="skills-data.js?v=1"></script>
+  <script src="reading-progress.js?v=16"></script>
+  <script src="chosen-letters.js?v=4"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const cat = G1_SKILLS.find(c => String(c.id) === params.get('c')) || G1_SKILLS[0];
+    const root = document.documentElement.style;
+    root.setProperty('--c', cat.color); root.setProperty('--light', cat.light); root.setProperty('--mid', cat.mid);
+    document.title = cat.title + " · כיתה א'";
+    document.getElementById('big').textContent = cat.emoji;
+    document.getElementById('title').textContent = cat.title;
+    document.getElementById('sub').textContent = cat.sub;
+
+    // משחקים בלי תחנה (החתול, הבועות): "ביקרנו" נשמר במכשיר
+    const VISIT = 'g1-skill-visited';
+    function visited() { try { return JSON.parse(localStorage.getItem(VISIT) || '{}') || {}; } catch (e) { return {}; } }
+    function markVisit(file) { try { const v = visited(); v[file] = 1; localStorage.setItem(VISIT, JSON.stringify(v)); } catch (e) {} }
+
+    function showLetters(ls) {
+      const el = document.getElementById('letters');
+      el.textContent = (window.ChosenLetters && ChosenLetters.allMode()) ? 'א–ת' : (ls && ls.length >= 2 ? ls.join(' ') : 'א ב ג ד ה');
+    }
+    showLetters(window.ChosenLetters ? ChosenLetters.get() : []);
+    if (window.ChosenLetters) ChosenLetters.refresh().then(showLetters);
+
+    const starsOf = g => g.st ? ReadingProgress.starsOf(g.st) : (visited()[g.file] ? 1 : 0);
+
+    function render() {
+      const path = document.getElementById('path');
+      path.innerHTML = '<svg id="line"></svg>';
+      const done = cat.games.filter(g => starsOf(g) > 0).length;
+      const nextIdx = cat.games.findIndex(g => starsOf(g) === 0);
+      document.getElementById('barFill').style.width = Math.round(100 * done / cat.games.length) + '%';
+      document.getElementById('count').textContent = done === cat.games.length
+        ? `שיחקת בכל ${cat.games.length} המשחקים! 🏆` : `שיחקת ב-${done} מתוך ${cat.games.length} משחקים`;
+
+      cat.games.forEach((g, i) => {
+        const s = starsOf(g);
+        const a = document.createElement('a');
+        a.className = 'step ' + (i % 2 ? 'l' : 'r') + (s > 0 ? ' done' : '') + (i === nextIdx ? ' next' : '');
+        a.href = g1SkillHref(g);
+        a.style.animationDelay = (i * 0.06) + 's';
+        a.addEventListener('click', () => { if (!g.st) markVisit(g.file); });
+        a.innerHTML = `
+          <div class="stone"><span class="num">${s > 0 ? '✓' : i + 1}</span>${g.emoji}</div>
+          <div class="card"><b>${g.title}</b><span>${g.desc}</span>
+            ${g.st && s > 0 ? `<div class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3 - s)}</div>` : ''}
+            ${i === nextIdx ? '<div class="go">▶ מתחילים כאן</div>' : ''}</div>`;
+        path.appendChild(a);
+      });
+      if (nextIdx === -1) {
+        const f = document.createElement('div');
+        f.className = 'finish';
+        f.innerHTML = '<span class="trophy">🏆</span>אלופה! אפשר לשחק שוב בכל משחק';
+        path.appendChild(f);
+      }
+      requestAnimationFrame(drawLine);
+    }
+
+    // קו מסלול מתפתל שמחבר בין האבנים
+    function drawLine() {
+      const path = document.getElementById('path'), svg = document.getElementById('line');
+      const box = path.getBoundingClientRect();
+      const pts = [...path.querySelectorAll('.stone')].map(s => {
+        const r = s.getBoundingClientRect();
+        return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top];
+      });
+      if (pts.length < 2) { svg.innerHTML = ''; return; }
+      let d = `M${pts[0][0]},${pts[0][1]}`;
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2;
+        d += ` C${x0},${my} ${x1},${my} ${x1},${y1}`;
+      }
+      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+      svg.innerHTML = `<path d="${d}" fill="none" stroke="${cat.mid}" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/>`;
+    }
+    window.addEventListener('resize', drawLine);
+    // חוזרים מהמשחק (גם מה-cache של הדפדפן) — מעדכנים כוכבים
+    window.addEventListener('pageshow', render);
+
+    const others = document.getElementById('others');
+    G1_SKILLS.filter(c => c !== cat).forEach(c => {
+      const a = document.createElement('a');
+      a.href = 'skills.html?c=' + c.id; a.style.background = c.color;
+      a.innerHTML = `<span class="e">${c.emoji}</span>${c.title}`;
+      others.appendChild(a);
+    });
+  </script>
+</body>
+</html>

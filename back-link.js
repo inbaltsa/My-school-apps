@@ -35,7 +35,7 @@
         var a = document.createElement('a');
         a.id = 'site-back-link';
         a.href = root + target;
-        a.textContent = '→ חזרה ל' + (NAMES[target] || 'אתר');
+        a.textContent = '→ חזרה ל' + (script.getAttribute('data-label') || NAMES[target] || 'אתר');
         var base =
             'direction:rtl;font:600 13px/1 Rubik,"Segoe UI",Arial,sans-serif;' +
             'background:rgba(255,255,255,0.92);color:#444;text-decoration:none;' +

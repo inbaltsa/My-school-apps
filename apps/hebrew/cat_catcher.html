@@ -482,6 +482,16 @@
         pickNewTarget();
         gameLoop();
     </script>
-<script src="../../back-link.js" data-pos="flow" data-back="grade-1.html"></script>
+<script>
+// "האותיות שבחרנו" (?set=my): חוזרים לקטגוריה בעמוד כיתה א'; אחרת — לעמוד הכיתה
+(function () {
+    var s = document.createElement('script');
+    s.src = '../../back-link.js'; s.setAttribute('data-pos', 'flow');
+    var my = window.ChosenLetters && ChosenLetters.active();
+    s.setAttribute('data-back', my ? 'apps/reading/skills.html?c=3' : 'grade-1.html');
+    if (my) s.setAttribute('data-label', 'משחקים של התחלת המילה');
+    document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
