@@ -48,7 +48,6 @@ const READING_LETTERS = {
   ]},
   'ו': { name: 'וָו', letterAudio: 'vav_1.mp3', words: [
     { word: 'וֶרֶד',   emoji: '🌹', audio: 'vered.mp3' },
-    { word: 'וִילוֹן', emoji: '🪟', audio: '' },
     { word: 'וָו',     emoji: '🪝', audio: '' },
   ]},
   'ז': { name: 'זַיִן', letterAudio: 'zain_1.mp3', words: [
@@ -148,6 +147,16 @@ const READING_LETTERS = {
     { word: 'תֻּכִּי',   emoji: '🦜', audio: '' },
   ]},
 };
+
+// עוד מילים מ-word-bank-extra.js (אם נטען) — לפי האות הראשונה, בלי כפילויות
+(function () {
+  const strip = w => (w || '').replace(/[\u0591-\u05C7]/g, '');
+  (window.G1_EXTRA_WORDS || []).forEach(x => {
+    const d = READING_LETTERS[strip(x.word)[0]];
+    if (!d || d.words.some(w => strip(w.word) === strip(x.word))) return;
+    d.words.push({ word: x.word, emoji: x.emoji, audio: '' });
+  });
+})();
 
 // --- הקבוצות של המסע (סדר מומלץ) ---
 // כל קבוצה = 3-4 אותיות. הסדר כאן = סדר ההתקדמות במפה.

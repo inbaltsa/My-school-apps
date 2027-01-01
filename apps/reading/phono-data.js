@@ -184,6 +184,17 @@ const PHONO_WORDS = [
   { word: 'שִׁנַּיִם',  emoji: '🦷', audio: '', syl: 3, init: 'ש', rime: 'ayim' },
 ];
 
+// עוד מילים מ-word-bank-extra.js (אם נטען). הצליל הפותח: ע→א, כּ→ק, ת→ט (כמו בשאר הבנק)
+(function () {
+  const strip = w => (w || '').replace(/[\u0591-\u05C7]/g, '');
+  const SOUND = { 'ע': 'א', 'כ': 'ק', 'ת': 'ט' };
+  (window.G1_EXTRA_WORDS || []).forEach(x => {
+    if (PHONO_WORDS.some(w => strip(w.word) === strip(x.word))) return;
+    const f = strip(x.word)[0];
+    PHONO_WORDS.push({ word: x.word, emoji: x.emoji, audio: '', syl: x.syl, init: SOUND[f] || f, rime: '' });
+  });
+})();
+
 // --- 4 מקבצי הצלילים (מהקל שמיעתית לקשה) ---
 const PHONO_GROUPS = [
   { id: 'p1', name: 'הצלילים המתמשכים', emoji: '🎵', color: '#39c6a6',
