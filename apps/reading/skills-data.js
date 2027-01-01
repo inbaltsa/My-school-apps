@@ -38,11 +38,11 @@ const G1_SKILLS = [
   { id: 4, emoji: '👂', title: 'משחקי אוזן', sub: 'הברות, חרוזים וצלילים בתוך המילה — בלי אותיות',
     color: '#8e24aa', light: '#f3e5f5', mid: '#ce93d8',
     games: [
-      { st: 'g1p7_syll',         file: 'phono-games/syllables.html',   emoji: '🥁', title: 'מכונת ההברות',     desc: 'כמה הברות יש במילה?' },
+      { st: 'g1p7_seg',          file: 'phono-games/segments.html',    emoji: '🧮', title: 'כמה צלילים במילה?', desc: 'לוחצים על כל צליל (סוּ·ס = 2)' },
+      { st: 'g1p7_odd',          file: 'phono-games/odd.html',         emoji: '🕵️', title: 'בלש הצלילים',      desc: 'איזו תמונה לא מתחילה באותו צליל?' },
       { st: 'g1p7_rhyme',        file: 'phono-games/rhyme-match.html', emoji: '🎵', title: 'זוגות שמתחרזים',   desc: 'מוצאים שתי מילים שמתחרזות' },
       { st: 'g1p7_rhyme2',       file: 'phono-games/rhyme.html',       emoji: '🚪', title: 'שומרי החרוזים',    desc: 'איזו מילה מתחרזת?' },
-      { st: 'g1p7_odd',          file: 'phono-games/odd.html',         emoji: '🕵️', title: 'בלש הצלילים',      desc: 'איזו תמונה לא מתחילה באותו צליל?' },
-      { st: 'g1p7_seg',          file: 'phono-games/segments.html',    emoji: '🧮', title: 'כמה צלילים במילה?', desc: 'לוחצים על כל צליל (סוּ·ס = 2)' },
+      { st: 'g1p7_syll',         file: 'phono-games/syllables.html',   emoji: '🥁', title: 'מכונת ההברות',     desc: 'כמה הברות יש במילה?' },
       { st: 'g1p7_blend',        file: 'phono-games/blend.html',       emoji: '✨', title: 'קסם החיבור',       desc: 'מחברים צלילים למילה' },
     ] },
 ];
