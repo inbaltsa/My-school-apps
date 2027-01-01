@@ -28,7 +28,8 @@
   .target .tl{font-size:2.6rem;line-height:1.1;font-weight:800;color:#e65100;}
   .target .tx{font-weight:800;font-size:.95rem;text-align:right;line-height:1.2;}
   .target .tx small{display:block;color:#5d8a3a;font-weight:700;}
-  .apples{font-size:1.1rem;letter-spacing:1px;min-width:5em;}
+  .apples{font-size:1.1rem;letter-spacing:1px;min-width:5em;line-height:1.3;}
+  .apples b{font-size:.85rem;letter-spacing:0;color:#2e7d32;}
 
   .board{position:relative;margin:0 auto;border-radius:16px;overflow:hidden;touch-action:none;
          background:
@@ -97,8 +98,9 @@
     <p class="tip">אפשר גם להחליק עם האצבע על הלוח · לחיצה על תמונה משמיעה את המילה</p>
   </div>
 
-  <script src="../reading-data.js?v=32"></script>
-  <script src="../phono-data.js?v=35"></script>
+  <script src="../word-bank-extra.js?v=1"></script>
+  <script src="../reading-data.js?v=33"></script>
+  <script src="../phono-data.js?v=36"></script>
   <script src="../reading-progress.js?v=16"></script>
   <script src="../reading-profile.js?v=16"></script>
   <script src="../reading-voices.js?v=19"></script>
@@ -121,14 +123,22 @@
       const alike = l => (SOUND_ALIKE.find(g => g.includes(l)) || [l]);
       const wordsOf = l => PHONO_WORDS.filter(w => firstLetter(w) === l);
 
-      const GOAL = 6;            // כמה דברים נכונים צריך לאכול
+      // שלבים: בכל שלב אות אחת מהאותיות שבחרנו, אוכלים STAGE_GOAL דברים,
+      // ובשלב הבא הנחש זז קצת יותר מהר
+      const STAGE_GOAL = 4;
       const COLS = 8, ROWS = 10;
-      let target, good = [], bad = [];
+      let target, good = [], bad = [], stages = [], stage = 0;
 
-      function chooseTarget(pool) {
+      function planStages(pool) {
         pool = pool.filter(l => wordsOf(l).length >= 2);
         if (!pool.length) pool = ['מ'];
-        target = RG.pickPractice(pool, 1)[0];
+        let order = RG.pickPractice(pool, Math.min(pool.length, 4));
+        while (order.length < 3) order = order.concat(RG.pickPractice(pool, 1));   // לפחות 3 שלבים
+        stages = order; stage = 0;
+        chooseTarget(stages[0]);
+      }
+      function chooseTarget(letter) {
+        target = letter;
         good = wordsOf(target);
         const tInit = good[0].init;
         bad = PHONO_WORDS.filter(w => {
@@ -137,7 +147,7 @@
         });
         document.getElementById('tl').textContent = target;
       }
-      chooseTarget(station.letters.slice());
+      planStages(station.letters.slice());
       // "האותיות שבחרנו": קודם מושכים את הבחירה העדכנית מלוח ההורים, ורק אז אפשר להתחיל.
       // (אחרת, במכשיר שעוד לא שמר בחירה, המשחק היה מתחיל עם א–ה.)
       let ready = true;
@@ -148,7 +158,7 @@
           if (ready) return;
           ready = true;
           if (ls && ls.length >= 1 && !ls.includes(target)) {
-            chooseTarget(ls); items.forEach(i => i.el.remove()); items = []; fillItems();
+            planStages(ls); items.forEach(i => i.el.remove()); items = []; fillItems();
           }
           document.getElementById('coverText').textContent = 'לחצי על חץ כדי להתחיל';
           sayTarget();
@@ -175,7 +185,7 @@
       let dir = null, nextDir = null, grow = 0, items = [];
       let eaten = 0, mistakes = 0, started = false, frozen = false, over = false, timer = null;
       let slow = true;
-      const SPEED = () => slow ? 520 : 360;
+      const SPEED = () => Math.max(230, (slow ? 520 : 360) - stage * 45);   // כל שלב קצת יותר מהר
       const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
       const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
@@ -197,7 +207,8 @@
           it.el.style.width = it.el.style.height = cell + 'px';
           it.el.style.fontSize = Math.round(cell * 0.78) + 'px';
         });
-        document.getElementById('apples').textContent = '⭐'.repeat(eaten) + '▫️'.repeat(GOAL - eaten);
+        document.getElementById('apples').innerHTML = '<b>שלב ' + (stage + 1) + '/' + stages.length + '</b><br>' +
+          '⭐'.repeat(eaten) + '▫️'.repeat(Math.max(0, STAGE_GOAL - eaten));
       }
 
       const occupied = (x, y) => snake.some(p => p.x === x && p.y === y) || items.some(i => i.x === x && i.y === y);
@@ -253,7 +264,7 @@
           it.el.classList.add('pop'); setTimeout(() => it.el.remove(), 500);
           eaten++; grow += 1; RG.ding();
           msg(it.w.emoji + ' יאמי! מתחיל באות ' + target + ' 🎉');
-          if (eaten >= GOAL) return win();
+          if (eaten >= STAGE_GOAL) return stage + 1 >= stages.length ? win() : nextStage();
           // עוצרים רגע כדי לשמוע את המילה, ואז דברים חדשים
           frozen = true;
           setTimeout(() => {
@@ -262,7 +273,7 @@
           }, 900);
         } else {
           it.el.classList.add('bad'); setTimeout(() => it.el.remove(), 500);
-          mistakes++; RG.buzz();
+          mistakes++; stageMistakes++; RG.buzz();
           board.classList.remove('hurt'); void board.offsetWidth; board.classList.add('hurt');
           if (snake.length > 3) { snake.pop(); }
           msg('אוי! ' + it.w.emoji + ' לא מתחיל באות ' + target + ' 🤢');
@@ -271,10 +282,31 @@
         }
       }
 
+      // סוף שלב: עוצרים, מציגים את האות הבאה, וממשיכים בלחיצה על חץ
+      let stageMistakes = 0, totalEaten = 0;
+      function nextStage() {
+        clearInterval(timer); started = false; frozen = true;
+        RG.markLetter(target, stageMistakes === 0);
+        totalEaten += eaten; eaten = 0; stageMistakes = 0;
+        setTimeout(() => {
+          stage++;
+          chooseTarget(stages[stage]);
+          items.forEach(i => i.el.remove()); items = []; fillItems();
+          document.getElementById('coverText').innerHTML =
+            '🎉 שלב ' + stage + ' הושלם!<br>עכשיו האות <span class="rg-letter" style="color:#e65100;font-size:2.4rem">' + target + '</span>' +
+            '<br><small>🐇 הנחש קצת יותר מהיר · לחצי על חץ כדי להמשיך</small>';
+          document.getElementById('cover').classList.remove('hide');
+          msg('');
+          frozen = false;
+          sayTarget();
+        }, 1000);
+      }
+
       function win() {
         over = true; clearInterval(timer);
-        RG.markLetter(target, mistakes === 0);
-        setTimeout(() => RG.finish({ stationId: station.id, correct: GOAL, total: GOAL + mistakes,
+        RG.markLetter(target, stageMistakes === 0);
+        totalEaten += eaten;
+        setTimeout(() => RG.finish({ stationId: station.id, correct: totalEaten, total: totalEaten + mistakes,
                                      replay: () => location.reload() }), 1100);
       }
 
@@ -323,6 +355,8 @@
         if (started && !over) { clearInterval(timer); timer = setInterval(step, SPEED()); }
       };
 
+      // לבדיקות אוטומטיות בלבד
+      window._snake = { get s() { return { stages, stage, target, items, frozen, over, speed: SPEED() }; }, eat };
       window.addEventListener('resize', layout);
       layout();
       fillItems();

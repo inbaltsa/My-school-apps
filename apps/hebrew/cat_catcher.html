@@ -78,6 +78,10 @@
     <button type="button" id="play-again" onclick="location.reload()">🔄 לשחק שוב</button>
     <p id="instructions">מזיזים את הדמות עם האצבע, עם הכפתורים או עם החצים במקלדת</p>
 
+<script src="../reading/word-bank-extra.js?v=1"></script>
+<script src="../reading/reading-data.js?v=33"></script>
+<script src="../reading/reading-voices.js?v=19"></script>
+<script src="../reading/reading-engine.js?v=20"></script>
 <script src="../reading/chosen-letters.js?v=5"></script>
 <script src="../reading/reading-progress.js?v=16"></script>
     <script>
@@ -174,6 +178,25 @@
             letterPool = chosen.concat(others);
         }
 
+        // בנק המילים המשותף (reading-data.js + word-bank-extra.js): יותר מילים, ואותן הקלטות כמו בשאר המשחקים
+        if (window.READING_LETTERS) {
+            const bank = [];
+            Object.keys(READING_LETTERS).forEach(letter => READING_LETTERS[letter].words.forEach(w =>
+                bank.push({ emoji: w.emoji, letter, word: w.word, w })));
+            if (bank.length) { gameData.length = 0; gameData.push(...bank); }
+            wordPool = gameData;
+        }
+        if (window.RG) RG.audioBase = '../../letters/';
+        // המילה נאמרת כשהתמונה עולה; האות — כשתופסים אותה
+        function sayWord() {
+            if (!currentTarget) return;
+            if (window.RG && currentTarget.w) RG.playWord(currentTarget.letter, currentTarget.w);
+            else playAudio(currentTarget.audio);
+        }
+        function sayLetter(l) {
+            return window.RG ? RG.playLetter(l) : Promise.resolve();
+        }
+
         // "חפיסת הקלפים" שלנו - שכפול של מאגר המילים
         let availableWords = [...gameData];
         if (window.ChosenLetters && ChosenLetters.active()) {
@@ -181,7 +204,7 @@
             ChosenLetters.refresh().then(l => {
                 const before = wordPool;
                 applyChosen(l);
-                if (wordPool !== before && currentTarget && !wordPool.includes(currentTarget)) pickNewTarget();
+                if (wordPool !== before && currentTarget && !wordPool.includes(currentTarget)) { pickNewTarget(); if (started) sayWord(); }
             });
         }
 
@@ -461,8 +484,10 @@
                         score += 10;
                         correctGuessesCount++; 
                         
-                        playAudio(currentTarget.audio);
+                        const caught = currentTarget.letter;
                         pickNewTarget();
+                        // קודם שומעים את האות שנתפסה, ואז את המילה החדשה
+                        sayLetter(caught).then(() => setTimeout(sayWord, 250));
                         fallingLetters.splice(i, 1);
                         i--;
                         continue;
@@ -484,8 +509,31 @@
             requestAnimationFrame(gameLoop);
         }
 
+        // מסך פתיחה: צריך לחיצה כדי שהדפדפן ירשה להשמיע קול
+        let started = false;
         pickNewTarget();
-        gameLoop();
+        function drawStart() {
+            drawBackground(); drawTarget();
+            ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#00838f"; ctx.textAlign = "center";
+            ctx.font = "bold 46px Rubik, Arial"; ctx.fillText("▶ מתחילים!", canvas.width / 2, canvas.height / 2);
+            ctx.font = "24px Rubik, Arial"; ctx.fillText("שומעים מילה ותופסים את האות שבה היא מתחילה", canvas.width / 2, canvas.height / 2 + 50);
+        }
+        drawStart();
+        function start() {
+            if (started) return;
+            started = true;
+            sayWord();
+            gameLoop();
+        }
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!started) { start(); return; }
+            // לחיצה על התמונה למעלה — שומעים שוב את המילה
+            const r = canvas.getBoundingClientRect();
+            const x = (e.clientX - r.left) * (canvas.width / r.width), y = (e.clientY - r.top) * (canvas.height / r.height);
+            if (y < 95 && Math.abs(x - canvas.width / 2) < 70) sayWord();
+        });
+        document.addEventListener('keydown', start, { once: true });
     </script>
 <script>
 // "האותיות שבחרנו" (?set=my): חוזרים לקטגוריה בעמוד כיתה א'; אחרת — לעמוד הכיתה
