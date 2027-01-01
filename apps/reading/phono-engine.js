@@ -48,8 +48,8 @@ const PG = (function () {
   function speak(t) { RG.speak(t); }
 
   // סרגל עליון — כמו במשחקי האותיות, אבל הבית חוזר למפה הפונולוגית
-  function mountTopBar(title) {
-    RG.mountTopBar(title || '');
+  function mountTopBar(title, opts) {
+    RG.mountTopBar(title || '', opts);
     const home = document.querySelector('.rg-topbar .rg-home');
     if (home) { home.setAttribute('href', backHref()); home.setAttribute('title', 'חזרה למפה'); }
   }

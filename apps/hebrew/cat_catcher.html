@@ -4,79 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>החתול התופס - משחק אותיות</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&family=Noto+Sans+Hebrew:wght@800;900&display=swap">
     <style>
-        body { 
-            text-align: center; 
-            background: #e0f7fa; 
-            padding: 12px; 
-            font-family: 'Segoe UI', Tahoma, sans-serif; 
-            margin: 0;
-            overflow-x: hidden; 
+        * { box-sizing: border-box; }
+        body {
+            text-align: center; margin: 0; padding: 8px 10px 16px; overflow-x: hidden;
+            font-family: 'Rubik', system-ui, sans-serif; color: #1a3a5c;
+            background: radial-gradient(120% 70% at 50% 0%, #fff6d8 0%, #ffe2b8 45%, #ffc9a3 100%);
+            min-height: 100vh; -webkit-user-select: none; user-select: none;
         }
-        h2 { margin: 8px 0 12px; font-size: clamp(1.1rem, 5vw, 1.5rem); }
-        canvas { 
-            border: 4px solid #00bcd4; 
-            border-radius: 10px; 
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
-            display: block;
-            margin: 0 auto;
-            /* מתכווץ למסך קטן; הקואורדינטות הפנימיות נשארות 600x500 */
-            max-width: 100%;
-            height: auto;
-            box-sizing: border-box;
-            touch-action: none;
-            cursor: pointer;
+        h2 { margin: 6px 0 10px; font-size: clamp(1.15rem, 5.2vw, 1.6rem); font-weight: 900; color: #e65100;
+             text-shadow: 0 2px 0 #fff; }
+        canvas {
+            display: block; margin: 0 auto; width: min(100%, 520px); height: auto;
+            border-radius: 26px; touch-action: none; cursor: pointer;
+            box-shadow: 0 0 0 5px #fff, 0 10px 0 5px #f4a261, 0 18px 30px rgba(120,60,10,.25);
         }
-        #controls {
-            direction: ltr;
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            margin-top: 12px;
-        }
+        #controls { direction: ltr; display: flex; justify-content: center; gap: 18px; margin-top: 22px; }
         #controls button {
-            font-size: 2rem;
-            width: 96px;
-            height: 64px;
-            border: 3px solid #00bcd4;
-            border-radius: 16px;
-            background: #fff;
-            cursor: pointer;
-            touch-action: none;
-            user-select: none;
-            -webkit-user-select: none;
+            font-size: 2rem; width: 104px; height: 66px; border: none; border-radius: 22px; background: #fff; cursor: pointer;
+            box-shadow: 0 6px 0 #f4a261; touch-action: none; user-select: none; -webkit-user-select: none;
         }
-        #controls button:active { background: #b2ebf2; }
+        #controls button:active { transform: translateY(4px); box-shadow: 0 2px 0 #f4a261; }
         #play-again {
-            display: none;
-            margin: 14px auto 0;
-            font-family: inherit;
-            font-size: 1.2rem;
-            font-weight: bold;
-            padding: 12px 28px;
-            border: none;
-            border-radius: 30px;
-            background: #e91e63;
-            color: #fff;
-            cursor: pointer;
+            display: none; margin: 18px auto 0; font-family: inherit; font-size: 1.25rem; font-weight: 900;
+            padding: 14px 32px; border: none; border-radius: 30px; background: linear-gradient(180deg,#ff7aa8,#e91e63);
+            color: #fff; cursor: pointer; box-shadow: 0 6px 0 #ad1457;
         }
-        #instructions {
-            color: #00838f;
-            font-size: 18px;
-            margin-top: 10px;
-            font-weight: bold;
-        }
+        #instructions { color: #a0522d; font-size: .95rem; margin-top: 14px; font-weight: 700; }
     </style>
 </head>
 <body>
     <h2>🐱 תופסים את האות הראשונה! 🐱</h2>
-    <canvas id="gameCanvas" width="600" height="500"></canvas>
+    <canvas id="gameCanvas" width="600" height="720"></canvas>
     <div id="controls">
         <button type="button" id="btn-left" aria-label="שמאלה">⬅️</button>
         <button type="button" id="btn-right" aria-label="ימינה">➡️</button>
     </div>
     <button type="button" id="play-again" onclick="location.reload()">🔄 לשחק שוב</button>
-    <p id="instructions">מזיזים את הדמות עם האצבע, עם הכפתורים או עם החצים במקלדת</p>
+    <p id="instructions">גוררים את החתול עם האצבע · לחיצה על התמונה משמיעה את המילה שוב</p>
 
 <script src="../reading/word-bank-extra.js?v=1"></script>
 <script src="../reading/reading-data.js?v=33"></script>
@@ -209,12 +176,12 @@
         }
 
         const levelsConfig = [
-            { avatar: "🐱", bgColor: "#e1f5fe", decor: ["☁️", "☁️"], decorPos: [[80,120], [450,160]] }, 
-            { avatar: "🐶", bgColor: "#bbdefb", decor: ["☀️", "☁️"], decorPos: [[480,100], [100,140]] }, 
-            { avatar: "🦊", bgColor: "#ffe0b2", decor: ["🌅", "☁️"], decorPos: [[480,120], [150,100]] }, 
-            { avatar: "🐯", bgColor: "#e1bee7", decor: ["☁️", "🦇"], decorPos: [[100,120], [450,100]] }, 
-            { avatar: "🦁", bgColor: "#9fa8da", decor: ["🌙", "⭐"], decorPos: [[500,100], [150,150]] }, 
-            { avatar: "🦄", bgColor: "#f8bbd0", decor: ["🌈", "✨"], decorPos: [[300,120], [100,100]] }  
+            { avatar: "🐱", sky: ["#8fd3ff", "#e3f6ff"], hill: "#8bd17c", decor: ["☁️", "☁️"], decorPos: [[90,190], [470,230]] },
+            { avatar: "🐶", sky: ["#6ec6ff", "#d6f0ff"], hill: "#6fbf73", decor: ["☀️", "☁️"], decorPos: [[490,190], [110,230]] },
+            { avatar: "🦊", sky: ["#ffb36b", "#ffe7c4"], hill: "#c9a46a", decor: ["🌅", "☁️"], decorPos: [[480,210], [150,190]] },
+            { avatar: "🐯", sky: ["#b388ff", "#f0e6ff"], hill: "#9c7bd1", decor: ["☁️", "🦇"], decorPos: [[110,210], [460,190]] },
+            { avatar: "🦁", sky: ["#3f51b5", "#9fa8da"], hill: "#4a5aa8", decor: ["🌙", "⭐"], decorPos: [[500,190], [150,240]] },
+            { avatar: "🦄", sky: ["#ff8ac0", "#ffe3f0"], hill: "#f59ac4", decor: ["🌈", "✨"], decorPos: [[300,210], [100,190]] }
         ];
 
         let currentTarget = null;
@@ -225,10 +192,10 @@
         let isGameOver = false; 
 
         const player = {
-            x: 270,
-            y: 420,
-            width: 60,
-            height: 60,
+            x: 260,
+            y: 610,
+            width: 80,
+            height: 80,
             speed: 6,
             dx: 0
         };
@@ -269,10 +236,10 @@
 
             fallingLetters.push({
                 char: letterToSpawn,
-                x: Math.random() * (canvas.width - 40) + 20,
-                y: -30,
+                x: Math.random() * (canvas.width - 90) + 45,
+                y: -40,
                 speed: 2 + Math.random() * 1.5,
-                size: 30,
+                size: 36,
                 isTarget: letterToSpawn === currentTarget.letter,
                 isError: false,
                 errorFrames: 0,
@@ -335,74 +302,110 @@
             return index;
         }
 
+        const LETTER_FONT = "'Noto Sans Hebrew', 'Rubik', Arial";
+        const UI_FONT = "'Rubik', Arial";
+        let sparkles = [];
+
         function drawBackground() {
-            let levelData = levelsConfig[getCurrentLevelIndex()];
-            
-            ctx.fillStyle = levelData.bgColor; 
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            ctx.textAlign = "left";
-            ctx.font = "60px Arial";
-            ctx.fillText(levelData.decor[0], levelData.decorPos[0][0], levelData.decorPos[0][1]);
-            ctx.fillText(levelData.decor[1], levelData.decorPos[1][0], levelData.decorPos[1][1]);
+            const lv = levelsConfig[getCurrentLevelIndex()];
+            const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            g.addColorStop(0, lv.sky[0]); g.addColorStop(1, lv.sky[1]);
+            ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // גבעות בתחתית
+            ctx.fillStyle = lv.hill;
+            ctx.beginPath(); ctx.ellipse(120, canvas.height + 30, 260, 110, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(500, canvas.height + 40, 280, 120, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 0.85;
+            ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "64px Arial";
+            ctx.fillText(lv.decor[0], lv.decorPos[0][0], lv.decorPos[0][1]);
+            ctx.fillText(lv.decor[1], lv.decorPos[1][0], lv.decorPos[1][1]);
+            ctx.globalAlpha = 1;
         }
 
         function drawPlayer() {
-            let levelData = levelsConfig[getCurrentLevelIndex()];
-            ctx.font = "50px Arial";
-            ctx.textAlign = "center";
-            ctx.fillText(levelData.avatar, player.x + player.width / 2, player.y + player.height - 10);
+            const lv = levelsConfig[getCurrentLevelIndex()];
+            const cx = player.x + player.width / 2;
+            ctx.fillStyle = "rgba(0,0,0,0.18)";
+            ctx.beginPath(); ctx.ellipse(cx, player.y + player.height + 4, 38, 9, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = "72px Arial";
+            ctx.fillText(lv.avatar, cx, player.y + player.height / 2);
         }
+
+        function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 
         function drawTarget() {
             if (!currentTarget) return;
-            
-            ctx.fillStyle = "#fff9c4";
-            ctx.fillRoundRect = function(x, y, w, h, r) {
-                ctx.beginPath();
-                ctx.roundRect(x, y, w, h, r);
-                ctx.fill();
-                ctx.stroke();
-            }
-            ctx.strokeStyle = "#fbc02d";
-            ctx.lineWidth = 3;
-            
-            ctx.beginPath();
-            ctx.roundRect(canvas.width/2 - 60, 10, 120, 80, 15);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.font = "40px Arial";
-            ctx.textAlign = "center";
-            ctx.fillStyle = "#000";
-            ctx.fillText(currentTarget.emoji, canvas.width/2, 60);
+            const w = 170, h = 124, x = canvas.width / 2 - w / 2, y = 16;
+            ctx.fillStyle = "rgba(0,0,0,0.12)"; roundRect(x, y + 7, w, h, 28); ctx.fill();
+            ctx.fillStyle = "#ffffff"; roundRect(x, y, w, h, 28); ctx.fill();
+            ctx.lineWidth = 5; ctx.strokeStyle = "#ffca28"; ctx.stroke();
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = "76px Arial"; ctx.fillText(currentTarget.emoji, canvas.width / 2, y + h / 2 + 4);
+            // כפתור שמיעה קטן
+            ctx.fillStyle = "#ffca28"; ctx.beginPath(); ctx.arc(x + w - 6, y + 12, 22, 0, Math.PI * 2); ctx.fill();
+            ctx.font = "24px Arial"; ctx.fillText("🔊", x + w - 6, y + 13);
         }
 
         function drawUI() {
-            ctx.font = "22px Arial";
-            ctx.fillStyle = "#333";
-            ctx.textAlign = "right";
-            ctx.fillText("נקודות: " + score, canvas.width - 20, 40);
-            
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#e65100";
-            ctx.font = "bold 22px Arial";
-            ctx.fillText("שלב: " + (getCurrentLevelIndex() + 1) + " / " + levelsConfig.length, 20, 40);
+            // התקדמות: 5 נקודות לכל שלב
+            const inLevel = correctGuessesCount % 5, lvl = getCurrentLevelIndex();
+            ctx.fillStyle = "rgba(255,255,255,0.85)"; roundRect(14, 20, 150, 74, 22); ctx.fill();
+            ctx.fillStyle = "#e65100"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = "900 22px " + UI_FONT;
+            ctx.fillText("שלב " + (lvl + 1) + " / " + levelsConfig.length, 89, 42);
+            for (let k = 0; k < 5; k++) {
+                ctx.fillStyle = k < inLevel ? "#ffb300" : "rgba(0,0,0,0.15)";
+                ctx.beginPath(); ctx.arc(45 + k * 22, 72, 8, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = "rgba(255,255,255,0.85)"; roundRect(canvas.width - 164, 20, 150, 50, 22); ctx.fill();
+            ctx.fillStyle = "#1a3a5c"; ctx.font = "700 22px " + UI_FONT;
+            ctx.fillText("⭐ " + score, canvas.width - 89, 46);
+        }
+
+        function drawLetter(l) {
+            const r = l.size;
+            const bad = l.isError;
+            const g = ctx.createRadialGradient(l.x - r * 0.35, l.y - r * 0.4, r * 0.1, l.x, l.y, r);
+            g.addColorStop(0, bad ? "#ffcdd2" : "#fffdf5");
+            g.addColorStop(1, bad ? "#e53935" : "#ffb74d");
+            ctx.fillStyle = "rgba(0,0,0,0.15)";
+            ctx.beginPath(); ctx.arc(l.x, l.y + 5, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(l.x, l.y, r, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = 4; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+            ctx.fillStyle = bad ? "#ffffff" : "#bf360c";
+            ctx.font = "900 44px " + LETTER_FONT;
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(l.char, l.x, l.y + 2);
+        }
+
+        function burst(x, y) {
+            for (let k = 0; k < 14; k++) {
+                const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 4;
+                sparkles.push({ x, y, dx: Math.cos(a) * v, dy: Math.sin(a) * v - 2, life: 36, ch: Math.random() < 0.5 ? "⭐" : "✨" });
+            }
+        }
+        function drawSparkles() {
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            sparkles = sparkles.filter(p => p.life > 0);
+            sparkles.forEach(p => {
+                p.x += p.dx; p.y += p.dy; p.dy += 0.2; p.life--;
+                ctx.globalAlpha = Math.max(0, p.life / 36);
+                ctx.font = "26px Arial"; ctx.fillText(p.ch, p.x, p.y);
+            });
+            ctx.globalAlpha = 1;
         }
 
         function drawWinScreen() {
-            ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            ctx.fillStyle = "#e91e63";
-            ctx.font = "bold 50px Arial";
-            ctx.textAlign = "center";
-            ctx.fillText("🏆 כל הכבוד! 🏆", canvas.width/2, canvas.height/2 - 40);
-            
-            ctx.fillStyle = "#333";
-            ctx.font = "28px Arial";
-            ctx.fillText("את אלופה! סיימת את כל השלבים!", canvas.width/2, canvas.height/2 + 20);
-            
+            const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            g.addColorStop(0, "rgba(255,248,225,0.95)"); g.addColorStop(1, "rgba(255,224,178,0.95)");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = "120px Arial"; ctx.fillText("🏆", canvas.width / 2, canvas.height / 2 - 110);
+            ctx.fillStyle = "#e91e63"; ctx.font = "900 52px " + UI_FONT;
+            ctx.fillText("כל הכבוד!", canvas.width / 2, canvas.height / 2 + 10);
+            ctx.fillStyle = "#1a3a5c"; ctx.font = "700 28px " + UI_FONT;
+            ctx.fillText("את אלופה! סיימת את כל השלבים", canvas.width / 2, canvas.height / 2 + 70);
             document.getElementById('controls').style.display = 'none';
             document.getElementById('play-again').style.display = 'block';
         }
@@ -436,8 +439,6 @@
                 spawnLetter();
             }
 
-            drawTarget();
-            drawUI();
             drawPlayer();
 
             for (let i = 0; i < fallingLetters.length; i++) {
@@ -461,17 +462,7 @@
                     ctx.strokeStyle = "#ff9800";
                 }
 
-                ctx.beginPath();
-                ctx.arc(l.x, l.y, l.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.stroke();
-
-                ctx.font = "30px Arial";
-                ctx.fillStyle = l.isError ? "#ffffff" : "#e65100";
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText(l.char, l.x, l.y);
+                drawLetter(l);
 
                 if (
                     !l.ignored && 
@@ -485,6 +476,7 @@
                         correctGuessesCount++; 
                         
                         const caught = currentTarget.letter;
+                        burst(l.x, l.y);
                         pickNewTarget();
                         // קודם שומעים את האות שנתפסה, ואז את המילה החדשה
                         sayLetter(caught).then(() => setTimeout(sayWord, 250));
@@ -506,6 +498,10 @@
                 }
             }
 
+            // הכרטיס והניקוד מעל האותיות שנופלות
+            drawTarget();
+            drawUI();
+            drawSparkles();
             requestAnimationFrame(gameLoop);
         }
 
@@ -514,12 +510,16 @@
         pickNewTarget();
         function drawStart() {
             drawBackground(); drawTarget();
-            ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#00838f"; ctx.textAlign = "center";
-            ctx.font = "bold 46px Rubik, Arial"; ctx.fillText("▶ מתחילים!", canvas.width / 2, canvas.height / 2);
-            ctx.font = "24px Rubik, Arial"; ctx.fillText("שומעים מילה ותופסים את האות שבה היא מתחילה", canvas.width / 2, canvas.height / 2 + 50);
+            ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillStyle = "#e91e63"; roundRect(canvas.width / 2 - 150, canvas.height / 2 - 50, 300, 100, 50); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.font = "900 46px " + UI_FONT; ctx.fillText("▶ מתחילים!", canvas.width / 2, canvas.height / 2 + 2);
+            ctx.fillStyle = "#1a3a5c"; ctx.font = "700 25px " + UI_FONT;
+            ctx.fillText("שומעים מילה ותופסים", canvas.width / 2, canvas.height / 2 + 90);
+            ctx.fillText("את האות שבה היא מתחילה", canvas.width / 2, canvas.height / 2 + 124);
         }
         drawStart();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!started) drawStart(); });
         function start() {
             if (started) return;
             started = true;
@@ -531,7 +531,7 @@
             // לחיצה על התמונה למעלה — שומעים שוב את המילה
             const r = canvas.getBoundingClientRect();
             const x = (e.clientX - r.left) * (canvas.width / r.width), y = (e.clientY - r.top) * (canvas.height / r.height);
-            if (y < 95 && Math.abs(x - canvas.width / 2) < 70) sayWord();
+            if (y < 150 && Math.abs(x - canvas.width / 2) < 95) sayWord();
         });
         document.addEventListener('keydown', start, { once: true });
     </script>
